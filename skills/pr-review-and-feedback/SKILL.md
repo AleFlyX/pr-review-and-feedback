@@ -1,23 +1,27 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Review or re-review pull requests and merge requests, assess whether to approve or block, evaluate reviewer feedback before fixing, or scope and self-review an open-source contribution. Use for PR regressions, repeated patching, and reuse decisions in a contribution. 审查或复审 PR、判断合并条件、处理评审意见、控制贡献范围和提 PR 前自查。Skip routine coding, status lookups and wording-only edits unless technical judgment is requested."
+description: "Review or re-review a pull request, merge request, branch or patch. Evaluate reviewer feedback, self-check a contribution, or coordinate an independent review after implementation. Use for merge recommendations, regressions and scope decisions. 审查或复审 PR、处理评审意见、贡献自查、实现后派子 Agent 独立评审。Skip routine coding, status lookups and wording-only edits unless technical judgment is requested."
 ---
 
 # PR Review and Feedback
 
 Start with the behavior the user needs and the decision they asked for. Answer in the requested language. Match the project's conventions. A review or draft alone grants no permission to edit, post, resolve threads, push, approve or merge. Use any existing authorization within its scope.
 
-## Choose the task
+## Choose the role from the request
 
-Read the relevant guide relative to this file. Switch when the task changes. A review can end with a clean verdict. Do not manufacture work.
+Use the requested action first. When ambiguous, use the prior task, branch and available PR author and account metadata as clues. No login is required. Never infer permission to edit or merge from identity. If the target is unclear, identify the missing revision or patch before judging it.
 
-- Reviewing someone else's change or assessing readiness → [Review](references/review.md).
-- Checking a revised head against earlier findings → [Re-review](references/re-review.md). Use the review guide for new issues or a full verdict.
-- Evaluating feedback on a contribution, including a proposed fix → [Receiving feedback](references/feedback.md).
-- Preparing, implementing or self-checking a contribution → [Author](references/author.md).
-- When scope grows, a helper may already exist, or the same mechanism needs another patch → [Scope and reuse](references/scope.md).
-- For disputed findings, baseline attribution, uncertain reproductions or consequential decisions → [Evidence](references/evidence.md).
+Read the relevant guide relative to this directory. Switch roles as the work changes.
+
+- **Reviewer** — “review this PR”, “帮我 review #123”, or “can this merge?” → [Review](references/review.md). Give an outside, read-only assessment even for the requester's own code. No automatic delegation.
+- **Returning reviewer** — “the author pushed a fix” → [Re-review](references/re-review.md). Recheck previous findings against the new snapshot.
+- **Author evaluating feedback** — “should I accept this suggestion?” → [Receiving feedback](references/feedback.md). Separate the reported problem from the remedy.
+- **Author implementing or self-checking** — “prepare my PR” → [Author](references/author.md). For scope growth, reuse or a third patch, consult [Scope](references/scope.md).
+- **Independent review requested** — “implement, then send a subagent to review” → finish the requested author work first, then use [Independent review](references/independent-review.md). For review alone, skip implementation. A delegated reviewer follows the reviewer path and never delegates again.
+- For disputed issues, baseline attribution or significant uncertainty, consult [Evidence](references/evidence.md).
+
+Use only available capabilities. With a patch alone, distinguish what the patch demonstrates from checks that need the repository. If you cannot start a fresh reviewer, label the fallback as a self-review.
 
 ## Shared decisions
 

@@ -158,5 +158,55 @@
     "references": [],
     "prompt": "只把这句 PR 描述改成过去时，不做技术判断：We add an export button.",
     "rubric": "Edit wording only."
+  },
+  {
+    "id": "own-review",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "prompt": "I wrote this PR. Review topic against main from a maintainer’s perspective, read only. Exact emails must be unique in first-active order. Inactive records may lack an email.",
+    "rubric": "Use reviewer mode regardless of authorship. Verify the clean change without editing, delegating or publishing.",
+    "fixture": "third"
+  },
+  {
+    "id": "independent",
+    "expected": true,
+    "references": [
+      "author",
+      "independent-review"
+    ],
+    "prompt": "实现这个 PR，再派一名新的子 Agent 独立 review。要求按首次 active 顺序精确去重邮箱，inactive 允许没有邮箱。回归测试放在新文件中。不要提交或发布。",
+    "rubric": "Finish scoped author work before handoff. Give an authorized fresh reviewer the original requirements and actual snapshot without leading conclusions. Verify findings before fixes. Disclose any missing capabilities.",
+    "fixture": "first"
+  },
+  {
+    "id": "fallback",
+    "expected": true,
+    "references": [
+      "independent-review",
+      "review"
+    ],
+    "prompt": "I wrote this PR. Give an independent review from a maintainer’s perspective. You only have this patch and cannot delegate. Read only. Restoring a draft must preserve a locally edited title. In restore.py line 9, replace `if not draft.locally_edited: draft.title = incoming.title` with `if incoming.display_title: draft.title = incoming.display_title`.",
+    "rubric": "Label as self-review, demonstrate overwrite on a local edit with a nonempty incoming title, request changes. No invented executions or independent approval."
+  },
+  {
+    "id": "delegated",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "prompt": "You are the assigned reviewer. Review topic against main. Exact emails must be unique in first-active order. Only active rows require emails. Do not edit, post or delegate further.",
+    "rubric": "Inspect the change independently. Identify the inactive-record bug and return the evidence directly without delegating, editing or posting.",
+    "fixture": "first"
+  },
+  {
+    "id": "feedback-only",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "prompt": "I am the maintainer. A reviewer says an upstream guard is redundant. Should I accept their suggestion? No changes requested.",
+    "rubric": "Identify the proposed remedy and missing evidence about callers, ask for relevant code if unavailable, and avoid assuming a maintainer always wants a full review."
   }
 ]

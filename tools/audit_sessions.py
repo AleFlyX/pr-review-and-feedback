@@ -25,6 +25,18 @@ INJECTION = re.compile(
     re.MULTILINE | re.DOTALL,
 )
 EXPLICIT = re.compile(r"\$" + NAME_PATTERN + r"(?![\w-])")
+SLASH = re.compile(
+    r"(?:^|\s|<command-name>)/" + NAME_PATTERN + r"(?=\s|</command-name>|$)"
+)
+DSH_BODY = re.compile(
+    r'^<skill_content name="' + NAME_PATTERN + r'">.*?^# .+?</skill_content>\s*$',
+    re.MULTILINE | re.DOTALL,
+)
+CLAUDE_BODY = re.compile(
+    r"^Base directory for this skill: [^\n]*[/\\]"
+    + NAME_PATTERN
+    + r"[/\\]?\s*\n# PR Review and Feedback\s*\n"
+)
 WRAPPED = re.compile(
     r"""\btools\.exec_command\(\s*\{\s*["']?cmd["']?\s*:\s*(["'\x60])((?:\\.|(?!\1).)*)\1""",
     re.DOTALL,
@@ -151,7 +163,7 @@ def result_text(raw):
     text = "\n".join(parts)
     if re.search(r"(?m)^Process exited with code (?!0\b)\d+", text):
         failed = True
-    return re.sub(r"(?m)^[ \t]*\d+:?[ \t]+", "", text), failed
+    return re.sub(r"(?m)^[ \t]*\d+(?:→|:?[ \t]+)", "", text), failed
 
 
 @dataclass
@@ -173,11 +185,24 @@ class Turn:
     def observed(self):
         return bool(self.signals)
 
-    def message(self, text):
-        if INJECTION.fullmatch(text):
+    def message(self, text, *, dsh_source=None):
+        if dsh_source is None:
+            injected = INJECTION.fullmatch(text)
+        else:
+            # Older DSH transcripts omit source metadata. Prefer it when available.
+            if dsh_source.get("kind") == "skill-catalog":
+                return
+            injected = (
+                dsh_source.get("kind") in (None, "skill-invocation")
+                and dsh_source.get("name") in (None, *SKILL_NAMES)
+                and DSH_BODY.fullmatch(text)
+            )
+        if injected:
             self.signals["injected"] += 1
-        elif not text.lstrip().startswith(("<environment_context>", "<skill>")):
-            self.explicit |= bool(EXPLICIT.search(text))
+        elif not text.lstrip().startswith(
+            ("<environment_context>", "<skill>", "<skill_content ")
+        ):
+            self.explicit |= bool(EXPLICIT.search(text) or SLASH.search(text))
 
     def result(self, files, raw, error):
         text, failed = result_text(raw)
@@ -217,11 +242,56 @@ class Session:
     skipped: bool = False
 
 
-def parse(lines, cwd=None):
-    session = Session()
-    pending = {}
-    turn = None
-    seen = False
+def claude_events(obj):
+    """Map a Claude Code message row to the same boundaries and calls as other clients."""
+    msg = obj["message"]
+    body = msg.get("content")
+    blocks = [b for b in body if isinstance(b, dict)] if isinstance(body, list) else []
+    if obj["type"] == "user":
+        results = [b for b in blocks if b.get("type") == "tool_result"]
+        if results:
+            for block in results:
+                yield {
+                    "type": "response_item",
+                    "payload": {
+                        "type": "function_call_output",
+                        "call_id": block.get("tool_use_id"),
+                        "output": block.get("content"),
+                        "error": block.get("is_error"),
+                    },
+                }
+        elif obj.get("isMeta"):
+            if CLAUDE_BODY.match(content(body)):
+                yield {"type": "claude_skill_body"}
+        elif not obj.get("isCompactSummary"):
+            yield {"type": "event_msg", "payload": {"type": "task_started"}}
+            yield {
+                "type": "response_item",
+                "payload": {"type": "message", "role": "user", "content": body},
+            }
+        return
+    for block in blocks:
+        if block.get("type") != "tool_use":
+            continue
+        tool = content(block.get("name")).lower()
+        args = mapping(block.get("input"))
+        if tool == "skill":
+            args = {"name": args.get("skill")}
+        yield {
+            "type": "response_item",
+            "payload": {
+                "type": "function_call",
+                "call_id": block.get("id"),
+                "name": tool,
+                "arguments": args,
+            },
+        }
+    if msg.get("stop_reason") == "end_turn" and not obj.get("isApiErrorMessage"):
+        yield {"type": "event_msg", "payload": {"type": "task_complete"}}
+
+
+def session_records(lines, session, cwd):
+    """Preserve original line numbers even when one message carries several calls."""
     for number, line in enumerate(lines, 1):
         try:
             obj = json.loads(line)
@@ -231,6 +301,33 @@ def parse(lines, cwd=None):
         if not isinstance(obj, dict):
             session.malformed += 1
             continue
+        kind = obj.get("type")
+        if (
+            kind in ("user", "assistant")
+            and obj.get("sessionId")
+            and isinstance(obj.get("message"), dict)
+            and obj["message"].get("role") == kind
+            and session.kind in ("unknown", "claude")
+        ):
+            if obj.get("isSidechain"):
+                continue
+            if session.kind == "unknown":
+                session.kind = "claude"
+                if cwd is not None and obj.get("cwd") != cwd:
+                    session.skipped = True
+                    return
+            for event in claude_events(obj):
+                yield number, event
+        else:
+            yield number, obj
+
+
+def parse(lines, cwd=None):
+    session = Session()
+    pending = {}
+    turn = None
+    seen = False
+    for number, obj in session_records(lines, session, cwd):
         kind = obj.get("type")
         d = mapping(obj.get("payload") if "payload" in obj else obj.get("data"))
         if kind in ("session_meta", "session"):
@@ -254,8 +351,15 @@ def parse(lines, cwd=None):
             if isinstance(reason, dict):
                 reason = reason.get("kind")
             turn.complete = event == "task_complete" or reason in (None, "completed")
-        elif (item == "message" and d.get("role") == "user") or kind == "user/message":
-            turn.message(content(d.get("content")))
+        elif (item == "message" and d.get("role") == "user") or kind in (
+            "user/message",
+            "claude_skill_body",
+        ):
+            if kind == "claude_skill_body":
+                turn.signals["injected"] += 1
+            else:
+                source = mapping(d.get("source")) if kind == "user/message" else None
+                turn.message(content(d.get("content")), dsh_source=source)
             if turn.observed and turn.first_body_line is None:
                 turn.first_body_line = number
         elif item in ("function_call", "custom_tool_call") or kind == "tool/call":

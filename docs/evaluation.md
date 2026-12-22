@@ -23,10 +23,13 @@ The tests check the fixture against real Git revisions. CI checks the package, p
 
 ## 2. Audit selected sessions
 
+The review skill works without a session parser. The optional auditor recognizes the formats below. With another agent, use the case prompts and rubrics to grade the output manually. Record missing trace evidence as unknown. Do not count an unsupported client as a missed activation.
+
 ```sh
 python3 tools/audit_sessions.py /path/to/rollout.jsonl --details
 python3 tools/audit_sessions.py "$HOME/.codex/sessions" --cwd "$PWD"
 python3.14 tools/audit_sessions.py /path/to/dsh/project-sessions
+python3 tools/audit_sessions.py /path/to/claude-code-session.jsonl --details
 ```
 
 The auditor recognizes both `pr-review-and-feedback` and its previous name, `oss-contribution-collaboration`, for historical trials. Keep trials from different versions separate when comparing results.
@@ -34,7 +37,8 @@ The auditor recognizes both `pr-review-and-feedback` and its previous name, `oss
 Accepts one or more files or directories. Directories are searched recursively for .jsonl, .jsonl.zst and .jsonl.zstd files. Compressed files require Python 3.14 with stdlib zstd support. The optional cwd filter compares the exact recorded session directory, including capitalization. Scope inputs to a project or date range when possible.
 
 - Codex support uses task start and completion markers, user message blocks, function and custom tool calls and their outputs. DSH v4 support uses turn, user message and tool events.
-- A literal dollar invocation in a user message counts as a mention. A catalog entry, path, search hit or a failed command alone never counts as a confirmed body signal.
+- Claude Code support handles main-session JSONL user/assistant rows, slash command metadata, injected skill bodies, paired Read/Bash calls and end-of-turn markers. It ignores sidechain rows. A Skill tool request without a recognizable body is inconclusive. Different client versions may serialize these events differently.
+- Dollar and slash invocations in user messages count as mentions. A catalog entry, path, search hit or a failed command alone never counts as a confirmed body signal.
 - The script recognizes a structured skill injection, a matching skill tool response or an identifiable file read paired with matching Markdown output by call ID. It recognizes common direct readers and simple wrapped exec commands. For guides it checks both the requested filename and the returned heading.
 - **observed** counts distinct turns with a body signal. **signals** counts individual signals. One turn can have injection and file read or repeated reads. **attempted** counts recognized file or tool targets, excluding automatic injections. **failed** includes a reported error in the enclosing command. **unconfirmed** includes a missing result or insufficient matching text.
 - **calls** counts recorded tool call envelopes. A batch can contain multiple commands. **completed** excludes unfinished turns and DSH error or aborted endings. **unsupported** counts files without recognized turns. **malformed** counts invalid records. Exit status is 1 for missing turns, unreadable files or malformed rows. Inspect partial reports before use.
@@ -52,6 +56,8 @@ Use [cases.json](../evals/cases.json) as an evaluator's answer key. Run each tas
 | guided | Add the [project instructions](routing.md) before the same prompt. |
 | explicit | Name the skill directly as a positive control. |
 | disabled | Use an isolated profile without this skill. Run the same task to compare output quality. |
+
+When testing delegation, use a fresh disposable repository. Evaluate the author turn and reviewer turn separately. The author log alone cannot prove what the reviewer read. Check the handoff for a precise target, newly added files, absence of a suggested verdict and independent verification of findings. A transparent self-review can satisfy the fallback case but cannot certify an independent review.
 
 A mode is a label supplied by the evaluator. The scorer rejects literal user invocation outside explicit mode. It cannot establish the client's discovery configuration. Use separate reports for different clients or skill versions.
 

@@ -37,4 +37,5 @@ If history is incomplete, obtain the missing comparison or use the host's diff a
 - Follow the actual template, mark applicability honestly and verify links, counts, target branch and cited revisions after rebases. Historical links may intentionally refer to old revisions.
 - Report relevant test commands, results, skipped checks and environment limitations. Distinguish pending, absent, failed and passed CI. Attribute an unrelated failure only with evidence. A draft can precede CI.
 - Fix or retract serious regressions you introduced within the authorized scope. Otherwise flag them as unresolved blockers. Disclosing them does not clear them. Describe lesser tradeoffs explicitly for the maintainer to decide.
+- If the user requested an independent review, hand off the finished snapshot using the independent review guide. Verify reported issues yourself before changing the implementation.
 - Suggest separate tracking only for consequential independent work. Creating tickets or changing a remote needs the appropriate authorization.

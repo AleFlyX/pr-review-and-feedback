@@ -1,5 +1,7 @@
 # Review a change
 
+Whether the change is yours or someone else's, assess the requested snapshot from the perspective of a maintainer. For a delegated review, load the skill and this guide in your own context. Report directly to the requester without starting another review or making changes.
+
 ## Establish what to inspect
 
 1. Identify the issue, promised outcome, applicable repository rules, actual target, merge base and head. Read existing discussion for accepted tradeoffs and prior reports. With only a patch or excerpt, state its scope. Do not invent a revision.

@@ -231,6 +231,138 @@ class AuditTest(unittest.TestCase):
             self.assertTrue(audit.load(path).turns[0].observed)
 
 
+class PortableLogTest(unittest.TestCase):
+    @staticmethod
+    def claude(role, body, **extra):
+        return {
+            "type": role,
+            "sessionId": "private-id",
+            "cwd": "/private",
+            "message": {"role": role, "content": body, **extra},
+        }
+
+    def test_claude_slash_command_and_companion_are_one_turn(self):
+        cmd = f"<command-name>/{NAME}</command-name>"
+        body = f"Base directory for this skill: /private/{NAME}\n\n# PR Review and Feedback\n\nBody"
+        events = [
+            self.claude("user", cmd),
+            {**self.claude("user", [{"type": "text", "text": body}]), "isMeta": True},
+            self.claude("assistant", [], stop_reason="end_turn"),
+        ]
+        session = audit.parse(map(json.dumps, events), "/private")
+        self.assertEqual(session.kind, "claude")
+        (t,) = session.turns
+        self.assertTrue(t.complete and t.explicit)
+        self.assertEqual(t.signals, {"injected": 1})
+        self.assertEqual(t.first_body_line, 2)
+        self.assertNotIn("private", json.dumps(t.public()))
+        self.assertTrue(audit.parse(map(json.dumps, events), "/other").skipped)
+
+    def test_claude_tool_results_are_not_extra_turns(self):
+        calls = [
+            {
+                "type": "tool_use",
+                "id": "a",
+                "name": "Read",
+                "input": {"file_path": PATH},
+            },
+            {
+                "type": "tool_use",
+                "id": "b",
+                "name": "Read",
+                "input": {
+                    "file_path": f"/private/{NAME}/references/independent-review.md"
+                },
+            },
+            {"type": "tool_use", "id": "c", "name": "Skill", "input": {"skill": NAME}},
+        ]
+        replies = [
+            {
+                "type": "tool_result",
+                "tool_use_id": "b",
+                "content": "1→" + audit.HEADINGS["independent-review"],
+            },
+            {"type": "tool_result", "tool_use_id": "a", "content": BODY},
+            {
+                "type": "tool_result",
+                "tool_use_id": "c",
+                "content": "failed",
+                "is_error": True,
+            },
+        ]
+        events = [
+            self.claude("user", "review this"),
+            self.claude("assistant", calls, stop_reason="tool_use"),
+            self.claude("user", replies),
+            self.claude("assistant", [], stop_reason="end_turn"),
+            self.claude("user", "one more question"),
+        ]
+        first, second = audit.parse(map(json.dumps, events)).turns
+        self.assertTrue(first.complete and not first.explicit)
+        self.assertEqual(first.references, {"independent-review": 1})
+        self.assertEqual(
+            (first.calls, first.failed, first.signals), (3, 1, {"file_read": 1})
+        )
+        self.assertTrue(second.prior_body)
+        self.assertFalse(second.complete or second.observed)
+
+    def test_claude_mentions_and_sidechain_are_not_body_evidence(self):
+        events = [
+            self.claude("user", f"/{NAME} help"),
+            {**self.claude("user", "irrelevant"), "isSidechain": True},
+            {
+                **self.claude(
+                    "user",
+                    f"Base directory for this skill: /other/{NAME}-extra\n# PR Review and Feedback\n",
+                ),
+                "isMeta": True,
+            },
+            {
+                **self.claude("assistant", [], stop_reason="end_turn"),
+                "isApiErrorMessage": True,
+            },
+        ]
+        (t,) = audit.parse(map(json.dumps, events)).turns
+        self.assertTrue(t.explicit)
+        self.assertFalse(t.complete or t.observed)
+
+    def test_dsh_pasted_body_is_not_an_invocation(self):
+        text = f'<skill_content name="{NAME}">\n# Test\n</skill_content>'
+        for source, expected in [
+            ({"kind": "user"}, False),
+            ({"kind": "skill-catalog"}, False),
+            ({"kind": "skill-invocation", "name": "other"}, False),
+            ({"kind": "skill-invocation", "name": NAME}, True),
+        ]:
+            events = [
+                {"type": "session"},
+                {"type": "turn/start"},
+                {"type": "user/message", "data": {"source": source, "content": text}},
+            ]
+            (t,) = audit.parse(map(json.dumps, events)).turns
+            self.assertEqual(t.observed, expected, source)
+
+    def test_dsh_direct_skill_injection_and_inline_slash(self):
+        events = [
+            {"type": "session", "cwd": "/private"},
+            {"type": "turn/start"},
+            {
+                "type": "user/message",
+                "data": {"content": [{"type": "text", "text": f"Review this /{NAME}"}]},
+            },
+            {
+                "type": "user/message",
+                "data": {
+                    "content": f'<skill_content name="{NAME}">\n# PR Review and Feedback\nBody\n</skill_content>'
+                },
+            },
+            {"type": "turn/end", "data": {"reason": {"kind": "completed"}}},
+        ]
+        (t,) = audit.parse(map(json.dumps, events)).turns
+        self.assertEqual(t.signals, {"injected": 1})
+        self.assertTrue(t.complete and t.explicit)
+
+
 class EvaluationTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
