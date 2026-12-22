@@ -1,10 +1,10 @@
 ---
-name: oss-contribution-collaboration
-license: "Personal Noncommercial Use License 1.0. See LICENSE."
+name: pr-review-and-feedback
+license: CC-BY-NC-4.0
 description: "Review or re-review pull requests and merge requests, assess whether to approve or block, evaluate reviewer feedback before fixing, or scope and self-review an open-source contribution. Use for PR regressions, repeated patching, and reuse decisions in a contribution. 审查或复审 PR、判断合并条件、处理评审意见、控制贡献范围和提 PR 前自查。Skip routine coding, status lookups and wording-only edits unless technical judgment is requested."
 ---
 
-# Open-source contribution collaboration
+# PR Review and Feedback
 
 Start with the behavior the user needs and the decision they asked for. Answer in the requested language. Match the project's conventions. A review or draft alone grants no permission to edit, post, resolve threads, push, approve or merge. Use any existing authorization within its scope.
 
@@ -28,3 +28,7 @@ Read the relevant guide relative to this file. Switch when the task changes. A r
 5. **Give a proportionate decision.** Lead with the outcome or highest-impact finding. Tie actionable claims to a revision, concrete scenario, consequence and checkable expectation. Consolidate symptoms with one cause. Keep uncertain questions and optional ideas separate. State material gaps even on a clean review. Report actual CI and merge readiness separately from code quality.
 
 Use the available tools and repository rules. Never discard unrelated work. Keep private logs and sensitive details out of public drafts. If specialized workflows are available, reuse them for debugging, writing or publication without requiring them for this skill.
+
+---
+
+© 2026 AleFlyX · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · [License text](LICENSE)

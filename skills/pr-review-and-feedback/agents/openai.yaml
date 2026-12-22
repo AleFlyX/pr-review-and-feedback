@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Review and Feedback"
+  short_description: "Review PRs, assess feedback and scope contributions"
+  default_prompt: "Use $pr-review-and-feedback to review this PR against its goals and recommend a verdict."

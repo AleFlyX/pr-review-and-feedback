@@ -8,16 +8,18 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "oss-contribution-collaboration"
+SKILL = ROOT / "skills" / "pr-review-and-feedback"
 
 
 class PackageTest(unittest.TestCase):
     def test_license_travels_with_standalone_install(self):
         root_license = (ROOT / "LICENSE").read_bytes()
-        self.assertTrue(root_license.strip())
+        self.assertTrue(
+            root_license.startswith(b"Attribution-NonCommercial 4.0 International")
+        )
         self.assertEqual((SKILL / "LICENSE").read_bytes(), root_license)
         header = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
-        self.assertRegex(header, r"(?m)^license: .*LICENSE")
+        self.assertIn("license: CC-BY-NC-4.0\n", header)
 
     def test_public_package(self):
         body = (SKILL / "SKILL.md").read_text(encoding="utf-8")

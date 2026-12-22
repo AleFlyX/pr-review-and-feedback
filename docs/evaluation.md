@@ -29,6 +29,8 @@ python3 tools/audit_sessions.py "$HOME/.codex/sessions" --cwd "$PWD"
 python3.14 tools/audit_sessions.py /path/to/dsh/project-sessions
 ```
 
+The auditor recognizes both `pr-review-and-feedback` and its previous name, `oss-contribution-collaboration`, for historical trials. Keep trials from different versions separate when comparing results.
+
 Accepts one or more files or directories. Directories are searched recursively for .jsonl, .jsonl.zst and .jsonl.zstd files. Compressed files require Python 3.14 with stdlib zstd support. The optional cwd filter compares the exact recorded session directory, including capitalization. Scope inputs to a project or date range when possible.
 
 - Codex support uses task start and completion markers, user message blocks, function and custom tool calls and their outputs. DSH v4 support uses turn, user message and tool events.

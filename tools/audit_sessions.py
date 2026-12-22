@@ -10,18 +10,21 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-SKILL = "oss-contribution-collaboration"
+SKILL = "pr-review-and-feedback"
+# Retain historical trial evidence without installing a second skill.
+SKILL_NAMES = (SKILL, "oss-contribution-collaboration")
+NAME_PATTERN = "(?:" + "|".join(map(re.escape, SKILL_NAMES)) + ")"
 ROOT = Path(__file__).resolve().parents[1] / "skills" / SKILL
 HEADINGS = {
     p.stem: p.read_text(encoding="utf-8").splitlines()[0]
     for p in (ROOT / "references").glob("*.md")
 }
 INJECTION = re.compile(
-    r"^\s*<skill>\s*<name>" + SKILL + r"</name>\s*(?:<path>[^<]*</path>\s*)?"
-    r"---\s+name:\s*" + SKILL + r"\s+.*?^# .+?</skill>\s*$",
+    r"^\s*<skill>\s*<name>(" + NAME_PATTERN + r")</name>\s*(?:<path>[^<]*</path>\s*)?"
+    r"---\s+name:\s*\1\s+.*?^# .+?</skill>\s*$",
     re.MULTILINE | re.DOTALL,
 )
-EXPLICIT = re.compile(r"\$" + SKILL + r"(?![\w-])")
+EXPLICIT = re.compile(r"\$" + NAME_PATTERN + r"(?![\w-])")
 WRAPPED = re.compile(
     r"""\btools\.exec_command\(\s*\{\s*["']?cmd["']?\s*:\s*(["'\x60])((?:\\.|(?!\1).)*)\1""",
     re.DOTALL,
@@ -47,7 +50,7 @@ def content(raw):
 
 def targets(command, workdir=""):
     """Recognize direct file reads, never execute or expand session commands."""
-    folder = workdir.rstrip("/").endswith("/" + SKILL)
+    folder = Path(workdir).name in SKILL_NAMES
     for part in re.split(r"\n|&&|;|\|\|", command):
         try:
             words = shlex.split(part, comments=True)
@@ -56,7 +59,7 @@ def targets(command, workdir=""):
         if not words:
             continue
         if words[0] == "cd" and len(words) == 2:
-            folder = words[1].rstrip("/").endswith("/" + SKILL)
+            folder = Path(words[1]).name in SKILL_NAMES
             continue
         if words[0] not in {"cat", "nl", "head", "tail", "sed", "bat"}:
             continue
@@ -66,15 +69,16 @@ def targets(command, workdir=""):
             for path in expand_paths(word):
                 if folder and not path.startswith("/"):
                     path = SKILL + "/" + path.removeprefix("./")
-                if (
-                    path.endswith("/" + SKILL + "/SKILL.md")
-                    or path == SKILL + "/SKILL.md"
-                ):
+                file = Path(path)
+                if file.name == "SKILL.md" and file.parent.name in SKILL_NAMES:
                     yield "main"
-                elif f"/{SKILL}/references/" in "/" + path:
-                    file = Path(path)
-                    if file.name == file.stem + ".md" and file.stem in HEADINGS:
-                        yield file.stem
+                elif (
+                    file.parent.name == "references"
+                    and file.parent.parent.name in SKILL_NAMES
+                    and file.suffix == ".md"
+                    and file.stem in HEADINGS
+                ):
+                    yield file.stem
 
 
 def expand_paths(word):
@@ -88,7 +92,7 @@ def expand_paths(word):
 
 def requested(name, raw):
     args = mapping(raw)
-    if name == "skill" and args.get("name") == SKILL:
+    if name == "skill" and args.get("name") in SKILL_NAMES:
         return {"skill"}
     workdir = content(args.get("workdir"))
     if name in {"read", "read_file"}:
@@ -182,13 +186,15 @@ class Turn:
                 self.failed += 1
             elif (
                 name == "skill"
-                and f'<skill_content name="{SKILL}">' in text
+                and any(
+                    f'<skill_content name="{skill}">' in text for skill in SKILL_NAMES
+                )
                 and "# " in text
             ):
                 self.signals["skill_tool"] += 1
             elif (
                 name == "main"
-                and re.search(r"(?m)^name:\s*" + SKILL + r"\s*$", text)
+                and re.search(r"(?m)^name:\s*" + NAME_PATTERN + r"\s*$", text)
                 and re.search(r"(?m)^# \S", text)
             ):
                 self.signals["file_read"] += 1

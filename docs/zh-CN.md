@@ -1,4 +1,4 @@
-# 开源协作判断准则
+# PR 评审与反馈
 
 在处理评审意见、审查或复审 PR、准备提交贡献时使用。入口和六份指南用英文编写，入口包含中英文触发描述，回答跟随用户语言。无需安装其他 skill，也不要求连接 GitHub。
 
@@ -6,26 +6,26 @@
 
 ## 使用许可
 
-本项目采用[个人非商业使用许可](../LICENSE)，源码可见。名称中的 OSS 指这个技能服务的开源贡献场景。
+PR Review and Feedback © 2026 AleFlyX 采用 [知识共享署名—非商业性使用 4.0 国际许可协议（CC BY-NC 4.0）](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)。
 
-个人可免费学习、用于非商业项目、私下修改，也可用它无偿参与开源贡献。自己购买通用 AI 工具不影响这些用途。企业或组织内部使用、为雇主或客户工作、转售、收费打包、转载分发和平台上架均须事先获得书面授权，即使免费上架也一样。向原项目提交改进等例外以许可正文为准。欢迎分享原仓库链接，安装时请保留技能目录内的许可文件。
+可以出于非商业目的分享和改编。分享时应适当署名、提供许可协议链接并标明所做的修改。详见[许可全文](../LICENSE)。
 
 ## 怎么使用
 
-把 [技能目录](../skills/oss-contribution-collaboration) 放进客户端识别的技能路径，保留 references 和 agents 目录。已有安装应先核对来源。新会话里可以直接点名。
+把 [技能目录](../skills/pr-review-and-feedback) 放进客户端识别的技能路径，保留 references 和 agents 目录。已有安装应先核对来源。新会话里可以直接点名。
 
-> $oss-contribution-collaboration 请只读复审这个 PR，逐项核对上次的问题，给出是否可以批准的建议，别发布评论。
+> $pr-review-and-feedback 请只读复审这个 PR，逐项核对上次的问题，给出是否可以批准的建议，别发布评论。
 
-> $oss-contribution-collaboration Reviewer 指出的问题是否成立？建议的修法能覆盖相同根因的其他情况吗？
+> $pr-review-and-feedback Reviewer 指出的问题是否成立？建议的修法能覆盖相同根因的其他情况吗？
 
 | 任务 | 对应指南 |
 | --- | --- |
-| 准备贡献与提交前自查 | [Author](../skills/oss-contribution-collaboration/references/author.md) |
-| 判断评审意见是否应采纳 | [Feedback](../skills/oss-contribution-collaboration/references/feedback.md) |
-| 只读评审、验证疑点和给出结论 | [Review](../skills/oss-contribution-collaboration/references/review.md) |
-| 修复后复审，处理变基和失效意见 | [Re-review](../skills/oss-contribution-collaboration/references/re-review.md) |
-| 比较基线、区分证据和结论 | [Evidence](../skills/oss-contribution-collaboration/references/evidence.md) |
-| 确定范围、查找复用和第三次补丁复盘 | [Scope](../skills/oss-contribution-collaboration/references/scope.md) |
+| 准备贡献与提交前自查 | [Author](../skills/pr-review-and-feedback/references/author.md) |
+| 判断评审意见是否应采纳 | [Feedback](../skills/pr-review-and-feedback/references/feedback.md) |
+| 只读评审、验证疑点和给出结论 | [Review](../skills/pr-review-and-feedback/references/review.md) |
+| 修复后复审，处理变基和失效意见 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) |
+| 比较基线、区分证据和结论 | [Evidence](../skills/pr-review-and-feedback/references/evidence.md) |
+| 确定范围、查找复用和第三次补丁复盘 | [Scope](../skills/pr-review-and-feedback/references/scope.md) |
 
 ## 如何知道它有没有起作用
 

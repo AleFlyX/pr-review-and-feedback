@@ -72,6 +72,30 @@ class AuditTest(unittest.TestCase):
         self.assertTrue(second.prior_body)
         self.assertFalse(second.observed)
 
+    def test_pre_rename_session_replays_without_an_old_install(self):
+        previous = "oss-contribution-collaboration"
+        body = BODY.replace(NAME, previous)
+        msg = f"<skill><name>{previous}</name>{body}</skill>"
+        t = turn(
+            user("$" + previous),
+            user(msg),
+            call(f"cd /private/{previous} && cat SKILL.md references/review.md"),
+            output(body + audit.HEADINGS["review"]),
+            item(
+                "function_call", name="skill", call_id="s", arguments={"name": previous}
+            ),
+            output(f'<skill_content name="{previous}">\n# Test\n</skill_content>', "s"),
+        )
+        self.assertTrue(t.explicit)
+        self.assertEqual(t.signals, {"injected": 1, "file_read": 1, "skill_tool": 1})
+        self.assertEqual(t.references, {"review": 1})
+        sibling = turn(
+            user("$" + previous + "-other"),
+            call(f"cat /{previous}-other/SKILL.md"),
+            output(body),
+        )
+        self.assertFalse(sibling.explicit or sibling.observed)
+
     def test_unpaired_output_and_partial_read(self):
         t = turn(
             call("head -n 1 " + PATH),

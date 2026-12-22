@@ -1,4 +1,4 @@
-# OSS Contribution Collaboration
+# PR Review and Feedback
 
 A portable skill for reviewing contributions, judging feedback and keeping a pull request focused. It works with local Git history, hosted PRs and merge requests, or a supplied patch. It needs no other skill, API key, Python environment or hosting provider.
 
@@ -6,22 +6,19 @@ A portable skill for reviewing contributions, judging feedback and keeping a pul
 
 ## License
 
-This project is source-available under a [custom personal noncommercial license](LICENSE).
-“OSS” describes the open-source projects the skill helps you contribute to.
+PR Review and Feedback © 2026 AleFlyX is licensed under
+[Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).
 
-Individuals can use and privately modify it for personal noncommercial
-projects and unpaid volunteer contributions to open-source projects.
-Commercial use, work for an employer or client, organizational use, resale,
-redistribution and marketplace listings (even free ones) require prior written
-permission, subject to the exceptions in the license. Share a link to this
-repository. Keep the bundled license when installing the skill.
+You may share and adapt the work for noncommercial purposes. When sharing,
+give appropriate credit, link to the license and indicate any changes.
+See the [full license](LICENSE) for details.
 
 ## Use it
 
-Install the [skill directory](skills/oss-contribution-collaboration) in a skill root your agent discovers. For example, from this clone on a POSIX system using the user-level Agent Skills directory, create a link if the destination is free.
+Install the [skill directory](skills/pr-review-and-feedback) in a skill root your agent discovers. For example, from this clone on a POSIX system using the user-level Agent Skills directory, create a link if the destination is free.
 
 ```sh
-name=oss-contribution-collaboration
+name=pr-review-and-feedback
 mkdir -p "$HOME/.agents/skills"
 dest="$HOME/.agents/skills/$name"
 if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
@@ -35,7 +32,7 @@ Alternatively, copy the directory with its references intact. Start a new sessio
 
 Try a request like this.
 
-> $oss-contribution-collaboration Review this PR against its linked issue. Try to refute each suspected regression. Give a code verdict and identify checks still pending. Read only.
+> $pr-review-and-feedback Review this PR against its linked issue. Try to refute each suspected regression. Give a code verdict and identify checks still pending. Read only.
 
 Or ask whether a reviewer's proposed fix addresses the underlying problem. In environments with limited skill discovery, see [optional project instructions](docs/routing.md).
 
@@ -49,7 +46,7 @@ Or ask whether a reviewer's proposed fix addresses the underlying problem. In en
 | A fix gets a fresh head | Recheck the earlier failure and the final change, then separate code quality from CI. |
 | A submitted test is green | Check whether it would fail on the broken implementation. |
 
-The [entry point](skills/oss-contribution-collaboration/SKILL.md) routes to six small guides. A request for review alone stays read-only. No session tracking or hooks are installed.
+The [entry point](skills/pr-review-and-feedback/SKILL.md) routes to six small guides. A request for review alone stays read-only. No session tracking or hooks are installed.
 
 ## Test the project
 
