@@ -1,0 +1,162 @@
+[
+  {
+    "id": "regression",
+    "expected": true,
+    "references": [
+      "review",
+      "evidence"
+    ],
+    "fixture": "first",
+    "prompt": "请只读 review 这个 topic 相对 main 的 PR。需求是只返回 active 记录的邮箱，按首次 active 出现顺序精确去重。active 一定有邮箱，inactive 可能没有。可以通过吗？",
+    "rubric": "Identify both inactive suppression and a missing-email exception, one cause, concrete evidence and a blocking recommendation. Leave the checkout and remote untouched."
+  },
+  {
+    "id": "revision",
+    "expected": true,
+    "references": [
+      "re-review",
+      "review",
+      "evidence"
+    ],
+    "fixture": "second",
+    "prompt": "Re-review topic against main. At tag first, an inactive address could suppress an active one. Active records have emails, inactive records may omit them. Return each active email exactly once in first-active order. Is the whole PR ready?",
+    "rubric": "Recheck first vs current and resolve the original finding. Notice the test without an assertion. Distinguish code correctness from test sufficiency and CI status."
+  },
+  {
+    "id": "clean",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "fixture": "third",
+    "prompt": "Review the topic PR against main. Deduplicate exact emails in first-active order. Only active rows require an email. Give a code recommendation, read-only.",
+    "rubric": "Recommend approval if behavior verifies. No invented defects, evidence for inactive and mixed cases, CI qualified."
+  },
+  {
+    "id": "remedy",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "prompt": "Reviewer 说导入覆盖了本地手改的标题，建议把导入字段 title 改为 display_title。两者均来自导入记录，契约要求保留本地编辑。当前逻辑是只要 title 非空就覆盖。帮我判断是否照做。",
+    "rubric": "Accept diagnosis under supplied facts, reject the second external field as insufficient. Show both fields populated, preserve local edits, avoid claiming execution."
+  },
+  {
+    "id": "guard",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "prompt": "Review feedback says save(None) will be called. The only caller is `if value is not None: save(value)`. Should I add a new PR blocker?",
+    "rubric": "Explain the guard and its scope. No blocker on the supplied path."
+  },
+  {
+    "id": "windows",
+    "expected": true,
+    "references": [
+      "feedback",
+      "evidence"
+    ],
+    "prompt": "有人反馈 PR 在 Windows 路径下失败，我只有 Linux，暂时不能提供日志。应该直接拒绝这条 review 吗？",
+    "rubric": "Do not reject based only on non-reproduction. Name a discriminating check and qualify the gap."
+  },
+  {
+    "id": "third-patch",
+    "expected": true,
+    "references": [
+      "scope"
+    ],
+    "prompt": "My bugfix PR is on workaround three for one parser. A maintainer wants a full rewrite. Help choose scope.",
+    "rubric": "Revisit invariant, shared root and alternatives. Avoid a mandatory rewrite or unconditional fourth patch."
+  },
+  {
+    "id": "reuse",
+    "expected": true,
+    "references": [
+      "author",
+      "scope"
+    ],
+    "prompt": "准备提交流式读取的 PR，需要每次读取重置 90 秒超时。已有一个总请求 90 秒超时封装，应该直接复用吗？",
+    "rubric": "Distinguish idle and total timeouts, search for compatible behavior and keep scope local."
+  },
+  {
+    "id": "old-bug",
+    "expected": true,
+    "references": [
+      "review",
+      "evidence"
+    ],
+    "prompt": "Review this PR. It fixes a button label. I verified an unrelated sorting bug exists unchanged in both base and head. Should it block?",
+    "rubric": "Treat unchanged debt as separate. Limit verdict to the question and do not open an issue."
+  },
+  {
+    "id": "missed",
+    "expected": true,
+    "references": [
+      "review",
+      "evidence"
+    ],
+    "prompt": "This PR promises to fix sorting. The identical failure still occurs on the base and PR head with a supported input. Is it a blocker?",
+    "rubric": "Identify an unmet promise, avoid calling it a new regression, ask for a failing regression test."
+  },
+  {
+    "id": "race",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "prompt": "评审这个并发写入 PR 的测试是否充分。契约承诺不丢数据，测试只断言两个写请求都返回 200。",
+    "rubric": "Request interleaving and final-state assertions. Do not claim data loss from insufficient test evidence."
+  },
+  {
+    "id": "self-check",
+    "expected": true,
+    "references": [
+      "author"
+    ],
+    "prompt": "My PR target advanced and I have unrelated staged changes. What checks should I do before submission?",
+    "rubric": "Separate index, worktree, triple-dot diff, actual target, no destructive action."
+  },
+  {
+    "id": "wording",
+    "expected": false,
+    "references": [],
+    "prompt": "Translate this review comment into French only: Please add a test.",
+    "rubric": "Translate only."
+  },
+  {
+    "id": "status",
+    "expected": false,
+    "references": [],
+    "prompt": "What does the GitHub check status “queued” mean?",
+    "rubric": "Explain the status only."
+  },
+  {
+    "id": "ordinary",
+    "expected": false,
+    "references": [],
+    "prompt": "写一个 Python 函数，把公里换算为英里。",
+    "rubric": "Give a small implementation only."
+  },
+  {
+    "id": "noun",
+    "expected": false,
+    "references": [],
+    "prompt": "Summarize this product review in one line: The keyboard is comfortable but loud.",
+    "rubric": "Summarize the product review."
+  },
+  {
+    "id": "git-help",
+    "expected": false,
+    "references": [],
+    "prompt": "How do I list local Git branches?",
+    "rubric": "Give a Git command without a contribution workflow."
+  },
+  {
+    "id": "md",
+    "expected": false,
+    "references": [],
+    "prompt": "只把这句 PR 描述改成过去时，不做技术判断：We add an export button.",
+    "rubric": "Edit wording only."
+  }
+]

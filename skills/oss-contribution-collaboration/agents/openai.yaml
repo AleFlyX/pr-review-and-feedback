@@ -1,0 +1,4 @@
+interface:
+  display_name: "OSS Contribution Collaboration"
+  short_description: "Review PRs, assess feedback and scope contributions"
+  default_prompt: "Use $oss-contribution-collaboration to review this PR against its goals and recommend a verdict."

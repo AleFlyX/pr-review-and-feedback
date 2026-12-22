@@ -1,0 +1,22 @@
+diff --git a/inbox.py b/inbox.py
+index 65f6bcf..8227420 100644
+--- a/inbox.py
++++ b/inbox.py
+@@ -5 +5,7 @@ def inbox(records):
+-    return [r["email"] for r in records if r["active"]]
++    seen = set()
++    result = []
++    for record in records:
++        if record["active"] and record["email"] not in seen:
++            result.append(record["email"])
++        seen.add(record["email"])
++    return result
+diff --git a/test_inbox.py b/test_inbox.py
+index 451b661..733d03f 100644
+--- a/test_inbox.py
++++ b/test_inbox.py
+@@ -9,0 +10,4 @@ class InboxTest(unittest.TestCase):
++
++    def test_duplicate(self):
++        row = {"email": "same", "active": True}
++        self.assertEqual(inbox([row, row]), ["same"])

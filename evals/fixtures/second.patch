@@ -1,0 +1,20 @@
+diff --git a/inbox.py b/inbox.py
+index 8227420..c601fcd 100644
+--- a/inbox.py
++++ b/inbox.py
+@@ -10 +10 @@ def inbox(records):
+-        seen.add(record["email"])
++            seen.add(record["email"])
+diff --git a/test_inbox.py b/test_inbox.py
+index 733d03f..50f04ea 100644
+--- a/test_inbox.py
++++ b/test_inbox.py
+@@ -13,0 +14,8 @@ class InboxTest(unittest.TestCase):
++
++    def test_order(self):
++        records = [
++            {"active": False},
++            {"active": False, "email": "b"},
++            {"active": True, "email": "a"},
++            {"active": True, "email": "b"},
++        ]

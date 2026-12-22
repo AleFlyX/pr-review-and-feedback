@@ -1,0 +1,115 @@
+Personal Noncommercial Use License, version 1.0
+个人非商业使用许可，第 1.0 版
+
+OSS Contribution Collaboration
+Copyright (c) 2026 AleFlyX
+
+1. 许可范围
+
+本许可适用于本项目中的技能指令、参考资料、脚本、测试、示例和文档，
+以许可人有权授权的部分为限。另有许可的第三方材料按其各自条款处理。
+
+许可人授予自然人一项全球、免费、非独占、不可转让、不可转许可的许可。
+在遵守以下条件的前提下，可为个人非商业目的下载、复制、安装、运行、
+研究和私下修改本项目。本许可自取得副本时生效，在相关权利的保护期内
+有效，依第 5 条提前终止的除外。
+
+个人学习、爱好项目以及以个人身份自愿、无偿参与开源项目均在许可范围内。
+仅因使用者自行购买通用编辑器、模型或计算服务，不会使上述用途变为商用。
+使用者可让此类工具为其私下处理材料，但本许可不授予服务商独立利用、
+收录或对外提供本项目的权利。
+
+2. 分享与贡献
+
+可以分享原项目的链接。为向原项目无偿提交改进，允许在原代码托管平台
+使用必要的派生仓库和拉取请求展示修改。复制时须保留本许可和权利声明，
+公开提交的修改应注明已修改。用户独立创作的代码、评审意见等成果不会
+仅因使用本项目而受本许可约束。成果中包含的本项目受保护内容仍适用本许可。
+
+3. 需要事先书面授权的用途
+
+除本许可明确允许或法律另有规定外，下列用途均须事先取得相应权利人的
+书面许可。限制同样适用于原版、改名、翻译、修改或打包后的受保护内容。
+
+- 企业或其他组织的内部使用，为雇主或客户工作，付费委托、收费服务、
+  营利活动，或以直接或间接获得商业利益为目的的使用。
+- 销售、转售、出租、收费下载、作为订阅或会员权益提供、与其他产品
+  捆绑销售，或通过积分、广告、分成等方式变现。
+- 将本项目上架、预装、收录到技能市场、应用商店、插件目录或其他面向
+  第三方的平台供安装或调用，无论是否收费。
+- 除第 2 条允许的贡献外，向第三方转载、镜像、再分发或提供托管访问。
+
+4. 权利保留
+
+本许可不限制适用法律允许的使用，也不改变权利人通过原代码托管平台条款
+另行授予的权利。未明确授予的权利均予保留。
+
+5. 终止与免责声明
+
+违反上述条件时，本许可项下的授权自动终止。违反者须停止未经许可的
+使用并移除其控制的未经授权的分发副本和上架内容。在法律允许的最大
+范围内，本项目按现状提供，不作任何保证，许可人对因使用本项目产生的
+损失不承担责任。中英文不一致时，以中文为准。
+
+English translation
+
+1. Scope
+
+This license covers the project's skill instructions, references, scripts,
+tests, examples and documentation to the extent the licensor can grant
+rights in them. Separately licensed third-party materials keep their terms.
+
+The licensor grants individuals a worldwide, royalty-free, nonexclusive,
+nontransferable and nonsublicensable license to download, copy, install,
+run, study and privately modify the project for personal noncommercial
+purposes under these conditions. It begins on receipt of a copy and lasts
+for the term of the applicable rights unless terminated under section 5.
+
+Personal study, hobby projects and voluntary unpaid contributions to
+open-source projects in an individual capacity are permitted. Paying for
+a general-purpose editor, model or computing service alone does not make
+these activities commercial. You may use such tools for private processing
+on your behalf. This license grants providers no independent right to
+exploit, catalog or offer the project to others.
+
+2. Sharing and contributions
+
+You may share a link to the original project. You may display changes in
+forks and pull requests on the original code host as needed to contribute
+unpaid improvements upstream. Keep this license and rights notices in
+copies and identify changes in public submissions. Using the project alone
+does not subject independently authored code, reviews or other outputs to
+these terms. Protected project material reproduced in outputs remains covered.
+
+3. Uses requiring prior written permission
+
+Except as expressly permitted here or by applicable law, the following
+require prior written permission from the relevant rights holders. These
+limits cover protected material in original, renamed, translated, modified
+and bundled forms.
+
+- Internal use by businesses or other organizations, work for an employer
+  or client, paid commissions, paid services, for-profit activities and
+  uses intended to obtain direct or indirect commercial benefit.
+- Sale, resale, rental, paid downloads, subscription or membership benefits,
+  paid bundles and monetization through credits, ads or revenue sharing.
+- Listing, preinstalling or including the project for third-party installation
+  or use in skill marketplaces, app stores, plugin catalogs or other
+  platforms, even at no charge.
+- Republication, mirroring, redistribution and hosted access for others
+  beyond the contributions permitted in section 2.
+
+4. Reserved rights
+
+This license does not limit uses permitted by applicable law or alter
+rights separately granted by rights holders through the original code host's
+terms. All rights not expressly granted are reserved.
+
+5. Termination and disclaimer
+
+Violation of these conditions automatically terminates the rights granted
+here. Stop unauthorized use and remove unauthorized listings and distributed
+copies under your control. To the fullest extent permitted by law, the
+project is provided as is without warranties, and the licensor disclaims
+liability for losses arising from its use. The Chinese text controls in
+case of discrepancy.

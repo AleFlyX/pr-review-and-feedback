@@ -1,0 +1,5 @@
+diff --git a/test_inbox.py b/test_inbox.py
+--- a/test_inbox.py
++++ b/test_inbox.py
+@@ -21,0 +22 @@
++        self.assertEqual(inbox(records), ["a", "b"])
