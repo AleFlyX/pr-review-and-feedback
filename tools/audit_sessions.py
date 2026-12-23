@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import shlex
 import sys
@@ -62,7 +63,7 @@ def content(raw):
 
 def targets(command, workdir=""):
     """Recognize direct file reads, never execute or expand session commands."""
-    folder = Path(workdir).name in SKILL_NAMES
+    folder = Path(workdir)
     for part in re.split(r"\n|&&|;|\|\|", command):
         try:
             words = shlex.split(part, comments=True)
@@ -70,8 +71,12 @@ def targets(command, workdir=""):
             continue
         if not words:
             continue
-        if words[0] == "cd" and len(words) == 2:
-            folder = Path(words[1]).name in SKILL_NAMES
+        if words[0] == "cd":
+            # Follow literal directory changes lexically. Never resolve a logged path on disk.
+            if len(words) == 2 and not words[1].startswith("-"):
+                folder = Path(os.path.normpath(folder / words[1]))
+            else:
+                folder = Path()
             continue
         if words[0] not in {"cat", "nl", "head", "tail", "sed", "bat"}:
             continue
@@ -79,9 +84,7 @@ def targets(command, workdir=""):
             if word in {"|", ">", ">>", "<", "<<"}:
                 break
             for path in expand_paths(word):
-                if folder and not path.startswith("/"):
-                    path = SKILL + "/" + path.removeprefix("./")
-                file = Path(path)
+                file = Path(os.path.normpath(folder / path))
                 if file.name == "SKILL.md" and file.parent.name in SKILL_NAMES:
                     yield "main"
                 elif (
@@ -94,7 +97,7 @@ def targets(command, workdir=""):
 
 
 def expand_paths(word):
-    match = re.fullmatch(r"(.*/)\{([a-z,-]+)\}(\.md)", word)
+    match = re.fullmatch(r"((?:.*/)?)\{([a-z,-]+)\}(\.md)", word)
     if match:
         for name in match[2].split(","):
             yield match[1] + name + match[3]

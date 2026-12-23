@@ -106,6 +106,43 @@ class AuditTest(unittest.TestCase):
         self.assertFalse(t.observed)
         self.assertEqual(t.unconfirmed, 2)
 
+    def test_direct_guide_reads_inside_reference_directory(self):
+        names = ["batch-review", "review", "reporting", "code-quality"]
+        cmd = (
+            f"cd /private/{NAME}/references && cat batch-review.md review.md "
+            "{reporting,code-quality}.md && cd ../../other && cat evidence.md"
+        )
+        t = turn(
+            call(cmd),
+            output("\n".join(audit.HEADINGS[n] for n in [*names, "evidence"])),
+        )
+        self.assertEqual(t.references, dict.fromkeys(names, 1))
+        self.assertEqual(t.unconfirmed, 0)
+        self.assertFalse(t.observed)
+
+    def test_relative_workdir_still_requires_matching_heading(self):
+        t = turn(
+            item(
+                "function_call",
+                name="exec_command",
+                call_id="k",
+                arguments={
+                    "cmd": "cd references && cat review.md reporting.md",
+                    "workdir": f"/private/{NAME}",
+                },
+            ),
+            output(audit.HEADINGS["review"]),
+        )
+        self.assertEqual(t.references, {"review": 1})
+        self.assertEqual(t.unconfirmed, 1)
+        self.assertEqual(
+            audit.requested(
+                "read_file",
+                {"path": "code-quality.md", "workdir": f"/private/{NAME}/references"},
+            ),
+            {"code-quality"},
+        )
+
     def test_nested_codex_and_braces(self):
         cmd = f"nl -ba {PATH}; cat /private/{NAME}/references/{{review,evidence}}.md"
         data = {
@@ -391,6 +428,31 @@ class EvaluationTest(unittest.TestCase):
             (score["precision"], score["recall"], score["quality"]), (0.5, 0.5, 0.5)
         )
         self.assertEqual(score["routes_ok"], 0)
+
+    def test_batch_route_requires_main_and_all_requested_guides(self):
+        def trace(names):
+            return session(
+                call(f"cat {PATH}"),
+                output(BODY),
+                call(
+                    f"cd /private/{NAME}/references && cat "
+                    + " ".join(f"{name}.md" for name in names)
+                ),
+                output("\n".join(audit.HEADINGS[name] for name in names)),
+            )
+
+        guides = ["batch-review", "review"]
+        for include_report in (False, True):
+            with self.subTest(include_report=include_report):
+                names = guides + (["reporting"] if include_report else [])
+                row = self.run_case("batch-stack", trace(names), mode="explicit")
+                score = evaluate.evaluate([row], self.base)["explicit"]
+                self.assertEqual(score["routes_ok"], int(include_report))
+                self.assertEqual(
+                    score["cases"][0]["missing"],
+                    [] if include_report else ["reporting"],
+                )
+                self.assertIsNone(score["quality"])
 
     def test_no_denominator(self):
         row = self.run_case("clean", session(), mode="disabled")
