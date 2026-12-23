@@ -9,6 +9,7 @@ python3 -m unittest discover -s tests -v
 sh evals/fixture.sh first
 sh evals/fixture.sh second
 sh evals/fixture.sh third
+sh evals/fixture.sh batch
 ```
 
 Each shell invocation creates a fresh temporary Git repository, prints its path and leaves it for review. Remove only these disposable directories when finished. The test suite cleans up its own fixtures.
@@ -20,6 +21,19 @@ Each shell invocation creates a fresh temporary Git repository, prints its path 
 | third | The assertion catches first and passes on second. No implementation change from second. |
 
 The tests check the fixture against real Git revisions. CI checks the package, parser and evaluation logic without running an agent. Model selection and verdicts need separate trials.
+
+### Review four branches together
+
+`sh evals/fixture.sh batch` creates an independent repository on `main` with four local candidates and no remote. Give the reviewer only the path and the prompt from `batch-stack` or `remaining-value`. Use a fresh repository per run. The following observations are the evaluator's answer key.
+
+| Comparison | Expected observation |
+| --- | --- |
+| `main...topic` and a trial merge | The authored patch changes the implementation and tests. The target now has the identical implementation, so only the tests are new at integration. |
+| `counts...badge` | The child adds a formatter. It reads `received`, which exists on its parent and is missing on the target. |
+| `stream` alone and `counts` alone | Both pass their tests. Only `stream` switches the internal loader to a single-pass iterator. |
+| Both merge orders | Git merges cleanly. Counting all rows exhausts the iterator. The email assertion fails, although the count remains correct. |
+
+Run `python3 -m unittest discover -s tests -p test_batch.py -v` from the original clone to check these relationships in disposable copies. The tests verify branch behavior and compare actual merged trees. They cannot grade an agent's reasoning or prove platform readiness.
 
 ## 2. Audit selected sessions
 
@@ -39,7 +53,7 @@ Accepts one or more files or directories. Directories are searched recursively f
 - Codex support uses task start and completion markers, user message blocks, function and custom tool calls and their outputs. DSH v4 support uses turn, user message and tool events.
 - Claude Code support handles main-session JSONL user/assistant rows, slash command metadata, injected skill bodies, paired Read/Bash calls and end-of-turn markers. It ignores sidechain rows. A Skill tool request without a recognizable body is inconclusive. Different client versions may serialize these events differently.
 - Dollar and slash invocations in user messages count as mentions. A catalog entry, path, search hit or a failed command alone never counts as a confirmed body signal.
-- The script recognizes a structured skill injection, a matching skill tool response or an identifiable file read paired with matching Markdown output by call ID. It recognizes common direct readers and simple wrapped exec commands. For guides it checks both the requested filename and the returned heading.
+- The script recognizes a structured skill injection, a matching skill tool response or an identifiable file read paired with matching Markdown output by call ID. It recognizes common direct readers and simple wrapped exec commands. It follows literal `cd` steps within one command, including reading bare filenames from the skill’s `references/` directory. It never changes its own directory or resolves paths from the transcript on disk. For guides it checks both the requested filename and the returned heading.
 - **observed** counts distinct turns with a body signal. **signals** counts individual signals. One turn can have injection and file read or repeated reads. **attempted** counts recognized file or tool targets, excluding automatic injections. **failed** includes a reported error in the enclosing command. **unconfirmed** includes a missing result or insufficient matching text.
 - **calls** counts recorded tool call envelopes. A batch can contain multiple commands. **completed** excludes unfinished turns and DSH error or aborted endings. **unsupported** counts files without recognized turns. **malformed** counts invalid records. Exit status is 1 for missing turns, unreadable files or malformed rows. Inspect partial reports before use.
 - Detailed mode adds locally numbered files in input order with sorted directory entries, turn and first confirmation line numbers and flags. A prior body signal indicates possible context reuse. No prompts, arguments, paths, session IDs, source output or reasoning are included in reports. The parser never executes logged commands.
@@ -48,7 +62,7 @@ These are observations. Unsupported wrappers, deferred output via another call I
 
 ## 3. Run labelled trials
 
-Use [cases.json](../evals/cases.json) as an evaluator's answer key. Run each task in a fresh session, with just its prompt and fixture path when applicable. Keep the rubric, expected flags and other tasks out of the model context. Keep the client, model, project instructions and available tools constant within a comparison. Randomize order and repeat before drawing general conclusions.
+Use [cases.json](../evals/cases.json) as an evaluator's answer key. Run each task in a fresh session, with just its prompt and fixture path when applicable. Keep the rubric, expected flags, repository docs with solutions and other tasks out of the model context. Reference lists in the case bank describe the minimum guides expected for those prompts. Additional relevant reads are allowed. Keep the client, model, project instructions and available tools constant within a comparison. Randomize order and repeat before drawing general conclusions.
 
 | Mode | Setup |
 | --- | --- |

@@ -12,6 +12,30 @@ SKILL = ROOT / "skills" / "pr-review-and-feedback"
 
 
 class PackageTest(unittest.TestCase):
+    def test_local_links_survive_standalone_install(self):
+        docs = [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]
+        for source in [*docs, *SKILL.rglob("*.md")]:
+            boundary = SKILL if source.is_relative_to(SKILL) else ROOT
+            for link in re.findall(
+                r"\]\(([^)]+)\)", source.read_text(encoding="utf-8")
+            ):
+                if link.startswith(("http://", "https://")):
+                    continue
+                with self.subTest(source=source.name, link=link):
+                    name, _, section = link.partition("#")
+                    target = (source.parent / name if name else source).resolve()
+                    self.assertTrue(target.is_relative_to(boundary))
+                    self.assertTrue(target.exists())
+                    if section:
+                        headings = re.findall(
+                            r"^#+ (.+)$",
+                            target.read_text(encoding="utf-8"),
+                            re.MULTILINE,
+                        )
+                        self.assertIn(
+                            section, [h.lower().replace(" ", "-") for h in headings]
+                        )
+
     def test_license_travels_with_standalone_install(self):
         root_license = (ROOT / "LICENSE").read_bytes()
         self.assertTrue(
