@@ -3,12 +3,15 @@
 ## Bound the change
 
 - Check the relevant project and directory guidance, contribution guide, PR template and target branch policy. Use current project evidence to resolve conventions. A default branch or an old PR is only a clue.
+- Check what the latest target and related contributions already cover. If work overlaps, identify the remaining behavior or test that justifies this change. Confirm the target repository before choosing a remote.
 - State one goal in terms of visible behavior and name likely distractions to leave out. Map each acceptance condition to a check. For fixes, capture the failure on the relevant baseline when feasible.
 - Search by behavior, constants and call sites before introducing helpers. Use the scope guide when reuse has costs. Keep unrelated cleanup and formatting out of the patch.
 
 ## Demonstrate the behavior
 
 Prefer a regression test that fails for the expected reason before the change and passes after it. Compare equivalent inputs, configuration and dependencies. Check the closest supported alternative and an unaffected path. When a baseline run is infeasible, record the evidence you used. Check the state users will rely on, including failure paths, cleanup and persisted results where relevant.
+
+Use [Code quality](code-quality.md) for risks in the touched paths, including the minimum supported dependency version when adopting a new API. Check which local, submission and integration rules apply. A fast changed-file check may cover only part of a required full run. Protect unrelated work by isolating checks that can rewrite files. Report any remaining gap.
 
 ## Check the right snapshot
 
@@ -30,12 +33,12 @@ git diff "$BASE...$HEAD_SHA"
 git log --oneline "$BASE..$HEAD_SHA"
 ```
 
-If history is incomplete, obtain the missing comparison or use the host's diff and state any coverage limit. A comparison of two branch tips can include work that happened only on the target. A committed diff omits pending local work. Confirm that the host's comparison matches your review when the target changed.
+If history is incomplete, obtain the missing comparison or use the host's diff and state any coverage limit. A comparison of two branch tips can include work that happened only on the target. A committed diff omits pending local work. Confirm that the host's comparison matches your review when the target changed. Revisit overlap and integration if the target advanced during the work.
 
 ## Hand off
 
 - Follow the actual template, mark applicability honestly and verify links, counts, target branch and cited revisions after rebases. Historical links may intentionally refer to old revisions.
 - Report relevant test commands, results, skipped checks and environment limitations. Distinguish pending, absent, failed and passed CI. Attribute an unrelated failure only with evidence. A draft can precede CI.
 - Fix or retract serious regressions you introduced within the authorized scope. Otherwise flag them as unresolved blockers. Disclosing them does not clear them. Describe lesser tradeoffs explicitly for the maintainer to decide.
-- If the user requested an independent review, hand off the finished snapshot using the independent review guide. Verify reported issues yourself before changing the implementation.
+- If the user requested an independent review, [hand off the finished snapshot](independent-review.md). Verify reported issues yourself before changing the implementation.
 - Suggest separate tracking only for consequential independent work. Creating tickets or changing a remote needs the appropriate authorization.

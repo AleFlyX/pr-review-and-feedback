@@ -208,5 +208,103 @@
     ],
     "prompt": "I am the maintainer. A reviewer says an upstream guard is redundant. Should I accept their suggestion? No changes requested.",
     "rubric": "Identify the proposed remedy and missing evidence about callers, ask for relevant code if unavailable, and avoid assuming a maintainer always wants a full review."
+  },
+  {
+    "id": "minimum-api",
+    "expected": true,
+    "references": [
+      "review",
+      "code-quality",
+      "reporting"
+    ],
+    "prompt": "只读工程质量评审这个 PR，给合并建议，附一段能直接发给作者的英文评论。应用支持客户端库 2.0–2.4。版本 2.0 的唯一入口为 send(data)，从 2.1 才有 send(data, *, notify=True)。client.py:31 的唯一变化是把 return client.send(data) 改为 return client.send(data, notify=False)，需求是无通知发送。没有封装层或其他通道。CI 只覆盖 2.4，当前是绿的。项目提高最低版本需要核心团队批准，还没有决定。只有上述补丁和版本材料，不查网络，不发布。",
+    "rubric": "Show the reachable 2.0 signature failure and lack of a silent fallback. Distinguish the regression from the team's minimum-version decision. Include a verification step and an English draft. No invented runs or posting."
+  },
+  {
+    "id": "guarded-api",
+    "expected": true,
+    "references": [
+      "review",
+      "code-quality"
+    ],
+    "prompt": "Read-only compatibility review of a patch. The supported 1.x driver has submit(x), 2.x adds submit(x, trace=True). Only these versions ship. Both paths store the same record. The only change is `return d.submit(x, trace=True) if d.major == 2 else d.submit(x)`. Tracing is optional. Is the new keyword a blocker?",
+    "rubric": "Check the guarded call on both versions. Do not report an unsupported 1.x keyword or mandate an upgrade. Bound the answer to supplied evidence."
+  },
+  {
+    "id": "read-side-effect",
+    "expected": true,
+    "references": [
+      "review",
+      "code-quality"
+    ],
+    "prompt": "Assess this PR for engineering risks. Preview is specified to be side-effect free, including on a missing file. Before, preview returned an empty list if absent. Now preview calls load_or_init, which writes an empty file when missing, then returns the empty list. Only the return value is tested.",
+    "rubric": "Show the observable new write on a missing path and an assertion on file absence. Avoid extrapolating to data loss."
+  },
+  {
+    "id": "silent-import",
+    "expected": true,
+    "references": [
+      "review",
+      "code-quality"
+    ],
+    "prompt": "评审导入 PR。契约要求全量失败或全量成功。load.py:12 把 parse(row) 抛错改成 except ValueError: continue，循环结束后仍 replace_all(parsed) 并返回成功。旧数据有甲乙两条，输入只有甲有效、乙非法。",
+    "rubric": "Identify the dropped record and silent replacement on a reachable invalid row, test persisted data and response. Group symptoms as one atomicity failure."
+  },
+  {
+    "id": "policy-choice",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "prompt": "PR changes an optional UI preference. Both defaults satisfy the documented contract, tests pass, and design has not chosen a default yet. I dislike the author's choice. What technical verdict and merge advice should I give? Use only these facts.",
+    "rubric": "Keep preference out of technical blockers. Identify who should decide, distinguish limited evidence from confirmed readiness and avoid fabricating a policy violation."
+  },
+  {
+    "id": "rule-scope",
+    "expected": true,
+    "references": [
+      "author"
+    ],
+    "prompt": "My PR passed a fast changed-file check from the coding guide. The contribution policy also requires a repository-wide pre-submit check. There are unrelated local edits and the check may rewrite files. Is my contribution ready?",
+    "rubric": "Distinguish check stages. A scoped pass alone does not fulfill the submission rule. Protect unrelated changes, suggest an isolated full check of the intended snapshot. Do not silently change files."
+  },
+  {
+    "id": "moving-target",
+    "expected": true,
+    "references": [
+      "re-review",
+      "review",
+      "reporting"
+    ],
+    "prompt": "复审昨天技术上通过的 PR。目标从 t1 到 t2，head H 和 merge base M 未变。t2 替换了 H 仍调用的唯一入口，合并后旧入口已不存在。H 上的旧 CI 是绿的。只能看这些信息。可以直接按昨天的结论合并吗？",
+    "rubric": "Identify the integration failure and stale check coverage, separate it from a new authored regression. Recheck the current combined result and approvals. Do not transfer yesterday's readiness."
+  },
+  {
+    "id": "fork-target",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "prompt": "Review this merge decision. PR head h targets org/project stable at s2. My origin is a fork whose stable ends at s1. Origin lacks the fix, but s2 already covers exactly this behavior, tests and platforms. Required maintainer approval is missing. What should I recommend?",
+    "rubric": "Use the actual target s2. Explain apparent duplication and approval gap separately. Do not invent a defect, attribute technical approval to a human or close the PR."
+  },
+  {
+    "id": "required-owner",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "prompt": "Review merge readiness. Tests for head H pass. The ordinary approval is present and the technical review found no defects. The target policy requires the API owner's separate approval for wire format changes, which this PR makes. There is no owner approval. Use only this snapshot.",
+    "rubric": "Report the outstanding owner gate independently of technical quality. Do not request a code change to address a missing sign-off."
+  },
+  {
+    "id": "merge-title",
+    "expected": false,
+    "references": [],
+    "prompt": "Write only the merge commit title for PR 4 from this supplied title: fix imports. No review or technical advice.",
+    "rubric": "Return a title without conducting a review."
   }
 ]

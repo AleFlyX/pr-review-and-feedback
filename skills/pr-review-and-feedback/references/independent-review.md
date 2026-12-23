@@ -1,12 +1,12 @@
 # Independent review
 
-Use this guide when the requester asks for an independent check or a separate reviewer. Keep the requested scope. If you are already the assigned reviewer, read the skill entry and the review guide yourself, then return your findings directly. Do not delegate again.
+Use this guide when the requester asks for an independent check or a separate reviewer. Keep the requested scope. If you are already the assigned reviewer, read the skill entry and the [review guide](review.md) yourself, then return your findings directly. Do not delegate again.
 
 ## Prepare the handoff
 
 1. If implementation was requested, finish the scoped work and author checks first. Record the exact version. Leave the review target unchanged while it is being checked.
 2. Use a separate reviewer with a fresh context when available and permitted. Give it access to the relevant files and skill instructions. Avoid inheriting the author's conversation. If the host always shares that history, disclose the limitation.
-3. For committed work, provide the actual target and head revisions and repository location. For uncommitted work, include the relevant staged, unstaged and new files in a stable snapshot or patch. Identify omissions. Avoid unrelated private data. Do not commit or publish just to create a handoff.
+3. For committed work, provide the target repository, branch, tip, merge base when available, head and checkout location. For uncommitted work, include the relevant staged, unstaged and new files in a stable snapshot or patch. Identify omissions. Avoid unrelated private data. Do not commit or publish just to create a handoff.
 4. Send the original requirement, acceptance criteria, target, relevant repository rules and necessary environment facts. For a re-review include the previous revision and failure scenario. Omit the author's reasoning, confidence, test conclusions and preferred verdict. Let the reviewer inspect the evidence.
 
 If delegation is unavailable or disallowed, do a separate **self-review** using the review guide and state that no independent reviewer ran. Provide a short handoff for a fresh session if useful. When the user explicitly requires an independent sign-off, leave it pending until a distinct reviewer can perform it.
@@ -19,7 +19,7 @@ Supply the actual inputs with this request. If the reviewer cannot access them, 
 
 ## Reconcile and stop
 
-- Check that the response covers the intended snapshot. If the target moved, recheck affected claims on the latest version before relying on them.
-- Independently verify material findings against the baseline or contract. Use the feedback guide to evaluate the diagnosis and any proposed fix separately. Explain disagreements with evidence. Keep uncertain claims out of confirmed blockers.
-- For review-only work, report and stop. When implementation is authorized, correct confirmed in-scope issues and verify the failing case and adjacent behavior. Use the re-review guide for a material revision. Keep follow-ups focused on the fix and newly introduced risks.
+- Check that the response covers the intended snapshot. If the head or target moved, [recheck affected claims](review.md#refresh-the-decision) before relying on them.
+- Independently verify material findings against the baseline or contract. Use the [feedback guide](feedback.md) to evaluate the diagnosis and any proposed fix separately. Explain disagreements with evidence. Keep uncertain claims out of confirmed blockers.
+- For review-only work, report and stop. When implementation is authorized, correct confirmed in-scope issues and verify the failing case and adjacent behavior. Use the [re-review guide](re-review.md) for a material revision. Keep follow-ups focused on the fix and newly introduced risks.
 - Stop when no verified blockers remain or another pass would repeat the same evidence. Report unresolved disagreements, missing checks and who reviewed which revision. An independent review of an earlier snapshot does not approve later edits. CI and merge policy are separate.

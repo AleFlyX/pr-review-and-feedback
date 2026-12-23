@@ -23,6 +23,8 @@ For attribution compare the merge base and head with equivalent inputs, dependen
 | Broken | Equally broken | Missed promise if this was in scope, otherwise pre-existing debt |
 | Broken | Wider impact | Attribute the additional harm to the change |
 
+If the base and head both work but the combination with the latest target fails, test the target alone and trace the interaction before assigning responsibility. Record the inputs and revisions for any combined test. If the target already fixes the problem, distinguish any added coverage from redundant behavior.
+
 Try the strongest alternative explanation before reporting. Check upstream validation, supported platforms, fallback behavior, cleanup and tests. State exactly what a third-party log establishes and what you independently verified.
 
 ## Example

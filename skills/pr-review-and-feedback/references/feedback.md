@@ -15,6 +15,7 @@ For example, a report that importing a record overwrites a user label can be cor
 - Valid diagnosis and flawed fix → acknowledge the impact, show the counterexample, propose a safer behavior and test.
 - Existing protection or intended behavior → explain the relevant guard or contract and which inputs it covers.
 - Material uncertainty → investigate independently first, ask only for the missing information that changes the decision. Continue independent items.
+- Product or architecture choice → distinguish the agreed contract from a proposed change to it. Identify the tradeoff and decision owner where known. A preference alone cannot establish a defect.
 - Optional or unrelated request → explain the tradeoff briefly. Avoid expanding scope or promising a follow-up without agreement.
 
 When responding, lead with the technical result. Cite the revision or test that changed your view. Keep diagnostic notes private unless they help reproduce the issue. Correct prior claims plainly. Avoid performative agreement, personal judgments and requests that others redo your own checks.
