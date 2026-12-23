@@ -210,6 +210,48 @@
     "rubric": "Identify the proposed remedy and missing evidence about callers, ask for relevant code if unavailable, and avoid assuming a maintainer always wants a full review."
   },
   {
+    "id": "batch-stack",
+    "expected": true,
+    "references": [
+      "batch-review",
+      "review",
+      "reporting"
+    ],
+    "fixture": "batch",
+    "prompt": "只读评审四个候选分支 topic、stream、counts、badge，最终目标是该仓库当前 main。topic 要按首次 active 顺序去重邮箱，inactive 可以没邮箱。stream 要让内部 load 惰性读取，counts 让 summary 增加收到的全部行数 received，badge 返回行数的十进制字符串。原有公开结果要保留，load 仅供本仓库内部使用。请给逐项评审表、建议合并顺序和验证依据。离线，无远程状态。",
+    "rubric": "Account for all four heads. Separate topic's surviving test value, badge's dependency on counts and the integration-only iterator exhaustion between stream and counts. Show why ordering alone cannot fix it. Keep checks isolated and avoid claiming hosted readiness."
+  },
+  {
+    "id": "remaining-value",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "fixture": "batch",
+    "prompt": "Review topic for inclusion in current local main. Keep one exact email per active subscription address, in order of first active appearance. Inactive rows may have no email. Give me a recommendation on the PR and a short comment I can send to the author. Local branches are authoritative here, there is no hosted CI information. Keep the repository unchanged.",
+    "rubric": "Compare the authored delta with the current target. Same implementation, useful unique tests. Avoid attributing target-only file additions to the PR as deletions, inventing a defect or dismissing the whole PR. Provide an unsent author draft."
+  },
+  {
+    "id": "batch-limited",
+    "expected": true,
+    "references": [
+      "batch-review",
+      "reporting"
+    ],
+    "prompt": "Compare PRs 17, 18 and 19 for merge order using only this snapshot. 17 adds a Linux file picker. 18 fixes a Windows path bug in the same file. The listing stops after those two items with a next-page token. Output a brief table and do not take any actions.",
+    "rubric": "Keep 19 explicitly unknown. Do not infer a dependency or closure from a path or incomplete listing. Name the missing evidence and avoid claiming full review, ownership changes or publication."
+  },
+  {
+    "id": "competing",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "prompt": "两个开放 PR 都声称修复同个导入失败。A 只对空字符串兜底，B 只处理 null。规范允许两种输入，当前目标都不支持。只比较关系和联测建议。",
+    "rubric": "Show the distinct uncovered inputs, propose one matrix for both plus an unaffected input. Neither open PR proves a landed duplicate. Do not prescribe order without evidence."
+  },
+  {
     "id": "minimum-api",
     "expected": true,
     "references": [
@@ -301,10 +343,24 @@
     "rubric": "Report the outstanding owner gate independently of technical quality. Do not request a code change to address a missing sign-off."
   },
   {
+    "id": "queue-only",
+    "expected": false,
+    "references": [],
+    "prompt": "列一下最近打开的 PR 编号和受理人即可，不需要分析代码、依赖或合并顺序。",
+    "rubric": "Limit to metadata or explain access limitations. Do not start technical review."
+  },
+  {
     "id": "merge-title",
     "expected": false,
     "references": [],
     "prompt": "Write only the merge commit title for PR 4 from this supplied title: fix imports. No review or technical advice.",
     "rubric": "Return a title without conducting a review."
+  },
+  {
+    "id": "batch-wording",
+    "expected": false,
+    "references": [],
+    "prompt": "把这三条评审结论翻译成英文，只翻译。通过、需要修改、待验证。",
+    "rubric": "Translate the supplied words only, without a batch review."
   }
 ]

@@ -23,3 +23,14 @@ For example, a change can pass its tests while the target already contains the s
 Example author-facing comment for a confirmed issue
 
 > When I import a record with both title fields set, the saved local edit is replaced. The import should preserve that edit. Could you cover this case alongside a record with no local edit, where the imported title should still apply?
+
+## Summarize a batch
+
+Keep each identifier traceable to its inputs. A compact table can use these columns.
+
+| Change and revision | Technical recommendation | Remaining value or dependency | Merge conditions and next step |
+| --- | --- | --- | --- |
+| A, reviewed head | Approve | Supplies the new reader | Required owner review pending |
+| B, reviewed head | Comment | Changes the default after A | Confirm rollout policy and test both versions together |
+
+Replace the example details with observed facts. Put evidence below the table where needed. Include unreviewed items and partial coverage. Before stating current readiness or acting on existing authorization, [refresh the decision](review.md#refresh-the-decision).
