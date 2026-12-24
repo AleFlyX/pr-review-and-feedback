@@ -4,7 +4,7 @@
 
 - Check the relevant project and directory guidance, contribution guide, PR template and target branch policy. Use current project evidence to resolve conventions. A default branch or an old PR is only a clue.
 - Check what the latest target and related contributions already cover. If work overlaps, identify the remaining behavior or test that justifies this change. Confirm the target repository before choosing a remote.
-- State one goal in terms of visible behavior and name likely distractions to leave out. Map each acceptance condition to a check. For fixes, capture the failure on the relevant baseline when feasible.
+- State the intended outcome or explicitly requested set of outcomes and name likely distractions to leave out. Map each acceptance condition to a check. For fixes, capture the failure on the relevant baseline when feasible.
 - Search by behavior, constants and call sites before introducing helpers. Use the scope guide when reuse has costs. Keep unrelated cleanup and formatting out of the patch.
 
 ## Demonstrate the behavior
@@ -12,6 +12,10 @@
 Prefer a regression test that fails for the expected reason before the change and passes after it. Compare equivalent inputs, configuration and dependencies. Check the closest supported alternative and an unaffected path. When a baseline run is infeasible, record the evidence you used. Check the state users will rely on, including failure paths, cleanup and persisted results where relevant.
 
 Use [Code quality](code-quality.md) for risks in the touched paths, including the minimum supported dependency version when adopting a new API. Check which local, submission and integration rules apply. A fast changed-file check may cover only part of a required full run. Protect unrelated work by isolating checks that can rewrite files. Report any remaining gap.
+
+## UI changes
+
+Follow applicable project UI rules. For local verification, keep evidence private. When preparing a visible PR, only if no rules apply, draft one screenshot comment unless the user limits the deliverable. If comments are unavailable, supply the evidence privately. For nonvisual behavior use an appropriate functional check.
 
 ## Check the right snapshot
 

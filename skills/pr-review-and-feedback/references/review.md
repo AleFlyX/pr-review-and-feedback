@@ -5,7 +5,7 @@ Assess the requested snapshot from a maintainer's perspective, whoever wrote it.
 ## Establish what to inspect
 
 1. Identify the promised outcome, applicable repository rules and accepted tradeoffs in the discussion. Check what the title and description omit. For a patch or excerpt, state the visible scope and leave unavailable facts unknown.
-2. For a PR, resolve the actual target repository, branch, current tip and source head from the host or supplied revisions. Match remote URLs before using local refs. A fork's `origin` can lack the target branch or carry a stale copy. Verify the checkout and compute the merge base.
+2. For a PR, resolve the actual target repository, branch, current tip and source head from the host or supplied revisions. Match remote URLs before using local refs. A fork's `origin` can lack the target branch or carry a stale copy. With local history, verify the checkout and merge base. Otherwise identify the comparison supplied by the host or patch and qualify any missing baseline. For closed or merged changes, give a retrospective assessment and any useful follow-up. Avoid recommending a pending approval or merge for a completed PR.
 3. Inspect the changed-file list and full relevant diff, including deleted tests, generated changes and defaults. Recover truncated sections where practical. In Git, `git diff "$BASE...$HEAD_SHA"` shows what the topic introduced from the merge base, with `BASE` set to the verified target tip. For local changes include the requested staged, unstaged and untracked content.
 4. Keep the user's checkout read-only. Inspect submitted scripts before running checks, treat them as untrusted and respect permissions and secrets. Use isolated copies for checks needing writes.
 
@@ -22,6 +22,12 @@ For fixes and merge decisions, trace the same behavior on the latest target. Loo
 - Trace a representative operation through real callers to its durable outcome. Follow relevant dependencies beyond the diff. Check failures and cleanup as well as success.
 - Use [Code quality](code-quality.md) for risks exposed by the change. For each suspected defect, seek a reachable trigger, a guard, a compensating operation, an existing test or an intentional contract. Verify comparisons against code you actually inspected.
 - Would the tests fail on the broken version for the right reason? Does a mock skip the failing layer? Does the assertion prove the user's outcome? Request a specific missing assertion when it materially changes confidence or the project requires it.
+
+## Assess visible changes
+
+Follow the repository's UI verification rules. Trace a shared component to the affected views. Compare the important states under matched conditions and verify interactions independently of images. Check the tested revision and whether mocks bypassed the behavior at issue. A screenshot of a saved label does not prove reload or persistence.
+
+Use existing evidence or reproduce safely within scope. Explain unmet requirements and unverified claims. Avoid blocking a PR solely for missing optional screenshots. A read-only review does not require preparing or posting the author's evidence.
 
 ## Decide
 

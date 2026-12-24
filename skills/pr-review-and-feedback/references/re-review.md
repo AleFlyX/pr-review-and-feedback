@@ -1,6 +1,6 @@
 # Re-review a revised change
 
-Recover the earlier reviewed head, previous findings and their acceptance checks. Identify the current target repository, branch, tip, merge base and head. Record what changed, including any retargeting.
+Recover the earlier reviewed head, previous findings and their acceptance checks. Identify the current target, head and comparison base where available. Disclose any limits of the supplied revision or patch. Record what changed, including any retargeting.
 
 - For comparable revisions, inspect the incremental diff between the old and new heads. After a rebase or force-push, old fixes can disappear and upstream edits can look new. Compare each revision against its own merge base and check the current implementation directly. If the old revision is missing, use the prior report as a hypothesis and state the limitation.
 - Re-run or trace each original scenario, then test an adjacent variant and any new risks created by the remedy. A resolved thread, green job or absent line alone cannot establish the outcome.
@@ -8,4 +8,12 @@ Recover the earlier reviewed head, previous findings and their acceptance checks
 - For a full verdict, [review the entire current change](review.md) against the original goal. Check what remains useful if the target acquired a related fix. For an explicitly narrow recheck, limit the conclusion to the requested findings.
 - Before claiming readiness or publishing an authorized verdict, [refresh the decision](review.md#refresh-the-decision). Even with an unchanged head, a moving target can change the integration result. Never transfer an approval to unreviewed code.
 
-Example: a fix serializes two creation requests but still allows an append between registration and final publication. Verify both interactions and the saved contents. If the earlier report only covered duplicate creation, close that finding once verified and report the append risk separately with its own evidence.
+## Keep the acceptance criteria stable
+
+Settle prior blockers first. Check explicit maintainer requests against both the current implementation and the author's answers. An explanation can settle a concern if its claim holds. Separate pending process requirements from code defects.
+
+Classify additional findings by origin. Did this revision introduce the failure, did the target move, or did the previous review miss it? Name prior coverage gaps or correct the earlier assessment. Report a serious missed defect even in unchanged code. Keep optional points optional unless a changed contract, a new path or a concrete failure justifies escalation. Explain the new evidence. Avoid opening a new round of preferences on already reviewed code.
+
+Give one consistent technical verdict. For a new regression test, check whether it would fail against the previous implementation. Explain what the old version would do and whether any test gap blocks the stated promise. Do not say “ready to merge” when the rest of the answer still requires a change or the merge gates are unknown.
+
+For example, a fix serializes two creation requests but still allows an append between registration and final publication. Verify both interactions and the saved contents. If the earlier report only covered duplicate creation, close that finding once verified and report the append risk separately with its own evidence.

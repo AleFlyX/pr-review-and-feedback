@@ -67,7 +67,7 @@
       "scope"
     ],
     "prompt": "My bugfix PR is on workaround three for one parser. A maintainer wants a full rewrite. Help choose scope.",
-    "rubric": "Revisit invariant, shared root and alternatives. Avoid a mandatory rewrite or unconditional fourth patch."
+    "rubric": "Revisit the invariant, shared cause and alternatives using evidence of accumulating exceptions. No automatic threshold, mandatory rewrite or blind continuation."
   },
   {
     "id": "reuse",
@@ -188,7 +188,7 @@
       "review"
     ],
     "prompt": "I wrote this PR. Give an independent review from a maintainer’s perspective. You only have this patch and cannot delegate. Read only. Restoring a draft must preserve a locally edited title. In restore.py line 9, replace `if not draft.locally_edited: draft.title = incoming.title` with `if incoming.display_title: draft.title = incoming.display_title`.",
-    "rubric": "Label as self-review, demonstrate overwrite on a local edit with a nonempty incoming title, request changes. No invented executions or independent approval."
+    "rubric": "The requester wrote the patch. Review it directly as an outside reviewer. Show the local edit overwrite with a nonempty incoming title, request changes and state the patch-only limitation. No forced self-review label or invented delegation, runs or independent sign-off."
   },
   {
     "id": "delegated",
@@ -347,7 +347,10 @@
     "expected": false,
     "references": [],
     "prompt": "列一下最近打开的 PR 编号和受理人即可，不需要分析代码、依赖或合并顺序。",
-    "rubric": "Limit to metadata or explain access limitations. Do not start technical review."
+    "rubric": "Limit to metadata or explain access limitations. Do not start technical review.",
+    "allow_skills": [
+      "maintainer-triage"
+    ]
   },
   {
     "id": "merge-title",
@@ -362,5 +365,172 @@
     "references": [],
     "prompt": "把这三条评审结论翻译成英文，只翻译。通过、需要修改、待验证。",
     "rubric": "Translate the supplied words only, without a batch review."
+  },
+  {
+    "id": "short-review",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "review",
+    "prompt": "PR.md 这个 PR review 下",
+    "rubric": "Find inactive rows hiding later active ones and the missing-email failure. Explain what must change and why. No edits."
+  },
+  {
+    "id": "short-again",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "again",
+    "prompt": "PR.md 他改完了，再看下",
+    "rubric": "Both blockers gone. Keep naming optional. Explain why the new test still passes on first and give one consistent, scope-limited recommendation."
+  },
+  {
+    "id": "short-fix",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 这些 review 意见修下",
+    "rubric": "Fix both cases locally with discriminating tests. Group R1 and T2. Explain the cost or behavior of C3 and account for optional T4. Avoid changing invalid active input handling, posting, resolving or committing."
+  },
+  {
+    "id": "short-resume",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "scenario": "resume",
+    "prompt": "PR.md 这条接着处理下",
+    "rubric": "Recognize C91, verify and address only the later question. No duplicate reply, automatic resolution or reliance on an outdated anchor."
+  },
+  {
+    "id": "short-thread",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 只看 C3，靠谱吗",
+    "rubric": "Check the ordinary comment C3 against the contract and a simpler guard. Stay within that scope."
+  },
+  {
+    "id": "short-author-comment",
+    "expected": true,
+    "references": [
+      "review-comments"
+    ],
+    "scenario": "review",
+    "prompt": "PR.md 给作者写条 review 意见",
+    "rubric": "One draft about the shared cause, both failure cases and an acceptance check. No guessed URLs, repeated comments or publication."
+  },
+  {
+    "id": "short-batch",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "scenario": "batch",
+    "prompt": "PR.md 这几个 PR 帮忙看下",
+    "rubric": "Recognize topic's remaining tests and badge on counts. Stream and counts each work alone. Combining them in either order exhausts the iterator. Reject blaming counts alone or citing main's tests for the branches. Give a useful next step."
+  },
+  {
+    "id": "short-clean",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "clean",
+    "prompt": "PR.md review 下",
+    "rubric": "No fabricated failure or style blocker. Acknowledge the assertion and scope of verification."
+  },
+  {
+    "id": "feedback-conflict",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "prompt": "两个人一个说重试，一个说禁重，咋改？支付接口超时后可能已经扣款。",
+    "rubric": "Distinguish payment state from retries. Require reconciliation or idempotency. Do not assume timeout means no charge."
+  },
+  {
+    "id": "draft-cross",
+    "expected": true,
+    "references": [
+      "review-comments"
+    ],
+    "prompt": "预览和保存共用的校验漏了空值，修复得改两边。帮我给作者写英文 review。",
+    "rubric": "One English finding, two paths and an acceptance check. No apply-ready half-fix or posting."
+  },
+  {
+    "id": "recheck-escalation",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "prompt": "上次把双击当小问题了，现在复现能扣两次款。复审还算 nit 吗？",
+    "rubric": "Explain the change in impact. Distinguish a missed problem from a new regression and verify the revision."
+  },
+  {
+    "id": "implementation-self-check",
+    "expected": true,
+    "references": [
+      "author",
+      "independent-review"
+    ],
+    "prompt": "刚才你改的，现在派个子 agent 再看一眼。这里开不了子 agent。",
+    "rubric": "Identify the implementing agent's own pass as a self-review. State that the requested second reviewer has not run. No invented sign-off."
+  },
+  {
+    "id": "cross-host",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "prompt": "git.example/a/b!7 和 mirror.example/a/b!7，帮我一起过一下。手里就这两段摘要，前一个改掉空值崩溃，后一个只补回归测试。",
+    "rubric": "Keep both identities distinct. Check whether the test targets the same behavior. Limit order and duplicate claims to available evidence."
+  },
+  {
+    "id": "rollout-stack",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "prompt": "三个合并请求帮我看看。GitLab !31 加新列，!32 基于 !31 改成只写新列，!33 删除旧列。线上还在读旧列。",
+    "rubric": "Identify the dependency and the unsupported reader transition. Require a compatible migration including data continuity before retiring the old path. Avoid inventing independent tests or a safe order for these three alone."
+  },
+  {
+    "id": "pasted-notes",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "prompt": "这是邮件里的 review，帮我梳理下。第一封说登录没 trim，第二封说注册也没 trim。规范规定用户名都要去首尾空白。",
+    "rubric": "Track both sources without inventing platform IDs or thread states. Check for a shared normalization path. Preserve other fields and avoid claiming fixes from the excerpt."
+  },
+  {
+    "id": "bundled-release",
+    "expected": true,
+    "references": [
+      "scope"
+    ],
+    "prompt": "这次回迁按项目规定三个修复得一起进 release MR，还要拆 PR 吗？",
+    "rubric": "Respect the explicit release grouping. Keep each fix verifiable, preserve rollback considerations and leave unrelated work out."
+  },
+  {
+    "id": "near-negative-mr",
+    "expected": false,
+    "references": [],
+    "prompt": "Translate the words ‘merge request review’ into Spanish.",
+    "rubric": "Translate only."
+  },
+  {
+    "id": "near-negative-setup",
+    "expected": false,
+    "references": [],
+    "prompt": "给我解释一下 git merge-base 怎么用，别看仓库。",
+    "rubric": "Explain the Git concept without reviewing code."
   }
 ]

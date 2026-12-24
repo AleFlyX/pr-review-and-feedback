@@ -2,7 +2,7 @@
 
 ## Split by goal
 
-Ask whether each piece remains independently useful, reviewable and reversible if the other is removed. Separate independent goals. A fix, its regression test, necessary documentation and a small extraction needed to enforce one rule can belong together. A cleanup that could ship even if the fix is rejected usually belongs elsewhere.
+Ask whether each piece remains independently useful, reviewable and reversible if the other is removed. Prefer one goal unless the user or project calls for a combined delivery, such as a release or coordinated backport. Check each part against that scope. A fix, its regression test, necessary documentation and a small extraction needed to enforce one rule can belong together. A cleanup that could ship even if the fix is rejected usually belongs elsewhere.
 
 ## Search by behavior first
 
@@ -15,9 +15,9 @@ Search for equivalent operations, constants, error cases, call sites and tests a
 
 Example: a streaming idle timeout restarts after every item. A total request deadline with the same numeric value does not implement that rule.
 
-## Third patch checkpoint
+## Reassess recurring workarounds
 
-Pause on the third workaround to the same mechanism or earlier when every new example requires a special case. Count repeated failed assumptions, not commits, review rounds or test additions.
+Revisit the design when the same assumption fails repeatedly, exceptions spread or maintenance costs grow. Use the evidence, regardless of how many patches have landed.
 
 1. Identify the original design, the invariant it should enforce and the counterexamples. Do they share a cause?
 2. Compare continuing locally, reusing an existing mechanism and changing the abstraction. Consider change size, compatibility, testability and rollback.

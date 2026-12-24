@@ -18,7 +18,7 @@ For example, a change can pass its tests while the target already contains the s
 - **Findings.** Give the verified file and smallest useful location, trigger, consequence and expected outcome. Use the reviewed revision or patch context if lines are unavailable. Keep optional suggestions and unresolved questions separate.
 - **Verification.** Name the checks, inputs, versions and observed results. Distinguish executed behavior, simulation and inspection. Tie CI to the head or integration revision actually tested. Pending, skipped, missing and failed checks have different meanings.
 - **Remaining risks.** State the material gap, its impact and the smallest useful next check. Mention meaningful limits on clean reviews. Avoid speculative lists and blanket assurances.
-- **Suggested feedback.** When requested, draft a concise message in the intended audience's language. Give an acceptance check without prescribing an unverified fix. Keep private logs, internal coordination and authorization decisions out of the draft. Drafting ends before posting.
+- **Suggested feedback.** When requested, use [review comments](review-comments.md) to draft one concise message per root cause in the intended audience's language. Give an acceptance check without prescribing an unverified fix. Drafting ends before posting.
 
 Example author-facing comment for a confirmed issue
 

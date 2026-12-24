@@ -7,6 +7,8 @@ Read the thread in context, including the revision it referred to. Group depende
 1. Trace the scenario against the contract and current head. Reproduce when feasible. If it fails to reproduce, check versions, platform, input and timing before rejecting it. State which condition remains unknown.
 2. Test the remedy independently. Why did the existing implementation choose this behavior? Does the proposal change the failing assumption? Check nearby variants, old callers and supported environments. Look for a smaller existing mechanism with the right semantics.
 
+For conflicting remedies, find an input that distinguishes them. A cache might hide a slow query while serving stale results. Check the measured bottleneck and freshness requirement first. For multiple requests, a linked discussion or interrupted work, [track the original sources](review-threads.md) through verification and follow-up.
+
 For example, a report that importing a record overwrites a user label can be correct even if the proposed fallback to a second imported label would also overwrite it. Test a record containing both labels and an existing local edit. Preserve the local edit according to the contract.
 
 ## Act on the decision
