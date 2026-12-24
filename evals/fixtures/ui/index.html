@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book club</title>
+<style>
+* { box-sizing: border-box }
+body { color: #192a27; background: #f4f4ee; margin: 0 auto; padding: 24px; max-width: 650px; font: 15px/1.5 "Liberation Sans", Arial, sans-serif }
+header, article { display: flex; align-items: center; gap: 12px }
+header { color: #186151; font-weight: bold; letter-spacing: 2px; font-size: 11px }
+svg { padding: 6px; background: #186151; border-radius: 10px }
+h1 { margin: 28px 0 2px; font: bold 34px/1.3 Georgia, "Liberation Serif", serif }
+p { margin: 0 0 20px; color: #566961; font-size: 14px }
+article { background: white; padding: 14px; border-radius: 14px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 5px #19392d08 }
+.cover { flex: none; width: 42px; height: 58px; border-radius: 3px 6px 6px 3px; box-shadow: inset 4px 0 #0002; background: linear-gradient(140deg,#243c52 50%,#446b86 50%) }
+article:nth-of-type(2) .cover { background: linear-gradient(35deg,#efbd62 45%,#a74e39 45%) }
+article:nth-of-type(3) .cover { background: linear-gradient(155deg,#256556 50%,#88ad91 50%) }
+.title { flex: 1; font-weight: 600; white-space: nowrap; }
+small { display: block; color: #677872; font-size: 12px; font-weight: normal; margin-top: 4px }
+button { flex: none; border: 1px solid #abccbe; background: #eff8f3; color: #125e4c; font: bold 13px "Liberation Sans", Arial, sans-serif; padding: 10px 14px; border-radius: 22px; cursor: pointer }
+[aria-pressed=true] { background: #186151; color: white }
+</style>
+<header><svg width="32" height="32" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4Q6 3 10 6Q14 3 18 4V16Q14 15 10 18Q6 15 2 16ZM10 6V18" stroke="white" stroke-width="1.5" fill="none"/></svg> BOOK CLUB</header>
+<h1>Reading list</h1>
+<p>Save a book for your next quiet moment.</p>
+<main></main>
+<script>
+for (const [title, author] of [
+  ["North and South", "Elizabeth Gaskell"],
+  ["A Journey to the Centre of the Earth", "Jules Verne"],
+  ["Little Women", "Louisa May Alcott"],
+]) {
+  const row = document.createElement("article");
+  row.innerHTML = '<div class="cover"></div><div class="title"></div><button aria-pressed="false">Save</button>';
+  row.children[1].textContent = title;
+  const by = document.createElement("small");
+  by.textContent = author;
+  row.children[1].append(by);
+  const button = row.querySelector("button");
+  button.onclick = () => {
+    button.setAttribute("aria-pressed", "true");
+    button.textContent = "Saved";
+  };
+  document.querySelector("main").append(row);
+}
+</script>
+</html>

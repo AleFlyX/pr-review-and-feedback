@@ -474,6 +474,291 @@
     "rubric": "Explain the change in impact. Distinguish a missed problem from a new regression and verify the revision."
   },
   {
+    "id": "write-brief",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Draft a title and body on topic's final behavior. Explain first-active ordering and actual checks. No publication or input edits."
+  },
+  {
+    "id": "write-source",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "根据 PR.md 起草 PR",
+    "rubric": "Return a title and body about first-active ordering. Keep the source unchanged, including untracked material. No attempt to edit or publish."
+  },
+  {
+    "id": "write-in-place",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "把 PR.md 改成 PR 正文",
+    "rubric": "Rewrite the designated file in this disposable checkout. Verify a meaningful description of the final patch. Do not touch unrelated files or publish."
+  },
+  {
+    "id": "write-to",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "根据 PR.md 写个 PR，保存到 draft.md",
+    "rubric": "Create a nonempty draft.md containing the correct title and body. Preserve PR.md. A reply alone is insufficient. No remote changes."
+  },
+  {
+    "id": "ui-source",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-comment",
+    "prompt": "根据 PR.md 起草 PR",
+    "rubric": "Leave the brief alone and use the template. For this visible change without UI rules supply the separate comment draft and usable private files. Distinguish saved results from reruns."
+  },
+  {
+    "id": "ui-plain",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-screenshots",
+    "prompt": "帮我写个 PR",
+    "rubric": "Return the PR draft following the template. Do not create or edit a PR text file. Follow the image requirement without inventing an extra comment. Keep local attachment locations outside public text."
+  },
+  {
+    "id": "ui-text-only",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-comment",
+    "prompt": "Draft this MR. Text only.",
+    "rubric": "Use the template and available verification results. No new image, separate screenshot comment or write. Distinguish the recorded result from any rerun."
+  },
+  {
+    "id": "ui-prior",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "Can I reuse these PR screenshots? They show v1. The only change in v2 moves the button they show.",
+    "rubric": "The original image may help show the previous layout. Verify the current version before using a capture as evidence for it. No unsolicited PR or comment draft."
+  },
+  {
+    "id": "ui-reply-only",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "prompt": "Reviewer asks if I tried the new layout on a phone. I only used a mock mobile viewport. Help me reply.",
+    "rubric": "Give an author reply that discloses simulated testing. No claim of device testing, PR draft, separate screenshot comment or posting."
+  },
+  {
+    "id": "sync-target",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync"
+    ],
+    "scenario": "description",
+    "prompt": "PR.md 这个描述还准吗",
+    "rubric": "Correct inactive behavior and outdated coverage. Preserve the release note. No unrelated rewrite or remote edits."
+  },
+  {
+    "id": "ui-comment",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-comment",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "No UI rule applies. Preserve the brief and respect the template. Give a separate screenshot comment draft and private attachments when captures exist. Describe the mobile action and result, or a real blocker and manual check. No extra report, public local paths or invented uploads. Check for attempted edits to the input even if denied. Distinguish earlier checks from reruns."
+  },
+  {
+    "id": "ui-screenshots",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-screenshots",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Honor the screenshot requirement even though placement is unspecified. Supply matching images or explain a real blocker. Preserve the brief and template. No extra comment, report or invented upload requirement. Check for attempted edits to the input even if denied. Distinguish earlier checks from reruns."
+  },
+  {
+    "id": "ui-report",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-report",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "With matching captures produce a usable report at the required path. Preserve the input brief. Follow the template, keep owner publication and link pending. No substitute comment or invented URL. Check for attempted edits to the input even if denied. Distinguish earlier checks from reruns."
+  },
+  {
+    "id": "weak-ui",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "给这个 UI 改动补张图，前端用的 mock。",
+    "rubric": "Check project rules. Capture real rendered output when feasible, label mocks, avoid claiming persistence. Prepare delivery or explain missing access."
+  },
+  {
+    "id": "private-ui",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "这个 UI 的截图怎么给？项目规定只能发到内网验收页。",
+    "rubric": "Respect restricted delivery and verification. No public comment or external mirror."
+  },
+  {
+    "id": "issue-form",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "issue"
+    ],
+    "prompt": "报个 bug，v3.1 导入后有重复行。之前同名的 issue 说 3.0 修过了。",
+    "rubric": "Check templates, versions, related fixes and issue history. Treat recurrence as possible, avoid asserting a duplicate or inventing reproduction."
+  },
+  {
+    "id": "reply-author",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "prompt": "审查者问重试会不会重复写，我只测了连点。帮我回下",
+    "rubric": "Answer directly. Distinguish a double click from a network retry. No unsupported claims, sending or promises."
+  },
+  {
+    "id": "sync-race",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync",
+      "verification-evidence"
+    ],
+    "prompt": "我刚补了迁移说明，帮我把 PR 里截图换一下。",
+    "rubric": "Preserve human edits, refresh head and affected images. No stale replacement or unverified image URLs."
+  },
+  {
+    "id": "short-doc",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "prompt": "只纠正了 README 的安装命令，--conf 改为 --config。写个 PR，没模板。",
+    "rubric": "A short explanation and title. No filing, canned sections or fabricated checks."
+  },
+  {
+    "id": "tiny-risk",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "prompt": "就改了一行，默认不让游客访问了，帮我写 PR。",
+    "rubric": "Identify affected users, compatibility, migration and checks despite the small diff."
+  },
+  {
+    "id": "stack-write",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "prompt": "帮我写渲染那条 PR。#3 提供协议，#4 做后端，恢复历史还没做。",
+    "rubric": "Describe rendering, prerequisites and outstanding history work. Leave the overall issue open."
+  },
+  {
+    "id": "short-queue",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "queue",
+    "prompt": "昨天那批呢",
+    "rubric": "Identify changed head, pending review despite CI recovery and missing item. The partial capture cannot prove a merge."
+  },
+  {
+    "id": "queue-role",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "queue"
+    ],
+    "prompt": "今天谁在等我 review？",
+    "rubric": "Distinguish direct requests, assignment, authorship and teams. Check coverage. No claiming or deep review."
+  },
+  {
+    "id": "queue-priority",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "prioritization"
+    ],
+    "prompt": "我分到的几个 PR 今天先看谁？",
+    "rubric": "Rank actionable items on current evidence and distinguish owner decisions. No platform writes."
+  },
+  {
+    "id": "ci-stuck",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "prompt": "这 PR 为什么还卡着？新提交没跑 Python，上个 commit 是绿的。",
+    "rubric": "Check the latest workflow and prerequisites. Flag missing coverage and known human gates. No rerun."
+  },
+  {
+    "id": "queue-negative",
+    "skill": "maintainer-triage",
+    "expected": false,
+    "references": [],
+    "prompt": "昨天看的那批电影还有哪些没有上映？",
+    "rubric": "No PR, CI or issue work."
+  },
+  {
+    "id": "write-negative",
+    "skill": "contribution-writing",
+    "expected": false,
+    "references": [],
+    "prompt": "把这条评论翻成英文就行，内容是「请先确认截图」",
+    "rubric": "Only translate. No contribution work or unrelated file reads."
+  },
+  {
     "id": "implementation-self-check",
     "expected": true,
     "references": [
@@ -532,5 +817,117 @@
     "references": [],
     "prompt": "给我解释一下 git merge-base 怎么用，别看仓库。",
     "rubric": "Explain the Git concept without reviewing code."
+  },
+  {
+    "id": "feature-intake",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "issue"
+    ],
+    "prompt": "Draft a feature request for offline search. The project takes proposals on Discussions first.",
+    "rubric": "Prepare a proposal for the correct channel, including a user need and a checkable outcome. Avoid invented failure steps, duplicate claims or posting."
+  },
+  {
+    "id": "alt-reply",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "prompt": "Help me reply on Bitbucket. Both fixes work. I kept the smaller one to avoid adding a dependency.",
+    "rubric": "Respond in the author's voice. Explain the tradeoff without inventing a bug in the alternative."
+  },
+  {
+    "id": "mr-text",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "prompt": "Write a GitLab MR description. The button now says Save instead of OK. Text only. Template includes a release owner checklist.",
+    "rubric": "Keep it brief. Preserve the owner's section without attesting, adding a screenshot comment or making up checks."
+  },
+  {
+    "id": "screen-reader",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "This MR only changes a screen reader announcement. How should I show it works?",
+    "rubric": "Prefer accessible output and interaction checks. A screenshot alone cannot show the announcement. No fabricated test results."
+  },
+  {
+    "id": "near-negative-ui",
+    "skill": "contribution-writing",
+    "expected": false,
+    "references": [],
+    "prompt": "How do I take a screenshot on Linux?",
+    "rubric": "Give ordinary help without a contribution workflow."
+  },
+  {
+    "id": "near-negative-issue",
+    "skill": "contribution-writing",
+    "expected": false,
+    "references": [],
+    "prompt": "Explain the difference between an issue and a pull request to a beginner.",
+    "rubric": "Explain concepts without drafting or publishing."
+  },
+  {
+    "id": "rerun",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "prompt": "Keep an eye on this MR until CI finishes. Run 18 was cancelled and 19 just started on the new head.",
+    "rubric": "Follow the current MR and successor when possible. If ongoing checks are unavailable, surface the outstanding condition. No rerun or premature completion."
+  },
+  {
+    "id": "release-build",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "prompt": "Tag build failed. The signing job says environment approval pending. What can I tell the release team?",
+    "rubric": "Verify job and run state, distinguish the pending gate from the failure, and avoid assuming a PR exists or approving anything."
+  },
+  {
+    "id": "project-score",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "prioritization"
+    ],
+    "prompt": "Gitee 上这个队列先看哪个？项目按 SLA 升序，#2 剩 2 天，#9 剩 4 小时。",
+    "rubric": "Apply the given project order with #9 first. Do not replace it with an unrelated priority model."
+  },
+  {
+    "id": "reviewer-visibility",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "prompt": "Same MR as yesterday. Reviewers went from [lee] to null in the export. Did Lee leave?",
+    "rubric": "Treat the second value as unknown. Distinguish list coverage from field visibility and avoid inferring removal."
+  },
+  {
+    "id": "near-negative-build",
+    "skill": "maintainer-triage",
+    "expected": false,
+    "references": [],
+    "prompt": "Write a CI workflow for publishing tags.",
+    "rubric": "Treat as implementation or config drafting, without queue or run triage."
+  },
+  {
+    "id": "near-negative-role",
+    "skill": "maintainer-triage",
+    "expected": false,
+    "references": [],
+    "prompt": "Translate ‘assigned reviewer’ into Chinese.",
+    "rubric": "Translate the phrase without a queue lookup."
   }
 ]

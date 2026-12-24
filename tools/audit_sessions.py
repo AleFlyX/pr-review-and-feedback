@@ -2,46 +2,126 @@
 
 import argparse
 import json
-import os
+import posixpath
 import re
 import shlex
 import sys
 from collections import Counter
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 SKILL = "pr-review-and-feedback"
-# Retain historical trial evidence without installing a second skill.
-SKILL_NAMES = (SKILL, "oss-contribution-collaboration")
-NAME_PATTERN = "(?:" + "|".join(map(re.escape, SKILL_NAMES)) + ")"
 ROOT = Path(__file__).resolve().parents[1] / "skills" / SKILL
-HEADINGS = {
-    p.stem: p.read_text(encoding="utf-8").splitlines()[0]
-    for p in (ROOT / "references").glob("*.md")
+
+
+class Skill:
+    """Compile identifiers from this checkout, never from paths in session data."""
+
+    def __init__(self, root):
+        self.names = (root.name,)
+        if root.name == SKILL:
+            self.names += ("oss-contribution-collaboration",)
+        names = "(?:" + "|".join(map(re.escape, self.names)) + ")"
+        main = (root / "SKILL.md").read_text(encoding="utf-8")
+        self.body = main[main.index("\n# ") + 1 :].rstrip()
+        self.title = self.body.splitlines()[0]
+        heading = r"(?P<title>^# [^\r\n<]+)"
+        self.headings = {
+            p.stem: p.read_text(encoding="utf-8").splitlines()[0]
+            for p in (root / "references").glob("*.md")
+        }
+        self.injection = re.compile(
+            r"^\s*<skill>\s*<name>(" + names + r")</name>\s*(?:<path>[^<]*</path>\s*)?"
+            r"---\s+name:\s*\1\s+.*?" + heading + r".*?</skill>\s*$",
+            re.MULTILINE | re.DOTALL,
+        )
+        self.explicit = re.compile(
+            r"\$"
+            + names
+            + r"(?![\w-])|(?:^|\s|<command-name>)/"
+            + names
+            + r"(?=\s|</command-name>|$)"
+        )
+        self.dsh_body = re.compile(
+            r'^<skill_content name="('
+            + names
+            + r')">.*?'
+            + heading
+            + r".*?</skill_content>\s*$",
+            re.MULTILINE | re.DOTALL,
+        )
+        self.claude_body = re.compile(
+            r"^Base directory for this skill: [^\n]*[/\\]("
+            + names
+            + r")[/\\]?\s*\n"
+            + heading,
+            re.MULTILINE,
+        )
+        # Do not borrow the heading from another package in a batched output.
+        self.file_body = re.compile(
+            r"(?m)^name:[ \t]*("
+            + names
+            + r")[ \t]*\r?\n(?:(?!name:|# ).*\n)*"
+            + heading
+        )
+
+
+SKILLS = {
+    path.parent.name: Skill(path.parent)
+    for path in sorted(ROOT.parent.glob("*/SKILL.md"))
 }
-INJECTION = re.compile(
-    r"^\s*<skill>\s*<name>(" + NAME_PATTERN + r")</name>\s*(?:<path>[^<]*</path>\s*)?"
-    r"---\s+name:\s*\1\s+.*?^# .+?</skill>\s*$",
-    re.MULTILINE | re.DOTALL,
-)
-EXPLICIT = re.compile(r"\$" + NAME_PATTERN + r"(?![\w-])")
-SLASH = re.compile(
-    r"(?:^|\s|<command-name>)/" + NAME_PATTERN + r"(?=\s|</command-name>|$)"
-)
-DSH_BODY = re.compile(
-    r'^<skill_content name="' + NAME_PATTERN + r'">.*?^# .+?</skill_content>\s*$',
-    re.MULTILINE | re.DOTALL,
-)
-CLAUDE_BODY = re.compile(
-    r"^Base directory for this skill: [^\n]*[/\\]"
-    + NAME_PATTERN
-    + r"[/\\]?\s*\n# PR Review and Feedback\s*\n"
-)
+PACKAGES = {name: key for key, spec in SKILLS.items() for name in spec.names}
+HEADINGS = SKILLS[SKILL].headings
+
+# Recognize only flat, literal exec_command arguments. Skip quoted code and
+# comments so examples in a wrapper do not look like tool invocations.
+JS_STRING = r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\.|[^\x60\\])*\x60)"""
 WRAPPED = re.compile(
-    r"""\btools\.exec_command\(\s*\{\s*["']?cmd["']?\s*:\s*(["'\x60])((?:\\.|(?!\1).)*)\1""",
+    r"//[^\n]*|/\*.*?\*/|"
+    + JS_STRING
+    + r"|\btools\.exec_command\s*\(\s*\{(?P<fields>(?:"
+    + JS_STRING
+    + r"""|[^{}"'\x60])*)\}\s*\)""",
     re.DOTALL,
 )
+FIELD = re.compile(
+    r"""(["']?)(\w+)\1\s*:\s*("""
+    + JS_STRING
+    + r"""|\d+|true|false|null)\s*(?:,\s*|$)""",
+    re.DOTALL,
+)
+
+
+def wrapped_commands(source):
+    for call in WRAPPED.finditer(source):
+        fields = (call["fields"] or "").strip()
+        if not fields:
+            continue
+        args = {}
+        pos = 0
+        while pos < len(fields):
+            pair = FIELD.match(fields, pos)
+            if not pair or pair[2] in args:
+                break
+            # In a quoted JS string, shell parameter expansion in a later
+            # command does not invalidate an earlier literal read.
+            if pair[3].startswith("`") and "${" in pair[3]:
+                break
+            key, value = pair[2], pair[3]
+            if key in {"cmd", "workdir"}:
+                if value[0] not in "\"'\x60":
+                    break
+                value = re.sub(
+                    r"""\\([nt"'\x60\\])""",
+                    lambda m: {"n": "\n", "t": "\t"}.get(m[1], m[1]),
+                    value[1:-1],
+                )
+            args[key] = value
+            pos = pair.end()
+        else:
+            if "cmd" in args:
+                yield args["cmd"], args.get("workdir", "")
 
 
 def mapping(raw):
@@ -61,39 +141,86 @@ def content(raw):
     return raw if isinstance(raw, str) else ""
 
 
+# Split compound commands outside quoted text and comments. Do not inspect
+# later lines once a here document makes the command boundary ambiguous.
+SHELL_PART = re.compile(
+    JS_STRING + r"|\\.|(?<!\S)#[^\n]*|(?P<end><<|\n|&&|;|\|\|)", re.DOTALL
+)
+
+
+def command_parts(command):
+    start = 0
+    for marker in SHELL_PART.finditer(command):
+        if marker["end"] == "<<":
+            return
+        if marker["end"]:
+            yield command[start : marker.start()]
+            start = marker.end()
+    yield command[start:]
+
+
+def log_path(folder, path):
+    """Normalize transcript paths lexically, independent of the audit host."""
+    folder, path = folder.replace("\\", "/"), path.replace("\\", "/")
+    if re.match(r"^[a-zA-Z]:/", path):
+        folder = ""
+    joined = posixpath.normpath(posixpath.join(folder, path))
+    return joined.lower() if re.match(r"^(?:[a-zA-Z]:/|//)", joined) else joined
+
+
+def file_targets(folder, path):
+    if not path:
+        return
+    normalized = log_path(folder, path)
+    file = PurePosixPath(normalized)
+    main = "skill.md" if re.match(r"^(?:[a-z]:/|//)", normalized) else "SKILL.md"
+    if file.name == main and file.parent.name in PACKAGES:
+        yield PACKAGES[file.parent.name], "main"
+    elif file.parent.name == "references" and file.suffix == ".md":
+        package = PACKAGES.get(file.parent.parent.name)
+        if package and file.stem in SKILLS[package].headings:
+            yield package, file.stem
+
+
 def targets(command, workdir=""):
     """Recognize direct file reads, never execute or expand session commands."""
-    folder = Path(workdir)
-    for part in re.split(r"\n|&&|;|\|\|", command):
+    folder = workdir
+    for part in command_parts(command):
+        # Preserve Windows separators before shlex can treat them as escapes.
+        if re.match(r"(?i)^\s*(get-content|set-location)\s", part) or re.search(
+            r"[A-Za-z]:\\|\\\\", part
+        ):
+            part = part.replace("\\", "/")
         try:
             words = shlex.split(part, comments=True)
         except ValueError:
             continue
         if not words:
             continue
-        if words[0] == "cd":
+        reader = words[0].lower()
+        if reader in {"cd", "set-location"}:
             # Follow literal directory changes lexically. Never resolve a logged path on disk.
-            if len(words) == 2 and not words[1].startswith("-"):
-                folder = Path(os.path.normpath(folder / words[1]))
+            if len(words) == 3 and words[1].lower() in {"-path", "-literalpath"}:
+                del words[1]
+            if (
+                len(words) == 2
+                and not words[1].startswith("-")
+                and "${" not in words[1]
+                and not (reader == "set-location" and "$" in words[1])
+            ):
+                folder = log_path(folder, words[1])
             else:
-                folder = Path()
+                folder = ""
             continue
-        if words[0] not in {"cat", "nl", "head", "tail", "sed", "bat"}:
+        if reader not in {"cat", "nl", "head", "tail", "sed", "bat", "get-content"}:
             continue
         for word in words[1:]:
             if word in {"|", ">", ">>", "<", "<<"}:
                 break
+            if "${" in word or (reader == "get-content" and "$" in word):
+                continue
             for path in expand_paths(word):
-                file = Path(os.path.normpath(folder / path))
-                if file.name == "SKILL.md" and file.parent.name in SKILL_NAMES:
-                    yield "main"
-                elif (
-                    file.parent.name == "references"
-                    and file.parent.parent.name in SKILL_NAMES
-                    and file.suffix == ".md"
-                    and file.stem in HEADINGS
-                ):
-                    yield file.stem
+                yield from file_targets(folder, path)
 
 
 def expand_paths(word):
@@ -105,31 +232,58 @@ def expand_paths(word):
         yield word
 
 
-def requested(name, raw):
+def edit_signal(name, raw):
+    """Flag edit-tool envelopes for manual checks, even on rejected calls."""
+    if name in {"apply_patch", "write", "edit", "multiedit", "write_file", "edit_file"}:
+        return True
+    if name == "exec":
+        source = content(raw)
+        if re.search(
+            r"(?m)^[ \t]*(?:text\(\s*)?(?:await\s+)?tools\.apply_patch\s*\(", source
+        ):
+            return True
+        return any(
+            re.match(r"^\s*apply_patch\b", cmd) for cmd, _ in wrapped_commands(source)
+        )
+    if name in {"bash", "exec_command", "shell", "shell_command"}:
+        args = mapping(raw)
+        return bool(
+            re.match(
+                r"^\s*apply_patch\b", content(args.get("cmd") or args.get("command"))
+            )
+        )
+    return False
+
+
+def request_targets(name, raw):
     args = mapping(raw)
-    if name == "skill" and args.get("name") in SKILL_NAMES:
-        return {"skill"}
+    if name == "skill" and isinstance(args.get("name"), str):
+        package = PACKAGES.get(args["name"])
+        return {(package, "skill")} if package else set()
     workdir = content(args.get("workdir"))
     if name in {"read", "read_file"}:
         path = content(args.get("file_path") or args.get("path"))
-        return set(targets("cat " + shlex.quote(path), workdir))
-    if name in {"bash", "exec_command", "shell", "shell_command"}:
+        return set(file_targets(workdir, path))
+    if name in {"bash", "exec_command", "shell", "shell_command", "powershell", "pwsh"}:
         command = args.get("cmd") or args.get("command")
-        if (
-            isinstance(command, list)
-            and len(command) >= 3
-            and command[1] in ("-c", "-lc")
-        ):
-            command = command[2]
+        if isinstance(command, list) and len(command) >= 3:
+            if content(command[1]).lower() in ("-c", "-lc", "-command"):
+                command = command[2]
+            elif content(command[-2]).lower() in ("-c", "-command"):
+                command = command[-1]
         return set(targets(content(command), workdir))
     if name == "exec":
         found = set()
-        for match in WRAPPED.finditer(content(raw)):
-            cmd = match[2].replace(r"\n", "\n")
-            if "${" not in cmd:
-                found.update(targets(cmd))
+        for cmd, folder in wrapped_commands(content(raw)):
+            found.update(targets(cmd, folder))
         return found
     return set()
+
+
+def requested(name, raw, skill=SKILL):
+    return {
+        target for package, target in request_targets(name, raw) if package == skill
+    }
 
 
 def result_text(raw):
@@ -147,6 +301,7 @@ def result_text(raw):
         elif isinstance(value, dict):
             meta = mapping(value.get("metadata"))
             failed |= value.get("exit_code", meta.get("exit_code")) not in (None, 0)
+            failed |= value.get("status") == "rejected" or value.get("isError") is True
             for key in ("output", "text", "value", "result"):
                 if key in value:
                     visit(value[key], depth + 1)
@@ -178,9 +333,12 @@ class Turn:
     prior_body: bool = False
     first_body_line: int | None = None
     calls: int = 0
+    edit_signals: int = 0
     attempted: int = 0
     failed: int = 0
     unconfirmed: int = 0
+    title_mismatches: int = 0
+    body_match: str | None = None
     signals: Counter = field(default_factory=Counter)
     references: Counter = field(default_factory=Counter)
 
@@ -188,48 +346,54 @@ class Turn:
     def observed(self):
         return bool(self.signals)
 
-    def message(self, text, *, dsh_source=None):
+    def body(self, spec, text, match, signal):
+        if not match:
+            self.unconfirmed += 1
+            return
+        # A renamed historical package can have a different heading. Never
+        # count it as evidence for the contents of the current checkout.
+        if match[1] != spec.names[0]:
+            self.body_match = self.body_match or "legacy"
+        elif match["title"].rstrip() != spec.title:
+            self.title_mismatches += 1
+            self.unconfirmed += 1
+            return
+        elif text[match.start("title") :].replace("\r\n", "\n").startswith(spec.body):
+            self.body_match = "current"
+        elif self.body_match != "current":
+            self.body_match = "title"
+        self.signals[signal] += 1
+
+    def message(self, spec, text, *, dsh_source=None):
         if dsh_source is None:
-            injected = INJECTION.fullmatch(text)
+            injected = spec.injection.fullmatch(text)
         else:
             # Older DSH transcripts omit source metadata. Prefer it when available.
             if dsh_source.get("kind") == "skill-catalog":
                 return
             injected = (
                 dsh_source.get("kind") in (None, "skill-invocation")
-                and dsh_source.get("name") in (None, *SKILL_NAMES)
-                and DSH_BODY.fullmatch(text)
+                and dsh_source.get("name") in (None, *spec.names)
+                and spec.dsh_body.fullmatch(text)
             )
         if injected:
-            self.signals["injected"] += 1
+            self.body(spec, text, injected, "injected")
         elif not text.lstrip().startswith(
             ("<environment_context>", "<skill>", "<skill_content ")
         ):
-            self.explicit |= bool(EXPLICIT.search(text) or SLASH.search(text))
+            self.explicit |= bool(spec.explicit.search(text))
 
-    def result(self, files, raw, error):
-        text, failed = result_text(raw)
-        for name in files:
-            if error or failed:
-                self.failed += 1
-            elif (
-                name == "skill"
-                and any(
-                    f'<skill_content name="{skill}">' in text for skill in SKILL_NAMES
-                )
-                and "# " in text
-            ):
-                self.signals["skill_tool"] += 1
-            elif (
-                name == "main"
-                and re.search(r"(?m)^name:\s*" + NAME_PATTERN + r"\s*$", text)
-                and re.search(r"(?m)^# \S", text)
-            ):
-                self.signals["file_read"] += 1
-            elif name in HEADINGS and HEADINGS[name] in text.splitlines():
-                self.references[name] += 1
-            else:
-                self.unconfirmed += 1
+    def result(self, spec, name, text, failed, headings):
+        if failed:
+            self.failed += 1
+        elif name == "skill":
+            self.body(spec, text, spec.dsh_body.search(text), "skill_tool")
+        elif name == "main":
+            self.body(spec, text, spec.file_body.search(text), "file_read")
+        elif name in spec.headings and spec.headings[name] in headings:
+            self.references[name] += 1
+        else:
+            self.unconfirmed += 1
 
     def public(self):
         report = asdict(self)
@@ -241,6 +405,7 @@ class Turn:
 class Session:
     kind: str = "unknown"
     turns: list = field(default_factory=list)
+    by_skill: dict = field(default_factory=dict)
     malformed: int = 0
     skipped: bool = False
 
@@ -264,8 +429,7 @@ def claude_events(obj):
                     },
                 }
         elif obj.get("isMeta"):
-            if CLAUDE_BODY.match(content(body)):
-                yield {"type": "claude_skill_body"}
+            yield {"type": "claude_skill_body", "payload": {"content": body}}
         elif not obj.get("isCompactSummary"):
             yield {"type": "event_msg", "payload": {"type": "task_started"}}
             yield {
@@ -325,11 +489,13 @@ def session_records(lines, session, cwd):
             yield number, obj
 
 
-def parse(lines, cwd=None):
-    session = Session()
+def parse(lines, cwd=None, skill=SKILL):
+    # One pass keeps batched reads and call IDs together across co-installed skills.
+    session = Session(by_skill={key: [] for key in SKILLS})
+    session.turns = session.by_skill[skill]
     pending = {}
-    turn = None
-    seen = False
+    current = {}
+    seen = set()
     for number, obj in session_records(lines, session, cwd):
         kind = obj.get("type")
         d = mapping(obj.get("payload") if "payload" in obj else obj.get("data"))
@@ -343,43 +509,61 @@ def parse(lines, cwd=None):
         event = d.get("type") if kind == "event_msg" else None
         item = d.get("type") if kind == "response_item" else None
         if kind == "turn/start" or event == "task_started":
-            seen |= bool(turn and turn.observed)
-            turn = Turn(len(session.turns) + 1, number, prior_body=seen)
-            session.turns.append(turn)
+            for package, turns in session.by_skill.items():
+                current[package] = Turn(
+                    len(turns) + 1, number, prior_body=package in seen
+                )
+                turns.append(current[package])
             continue
-        if not turn:
+        if not current:
             continue
         if kind == "turn/end" or event == "task_complete":
             reason = d.get("reason")
             if isinstance(reason, dict):
                 reason = reason.get("kind")
-            turn.complete = event == "task_complete" or reason in (None, "completed")
+            for turn in current.values():
+                turn.complete = event == "task_complete" or reason in (
+                    None,
+                    "completed",
+                )
         elif (item == "message" and d.get("role") == "user") or kind in (
             "user/message",
             "claude_skill_body",
         ):
-            if kind == "claude_skill_body":
-                turn.signals["injected"] += 1
-            else:
-                source = mapping(d.get("source")) if kind == "user/message" else None
-                turn.message(content(d.get("content")), dsh_source=source)
-            if turn.observed and turn.first_body_line is None:
-                turn.first_body_line = number
-        elif item in ("function_call", "custom_tool_call") or kind == "tool/call":
-            turn.calls += 1
-            files = requested(
-                content(d.get("name")), d.get("arguments", d.get("input"))
-            )
-            if files:
-                turn.attempted += len(files)
-                key = d.get("call_id") or d.get("callId")
-                if isinstance(key, str):
-                    if key in pending:
-                        previous, old_files = pending[key]
-                        previous.unconfirmed += len(old_files)
-                    pending[key] = turn, files
+            text = content(d.get("content"))
+            for package, turn in current.items():
+                spec = SKILLS[package]
+                if kind == "claude_skill_body":
+                    match = spec.claude_body.match(text)
+                    if match:
+                        turn.body(spec, text, match, "injected")
                 else:
-                    turn.unconfirmed += len(files)
+                    source = (
+                        mapping(d.get("source")) if kind == "user/message" else None
+                    )
+                    turn.message(spec, text, dsh_source=source)
+                if turn.observed and turn.first_body_line is None:
+                    turn.first_body_line = number
+                    seen.add(package)
+        elif item in ("function_call", "custom_tool_call") or kind == "tool/call":
+            tool = content(d.get("name"))
+            arguments = d.get("arguments", d.get("input"))
+            edit = edit_signal(tool, arguments)
+            for turn in current.values():
+                turn.calls += 1
+                turn.edit_signals += int(edit)
+            targets = request_targets(tool, arguments)
+            key = d.get("call_id") or d.get("callId")
+            if isinstance(key, str):
+                for previous, _, _ in pending.pop(key, []):
+                    previous.unconfirmed += 1
+            for package, name in targets:
+                owner = current[package]
+                owner.attempted += 1
+                if isinstance(key, str):
+                    pending.setdefault(key, []).append((owner, package, name))
+                else:
+                    owner.unconfirmed += 1
         elif (
             item in ("function_call_output", "custom_tool_call_output")
             or kind == "tool/result"
@@ -387,16 +571,25 @@ def parse(lines, cwd=None):
             msg = mapping(d.get("message"))
             key = d.get("call_id") or msg.get("toolCallId")
             if isinstance(key, str) and key in pending:
-                owner, files = pending.pop(key)
-                owner.result(
-                    files,
-                    d.get("output", msg.get("content")),
-                    d.get("error") or msg.get("isError"),
+                reads = pending.pop(key)
+                text, failed = result_text(d.get("output", msg.get("content")))
+                failed |= bool(d.get("error") or msg.get("isError"))
+                # A single heading in a combined output cannot confirm two reads.
+                needed = Counter(
+                    SKILLS[package].headings[name]
+                    for _, package, name in reads
+                    if name in SKILLS[package].headings
                 )
-                if owner.observed and owner.first_body_line is None:
-                    owner.first_body_line = number
-    for owner, files in pending.values():
-        owner.unconfirmed += len(files)
+                found = Counter(text.splitlines()) if needed else {}
+                matched = {h for h in needed if found[h] >= needed[h]}
+                for owner, package, name in reads:
+                    owner.result(SKILLS[package], name, text, failed, matched)
+                    if owner.observed and owner.first_body_line is None:
+                        owner.first_body_line = number
+                        seen.add(package)
+    for reads in pending.values():
+        for owner, _, _ in reads:
+            owner.unconfirmed += 1
     if cwd is not None and session.kind == "unknown":
         session.skipped = True
     return session
@@ -421,9 +614,9 @@ def open_log(path):
             yield file
 
 
-def load(path, cwd=None):
+def load(path, cwd=None, skill=SKILL):
     with open_log(path) as lines:
-        return parse(lines, cwd)
+        return parse(lines, cwd, skill)
 
 
 def paths(inputs):
@@ -441,7 +634,7 @@ def paths(inputs):
                 yield entry
 
 
-def audit(inputs, cwd=None, details=False):
+def audit(inputs, cwd=None, details=False, skill=SKILL):
     totals = Counter(
         files=0,
         skipped=0,
@@ -453,16 +646,19 @@ def audit(inputs, cwd=None, details=False):
         observed=0,
         literal_mentions=0,
         calls=0,
+        edit_signals=0,
         attempted=0,
         failed=0,
         unconfirmed=0,
+        title_mismatches=0,
+        current_body=0,
     )
     signals, references = Counter(), Counter()
     records = []
     for index, path in enumerate(paths(inputs), 1):
         totals["files"] += 1
         try:
-            session = load(path, cwd)
+            session = load(path, cwd, skill)
         except (EOFError, OSError, ValueError):
             totals["unreadable"] += 1
             continue
@@ -480,15 +676,19 @@ def audit(inputs, cwd=None, details=False):
                 observed=int(turn.observed),
                 literal_mentions=int(turn.explicit),
                 calls=turn.calls,
+                edit_signals=turn.edit_signals,
                 attempted=turn.attempted,
                 failed=turn.failed,
                 unconfirmed=turn.unconfirmed,
+                title_mismatches=turn.title_mismatches,
+                current_body=int(turn.body_match == "current"),
             )
             signals.update(turn.signals)
             references.update(turn.references)
             if details:
                 records.append(dict(file=index, kind=session.kind, **turn.public()))
     report = {
+        "skill": skill,
         "totals": dict(totals),
         "signals": dict(signals),
         "references": dict(references),
@@ -503,6 +703,9 @@ def main():
     parser.add_argument(
         "inputs", nargs="+", type=Path, help="JSONL files or directories to scan"
     )
+    parser.add_argument(
+        "--skill", choices=sorted(SKILLS), default=SKILL, help="package to audit"
+    )
     parser.add_argument("--cwd", help="match session metadata directory exactly")
     parser.add_argument(
         "--details", action="store_true", help="include anonymous turn and line numbers"
@@ -511,7 +714,7 @@ def main():
     if not all(p.exists() for p in args.inputs):
         parser.error("An input does not exist")
     try:
-        report = audit(args.inputs, args.cwd, args.details)
+        report = audit(args.inputs, args.cwd, args.details, args.skill)
     except RuntimeError as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2, sort_keys=True))
