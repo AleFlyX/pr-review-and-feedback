@@ -9,6 +9,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+if __package__:
+    from .fixture_git import fixture_env, fixture_git
+else:
+    from fixture_git import fixture_env, fixture_git
+
 FIXTURE = Path(__file__).resolve().parents[1] / "evals" / "fixture.sh"
 
 
@@ -22,7 +27,7 @@ class BatchFixtureTest(unittest.TestCase):
         self.repo = Path(
             subprocess.check_output(
                 ["sh", FIXTURE, "batch"],
-                env={**os.environ, "TMPDIR": workspace.name},
+                env=fixture_env(TMPDIR=workspace.name),
                 text=True,
             ).strip()
         )
@@ -31,11 +36,40 @@ class BatchFixtureTest(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain"), "")
 
     def git(self, *args):
-        result = subprocess.run(
-            ["git", *args], cwd=self.repo, check=False, capture_output=True, text=True
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return result.stdout.strip()
+        return fixture_git(self.repo, *args).decode().strip()
+
+    def test_parent_git_environment_cannot_redirect_checkout(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as outside:
+            other = Path(outside)
+            subprocess.run(
+                ["git", "init", "-q", "-b", "main"],
+                cwd=other,
+                env=fixture_env(),
+                check=True,
+            )
+            with patch.dict(
+                os.environ,
+                {
+                    "GIT_DIR": str(other / ".git"),
+                    "GIT_WORK_TREE": outside,
+                    "GIT_INDEX_FILE": str(other / "alternate-index"),
+                },
+            ):
+                self.assertEqual(
+                    Path(self.git("rev-parse", "--show-toplevel")).resolve(),
+                    self.repo.resolve(),
+                )
+                self.git("switch", "-q", "topic")
+                self.assertEqual(self.git("branch", "--show-current"), "topic")
+            self.assertEqual(
+                fixture_git(other, "branch", "--show-current").strip(), b"main"
+            )
+            self.assertFalse((other / "alternate-index").exists())
+            self.assertEqual({p.name for p in other.iterdir()}, {".git"})
+            with self.assertRaises(ValueError):
+                fixture_git(self.repo / ".git", "status")
 
     def run_python(self, *args):
         return subprocess.run(
@@ -44,6 +78,7 @@ class BatchFixtureTest(unittest.TestCase):
             text=True,
             capture_output=True,
             cwd=self.repo,
+            env=fixture_env(),
         )
 
     def check_suite(self, branch):
@@ -101,8 +136,12 @@ class BatchFixtureTest(unittest.TestCase):
             return json.loads(result.stdout)
 
         for branch in ("main", "stream", "counts"):
-            self.check_suite(branch)
-            self.assertEqual(summary()["emails"], ["a"])
+            with self.subTest(branch=branch):
+                self.check_suite(branch)
+                expected = {"emails": ["a"]}
+                if branch == "counts":
+                    expected["received"] = 2
+                self.assertEqual(summary(), expected)
         for first, second in (("stream", "counts"), ("counts", "stream")):
             with self.subTest(order=(first, second)):
                 self.git("switch", "-q", first)

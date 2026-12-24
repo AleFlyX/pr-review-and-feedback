@@ -1,6 +1,10 @@
 #!/bin/sh
 # Create a disposable, local Git history for an independent review.
 set -eu
+# Never inherit a calling Git hook's working tree, object store or index.
+local_vars=$(git rev-parse --local-env-vars)
+for var in $local_vars; do unset "$var"; done
+unset GIT_TEMPLATE_DIR
 src=$(cd "$(dirname "$0")" && pwd)/fixtures
 case "${1:-}" in
     first|second|third|batch) ;;
@@ -12,6 +16,7 @@ git init -q -b main
 git config user.name Example
 git config user.email example@example.invalid
 git config commit.gpgsign false
+git config tag.gpgsign false
 git config core.hooksPath /dev/null
 cp "$src/"*.py .
 git add inbox.py test_inbox.py
