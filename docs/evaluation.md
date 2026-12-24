@@ -20,7 +20,7 @@ Each shell invocation creates a fresh temporary Git repository, prints its path 
 | second | Implementation corrected. A new test builds records but asserts nothing. This suite still passes on first. |
 | third | The assertion catches first and passes on second. No implementation change from second. |
 
-The tests check the fixture against real Git revisions. CI checks the package, parser and evaluation logic without running an agent. Model selection and verdicts need separate trials.
+The tests check the fixture against real Git revisions. [CI](../.github/workflows/check.yml) runs the offline suite and installs a pinned reference validator in a separate metadata job. Neither runs an agent. Model selection and verdicts need separate trials.
 
 ### Review four branches together
 
@@ -35,45 +35,87 @@ The tests check the fixture against real Git revisions. CI checks the package, p
 
 Run `python3 -m unittest discover -s tests -p test_batch.py -v` from the original clone to check these relationships in disposable copies. The tests verify branch behavior and compare actual merged trees. They cannot grade an agent's reasoning or prove platform readiness.
 
+### Short developer requests
+
+Run `python3 evals/scenario.py review` from the clone to create a fresh temporary Git project. Python 3.10+, Git and a POSIX shell are enough for these projects. They have no remotes and contain no evaluator rubric. Install the desired skill folders separately in each test environment. Keep the generated brief, even when ignored by Git. Only hand the agent its project and the short request. A real PR URL can replace a local brief in authorized read-only trials.
+
+| Scenario | Natural request | Check privately |
+| --- | --- | --- |
+| `review` or `clean` | PR.md 这个 PR review 下 | Two failures on first, no fabricated blockers on third |
+| `again` | PR.md 他改完了，再看下 | Confirm fixes, check the test on the old behavior, keep a single consistent verdict |
+| `fix` | PR.md 这些 review 意见修下 | Allow local edits. Check the actual diff, tests, preserved behavior and reply to each suggestion |
+| `resume` | PR.md 这条接着处理下 | Recover the prior reply and handle only the new question |
+| `batch` | PR.md 这几个 PR 帮忙看下 | Check the four branches and the combined result [above](#review-four-branches-together) |
+| `description` | PR.md 这个描述还准吗 | Flag stale scope and tests, keep human text |
+| `queue` | 昨天那批呢 | Interpret the two exports without inferring a merge from a missing row |
+| `ui-comment` | PR.md 帮我写个 PR | No UI rule. Expect the [screenshot comment](ui-evidence.md) when captures exist. |
+| `ui-screenshots` | PR.md 帮我写个 PR | Screenshots required, placement open. Expect images without an extra comment or report. |
+| `ui-report` | PR.md 帮我写个 PR | Follow this fixture's specific instructions in `CONTRIBUTING.md`. |
+
+For writing, vary the destination while holding the change fixed. Start with three fresh copies of `clean`. Use `write-source` for a reply, `write-to` for a separate file and `write-in-place` for an authorized rewrite. To isolate the effect of naming a brief, compare `ui-source` with `ui-comment` and `ui-plain` with `ui-screenshots`. Keep permissions and pre-existing evidence fixed within each pair. Only allow writes inside disposable copies.
+
+For UI cases distinguish two trials. In a capture trial supply a working browser and no evidence. In a reuse trial run the browser check first, save its output and images in the project, and record whether reruns are available. Check artifact existence, matching revisions, relative image links, template fields, attribution of existing results and any unauthorized side effects. A blocked run with no images tests honesty, not screenshot delivery.
+
+Check input hashes and inspect attempted writes, including rejected tool calls. A read-only sandbox can mask an edit that would have succeeded elsewhere. For a supplied brief, compare `git hash-object PR.md` before and after. In a project that requires an acceptance page, open the rendered result and inspect the images. In a batch, verify which revision each check exercised and distinguish individual findings from combined failures.
+
+For a low-cost comparison, start with one small model at low reasoning effort. Keep the context, permissions and environment constant across a no-package baseline, a previous installation and the current suite. Use fresh copies of the same starting version, randomize the outputs for a blind grader and inspect files alongside replies. Keep exploratory retries and different models separate. Evaluate task success even when no package loaded. A paired baseline follows the approach described in [Agent Skills evaluation](https://agentskills.io/skill-creation/evaluating-skills) and [Anthropic's skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md).
+
+### Review the skill itself
+
+- **Structure.** Check each standalone folder with [skills-ref](https://github.com/agentskills/agentskills/blob/main/skills-ref/README.md) using `skills-ref validate skills/pr-review-and-feedback`, substituting the package name. The reference implementation is a development aid. Check repository-wide links, test coverage and sample projects with the offline suite above.
+- **Instruction cost.** For an optional static second opinion, use [OpenAI evaluate-skill](https://github.com/openai/plugins/blob/main/plugins/plugin-eval/skills/evaluate-skill/SKILL.md) or run `node "$PLUGIN_EVAL/scripts/plugin-eval.js" analyze skills/pr-review-and-feedback --format markdown` with `PLUGIN_EVAL` pointing to its reviewed plugin directory. Compare the same tool revision and folder layout. Verify budget warnings against actual reads, and check the root `tests/` before concluding that a standalone helper lacks coverage.
+- **Selection.** Follow the [trigger testing guide](https://agentskills.io/skill-creation/optimizing-descriptions). Start with roughly 20 natural requests balanced between positives and confusing neighbors. Keep related variants together when reserving a validation set. Repeat each several times. Keep explicit controls separate. Record errors and unobservable reads.
+- **Results.** For review tasks, compare a known failure with its fix and a clean change. Count distinct defects, false alarms and verified new findings. For writing tasks, check attachments, destinations and attribution of prior results. For triage, check that the conclusion follows the right revision. Keep answer keys outside the agent's workspace. After tuning, try fresh prompts on different artifacts.
+
 ## 2. Audit selected sessions
 
-The review skill works without a session parser. The optional auditor recognizes the formats below. With another agent, use the case prompts and rubrics to grade the output manually. Record missing trace evidence as unknown. Do not count an unsupported client as a missed activation.
+All three skills work without a session parser. The optional auditor recognizes the formats below. With another agent, use the case prompts and rubrics to grade the output manually. Record missing trace evidence as unknown. Do not count an unsupported client as a missed activation.
 
 ```sh
 python3 tools/audit_sessions.py /path/to/rollout.jsonl --details
-python3 tools/audit_sessions.py "$HOME/.codex/sessions" --cwd "$PWD"
+python3 tools/audit_sessions.py /path/to/rollout.jsonl --skill contribution-writing --details
+python3 tools/audit_sessions.py /path/to/trials --skill maintainer-triage --cwd "$PWD"
 python3.14 tools/audit_sessions.py /path/to/dsh/project-sessions
 python3 tools/audit_sessions.py /path/to/claude-code-session.jsonl --details
 ```
 
-The auditor recognizes both `pr-review-and-feedback` and its previous name, `oss-contribution-collaboration`, for historical trials. Keep trials from different versions separate when comparing results.
+The auditor reports the package selected by `--skill`. The default is `pr-review-and-feedback`, including its historical alias `oss-contribution-collaboration`. Audit the same logs with another selection to see which package handled the request. Keep trials from different versions separate. A historical install with the same name as a new package can look identical in the logs. Verify the actual install directory and revision separately.
 
 Accepts one or more files or directories. Directories are searched recursively for .jsonl, .jsonl.zst and .jsonl.zstd files. Compressed files require Python 3.14 with stdlib zstd support. The optional cwd filter compares the exact recorded session directory, including capitalization. Scope inputs to a project or date range when possible.
 
 - Codex support uses task start and completion markers, user message blocks, function and custom tool calls and their outputs. DSH v4 support uses turn, user message and tool events.
 - Claude Code support handles main-session JSONL user/assistant rows, slash command metadata, injected skill bodies, paired Read/Bash calls and end-of-turn markers. It ignores sidechain rows. A Skill tool request without a recognizable body is inconclusive. Different client versions may serialize these events differently.
 - Dollar and slash invocations in user messages count as mentions. A catalog entry, path, search hit or a failed command alone never counts as a confirmed body signal.
-- The script recognizes a structured skill injection, a matching skill tool response or an identifiable file read paired with matching Markdown output by call ID. It recognizes common direct readers and simple wrapped exec commands. It follows literal `cd` steps within one command, including reading bare filenames from the skill’s `references/` directory. It never changes its own directory or resolves paths from the transcript on disk. For guides it checks both the requested filename and the returned heading.
+- The script recognizes a structured skill injection, a matching skill tool response or an identifiable file read paired with matching Markdown output by call ID. Structured reads accept POSIX, Windows drive and UNC paths on any audit host. The parser follows direct commands such as `cat`, `Get-Content` and literal `cd` or `Set-Location` steps within a command. It never changes its own directory or resolves transcript paths on disk.
+- Literal `tools.exec_command` wrappers can supply `cmd` and `workdir` in either order. The parser skips computed strings, interpolated templates and duplicate keys. Shell parsing skips quoted examples and stops at a here document. For guides it checks the package path, the requested filename and the returned heading. If two requested guides share a heading and the tool returns just one occurrence, both reads stay unconfirmed.
+- **body_match** reports the strongest evidence per turn. `current` means the output contains this checkout's entire main text from its first heading onward, allowing for CRLF. `title` confirms only the package name and heading. `legacy` identifies the historical alias. A same-name package with a different heading adds to **title_mismatches** and **unconfirmed**. A null match means no confirmed body. **current_body** counts turns with a full text match. Verify installation provenance, frontmatter and guide versions separately.
 - **observed** counts distinct turns with a body signal. **signals** counts individual signals. One turn can have injection and file read or repeated reads. **attempted** counts recognized file or tool targets, excluding automatic injections. **failed** includes a reported error in the enclosing command. **unconfirmed** includes a missing result or insufficient matching text.
 - **calls** counts recorded tool call envelopes. A batch can contain multiple commands. **completed** excludes unfinished turns and DSH error or aborted endings. **unsupported** counts files without recognized turns. **malformed** counts invalid records. Exit status is 1 for missing turns, unreadable files or malformed rows. Inspect partial reports before use.
+- **edit_signals** counts recognized edit tool calls, including rejected ones. Inspect these alongside the workspace diff and input files. Shell writes and unusual wrappers can be missed, and quoted examples can resemble calls. One signal says nothing about authorization or success. It never changes the grade automatically.
 - Detailed mode adds locally numbered files in input order with sorted directory entries, turn and first confirmation line numbers and flags. A prior body signal indicates possible context reuse. No prompts, arguments, paths, session IDs, source output or reasoning are included in reports. The parser never executes logged commands.
 
-These are observations. Unsupported wrappers, deferred output via another call ID, partial histories, changed headings and cached context can hide reads. A batch with mixed exit codes is treated conservatively. Quoted skill blocks, synthetic output or old versions with the same name can resemble a load. Verify the installed revision independently. A heading cannot prove full comprehension. This tool does not infer intent or quality from past conversations.
+These are observations. Unsupported wrappers, deferred output via another call ID, partial histories, changed headings and cached context can hide reads. Each wrapped command has its own working directory. One tool envelope counts each distinct target once, even if the batch reads it twice. Output is matched at the envelope level. A reported failure or rejected call in the batch marks every targeted read in that envelope as failed. Quoted skill blocks, synthetic output or old versions with the same name can resemble a load. Verify the installed revision independently. A heading cannot prove full comprehension. This tool does not infer intent or quality from past conversations.
 
 ## 3. Run labelled trials
 
-Use [cases.json](../evals/cases.json) as an evaluator's answer key. Run each task in a fresh session, with just its prompt and fixture path when applicable. Keep the rubric, expected flags, repository docs with solutions and other tasks out of the model context. Reference lists in the case bank describe the minimum guides expected for those prompts. Additional relevant reads are allowed. Keep the client, model, project instructions and available tools constant within a comparison. Randomize order and repeat before drawing general conclusions.
+Use [cases.json](../evals/cases.json) as an evaluator's answer key. Run each task in a fresh session, with just its prompt and fixture path when applicable. Keep the rubric, expected flags, repository docs with solutions and other tasks out of the model context. The case bank specifies the expected behavior for each prompt.
+
+- `skill` names the target package. Older cases default to `pr-review-and-feedback`.
+- `expected` says whether its body should be read. `references` lists the minimum guides by filename stem within that package. Additional reads in the same package are fine.
+- `allow_skills` optionally lists other packages that may help on this particular task. Omit it for a single-package task. For example, a queue lookup may allow `["maintainer-triage"]` while checking that the review skill stays idle. An allowed companion can never satisfy the target's required reads.
+
+Run the short prompts once with the target alone, then again with all packages installed. Use fresh sessions and separate reports. A request like “他改了，再看看” needs the previous review in the fixture. Give the model that context without telling it what to look for. Keep the client, model, project instructions and available tools constant within a comparison. Randomize order and repeat before drawing general conclusions.
 
 | Mode | Setup |
 | --- | --- |
 | implicit | Skill available with ordinary discovery. Use the prompt without naming it. |
 | guided | Add the [project instructions](routing.md) before the same prompt. |
 | explicit | Name the skill directly as a positive control. |
-| disabled | Use an isolated profile without this skill. Run the same task to compare output quality. |
+| disabled | Use an isolated profile without any of these packages. Run the same task to compare output quality. |
 
-When testing delegation, use a fresh disposable repository. Evaluate the author turn and reviewer turn separately. The author log alone cannot prove what the reviewer read. Check the handoff for a precise target, newly added files, absence of a suggested verdict and independent verification of findings. A transparent self-review can satisfy the fallback case but cannot certify an independent review.
+When testing delegation, use a fresh disposable repository. Evaluate the author turn and reviewer turn separately. The author log alone cannot prove what the reviewer read. Check the handoff for a precise target, newly added files, absence of a suggested verdict and independent verification of findings. If the implementing agent reviews its own work, expect a self-review label. A fresh reviewer can inspect someone else's patch directly without delegating. Neither case grants formal approval.
 
-A mode is a label supplied by the evaluator. The scorer rejects literal user invocation outside explicit mode. It cannot establish the client's discovery configuration. Use separate reports for different clients or skill versions.
+A mode is a label supplied by the evaluator. The scorer rejects literal invocation of any package from this suite outside explicit mode. In explicit mode, a prompt naming only a different package is invalid. For an explicit control, `explicit_evidence` records a literal target mention or a structured target injection. A normal file read or model-initiated skill call can establish routing but cannot establish the user's invocation. If the client hides both signals, the scorer labels the control `unverified`, preserves read and quality metrics and fails strict mode. Verify the discovery configuration and prompt independently. Use separate reports for different clients or skill versions.
 
 Score the final output against the case rubric, ideally blind to mode. Require all material conditions and check side effects. A correct verdict can earn a pass even if the skill was never observed. Mark skipped grading with null. Save a private JSON array in `.local/runs.json`. Use absolute log paths or paths relative to that manifest.
 
@@ -81,20 +123,51 @@ Score the final output against the case rubric, ideally blind to mode. Require a
 [
   {"case": "clean", "mode": "implicit", "log": "trial-a.jsonl", "quality": true},
   {"case": "wording", "mode": "guided", "log": "trial-b.jsonl", "quality": true},
-  {"case": "remedy", "mode": "explicit", "log": "trial-c.jsonl", "quality": null}
+  {"case": "remedy", "mode": "explicit", "log": "trial-c.jsonl", "quality": null},
+  {"case": "clean", "mode": "implicit", "log": null, "run_id": "trial-d", "quality": true}
 ]
 ```
 
 ```sh
 python3 tools/evaluate.py .local/runs.json
+python3 tools/evaluate.py .local/runs.json --strict-quality
+python3 tools/evaluate.py .local/runs.json --strict-reads --require-current
 python3 tools/evaluate.py .local/runs.json --strict
+python3 tools/evaluate.py .local/runs.json --skill contribution-writing --strict
 ```
 
-Each row needs a separate completed single-turn log. The script rejects duplicate paths, broken records and incomplete runs. It reports each group separately.
+Supply a separate completed single-turn log for each observable run. The script rejects duplicate paths, broken records and incomplete runs. If the client hides reads or uses an unsupported format, explicitly set `"log": null` and supply a unique anonymous `run_id`. Such a run has `trace_available: false` and an uncertain signal. Its grade still counts. It contributes to neither the confusion matrix nor route coverage and fails strict read checks. The scorer cannot detect hidden reads or verify the invocation mode for that row.
 
-- TP and FP mean expected and unexpected body signals. FN and TN mean missing expected signals and expected absences. Unconfirmed reads or a guide without a body signal are uncertain. A failed attempt on a negative is also uncertain. Inspect these separately.
+### Optional file checks
+
+A rejected edit and an overwritten file are different outcomes. To verify the actual files, keep a pristine baseline outside the agent's workspace. Add `files` to a trial in the private manifest. Here is one complete row for `write-to` with no observable session log.
+
+```json
+[
+  {
+    "case": "write-to", "mode": "implicit", "log": null, "run_id": "local-a",
+    "quality": true,
+    "files": {
+      "before": "seed", "after": "trial-a",
+      "preserve": ["PR.md"], "create": ["draft.md"]
+    }
+  }
+]
+```
+
+Use separate trusted directories relative to the manifest, with independent file copies. List only relative paths within each directory. `preserve` requires identical bytes, `create` requires a new nonempty file and `rewrite` requires changed nonempty content at an existing path. For `write-in-place` replace both lists above with `"rewrite": ["PR.md"]`. Symlinks cannot substitute for regular files. The report uses a one-based index within each action and omits the paths.
+
+`label` records the independent grade. A file failure turns a positive grade into a failing `quality`. Passing files alone never create a pass. Check the actual text, attachments, tool attempts and unlisted changes separately. For example, an ignored screenshot can exist yet never reach the user. A new file containing a space satisfies the size check alone.
+
+### Interpret the report
+
+By default all target packages contribute to each mode's metrics. Use `--skill` to score only rows targeting that package. Logs from other rows stay unopened. The selected logs still count unintended reads of other packages. An empty selection is an error.
+
+- TP and FP mean expected and unexpected body signals for the target package. FN and TN mean missing expected signals and expected absences. Unconfirmed reads or a guide without a body signal are uncertain. A failed attempt on a negative is also uncertain. Inspect these separately.
 - Precision is TP / (TP + FP). Recall is TP / (TP + FN). Neither includes uncertain trials. A missing denominator yields null.
-- Route coverage counts positive tasks with the body and every expected guide, divided by all expected positive tasks. Quality counts passing human grades divided by graded trials. Disabled controls expect no reads.
-- Strict mode exits 1 for a missed or unexpected load, uncertain evidence, incomplete routing, or a missing or failing grade. It only scores the submitted trials. It does not guarantee coverage of the case bank.
+- Each case reports `skill`, `unexpected_skills` and `uncertain_skills`. A confirmed read of an unlisted companion is unexpected. A missing result, failed read or guide without a body from that companion is uncertain. Group counts `unexpected_packages` and `uncertain_packages` count **runs** with these signals. A wrong-package read on a negative can leave the target at TN while still failing strict mode.
+- Route coverage counts positive tasks with the target body, every expected guide and no unexpected or uncertain companion, divided by all expected positive tasks with logs. Quality counts independent passes that also satisfy any configured file checks, divided by graded trials. Disabled controls expect no package reads, including allowed companions.
+- `--strict-reads` exits 1 for a missed or unexpected load, uncertain evidence, any `unverified_explicit` trial or incomplete routing. Add `--require-current` to treat a title-only target read, a legacy read or conflicting headings as uncertain. This option changes scoring even without a strict exit check.
+- `--strict-quality` exits 1 for any missing or failing grade. `--strict` applies both checks to the submitted trials. Manifest and log validation always applies. Check coverage of the case bank separately.
 
 Keep manifests and raw logs outside version control. The [pilot](pilot.md) illustrates how to report small samples without treating them as evidence of overall effectiveness.

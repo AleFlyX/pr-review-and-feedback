@@ -93,6 +93,17 @@ class PackageTest(unittest.TestCase):
                             file.read_text(encoding="utf-8"), r"/home/|/Users/|\.local/"
                         )
 
+    def test_task_index_includes_every_guide(self):
+        index = ROOT / "docs/routing.md"
+        links = re.findall(
+            r"\]\((\.\./skills/[^/]+/references/[^)]+\.md)\)",
+            index.read_text(encoding="utf-8"),
+        )
+        self.assertEqual(
+            {(index.parent / link).resolve() for link in links},
+            set((ROOT / "skills").glob("*/references/*.md")),
+        )
+
     def test_case_bank(self):
         self.assertEqual(len(CASES), len({c["id"] for c in CASES}))
         for c in CASES:
