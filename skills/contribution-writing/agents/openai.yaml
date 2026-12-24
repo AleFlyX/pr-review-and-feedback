@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contribution Writing"
+  short_description: "Write PRs, issues, replies and UI evidence"
+  default_prompt: "Use $contribution-writing to draft a PR for this branch."
