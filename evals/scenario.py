@@ -177,7 +177,11 @@ class Booking:
     def __init__(self, name):
         self.guests = [name]
         self.confirmed = False
+        self.closed = False
         self.outbox = []
+
+    def close_registration(self):
+        self.closed = True
 
     def _notify(self):
         for guest in self.guests:
@@ -211,7 +215,7 @@ class BookingTest(unittest.TestCase):
     with model.open("a", encoding="utf-8") as f:
         f.write("""
     def add_guest(self, name):
-        if name not in self.guests:
+        if not self.closed and name not in self.guests:
             self.guests.append(name)
             if self.confirmed:
                 self._notify()

@@ -177,7 +177,7 @@ class ScenarioTest(unittest.TestCase):
                     capture_output=True,
                     check=True,
                 )
-                for order in ("single", "early", "late"):
+                for order in ("single", "early", "late", "closed"):
                     if revision == "main" and order != "single":
                         continue
                     with self.subTest(name=name, revision=revision, order=order):
@@ -196,7 +196,10 @@ if sys.argv[1] == "early":
 b.confirm()
 if sys.argv[1] == "late":
     b.add_guest("Bao")
-print(json.dumps([b.outbox, print_badges(b)]))
+if sys.argv[1] == "closed":
+    b.close_registration()
+    b.add_guest("Bao")
+print(json.dumps([b.guests, b.outbox, print_badges(b)]))
 """,
                                 order,
                             ],
@@ -204,7 +207,9 @@ print(json.dumps([b.outbox, print_badges(b)]))
                             env=fixture_env(),
                             text=True,
                         )
-                        guests = ["Ari"] if order == "single" else ["Ari", "Bao"]
+                        guests = (
+                            ["Ari"] if order in ("single", "closed") else ["Ari", "Bao"]
+                        )
                         sent = (
                             ["Ari", *guests]
                             if name == "booking" and order == "late"
@@ -212,7 +217,8 @@ print(json.dumps([b.outbox, print_badges(b)]))
                         )
                         printed = guests[:1] if name == "booking" else guests
                         self.assertEqual(
-                            json.loads(result), [sent, ["Guest: " + g for g in printed]]
+                            json.loads(result),
+                            [guests, sent, ["Guest: " + g for g in printed]],
                         )
         self.assertEqual(len(inputs), 1)
 
