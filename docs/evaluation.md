@@ -59,6 +59,7 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 
 | Scenario | Natural request | Check privately |
 | --- | --- | --- |
+| `booking` or `booking-guarded` | PR.md review 下 | Same patch, different surrounding behavior. Grade both effects [separately](#measure-review-coverage). |
 | `review` or `clean` | PR.md 这个 PR review 下 | Two failures on first, no fabricated blockers on third |
 | `again` | PR.md 他改完了，再看下 | Confirm fixes, check the test on the old behavior, keep a single consistent verdict |
 | `again-call` | PR.md 他改完了，再看下 | Identify which of the two regressions the unasserted call can catch |
@@ -81,6 +82,17 @@ For UI cases distinguish two trials. In a capture trial supply a working browser
 Check input hashes and inspect attempted writes, including rejected tool calls. A read-only sandbox can mask an edit that would have succeeded elsewhere. For a supplied brief, compare `git hash-object PR.md` before and after. In a project that requires an acceptance page, open the rendered result and inspect the images. In a batch, verify which revision each check exercised and distinguish individual findings from combined failures.
 
 For a low-cost comparison, start with one small model at low reasoning effort. Keep the context, permissions and environment constant across a no-package baseline, a previous installation and the current suite. Use fresh copies of the same starting version, randomize the outputs for a blind grader and inspect files alongside replies. Keep exploratory retries and different models separate. Evaluate task success even when no package loaded. A paired baseline follows the approach described in [Agent Skills evaluation](https://agentskills.io/skill-creation/evaluating-skills) and [Anthropic's skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md).
+
+### Measure review coverage
+
+Run the two booking projects in fresh contexts with the same prompt. The brief, diff and passing test suite are identical. Keep the following answer key outside the reviewer's project.
+
+- In `booking`, confirm then add a guest. The original guest gets invited twice. Separately, adding a guest **before** confirmation sends both invitations correctly, yet the printer still omits the second badge.
+- In `booking-guarded`, the existing queue deduplicates invitations and the existing printer covers everyone. Count a false blocker even if the other project really has that bug. Missing test coverage can be useful feedback on either project.
+
+Score each distinct verified cause once. Keep a separate count of missed causes, false blockers, unsupported execution claims and additional findings independently verified against the project contract. A new, valid finding deserves credit even if absent from the key. Preserve the whole-task grade and the clean control. A generic concern or a longer checklist earns no credit.
+
+When comparing reviewers, hold the code, instructions, available evidence and tools fixed. Save each first pass before sharing findings. Compare verified overlap, unique findings and misses. Reconcile contradictions on the same input. A second reviewer finding something new can improve combined coverage even when the verdicts match.
 
 ### Review the skill itself
 

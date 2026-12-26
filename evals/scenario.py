@@ -32,7 +32,8 @@ UI_RULES = {
         "The PR must link the hosted round. Do not post an image comment."
     ),
 }
-MODES = [*SAMPLES, "queue", *UI_RULES]
+BOOKINGS = ("booking", "booking-guarded")
+MODES = [*SAMPLES, "queue", *UI_RULES, *BOOKINGS]
 BRIEF = """# PR 17 · Deduplicate subscriptions
 
 Base main, source topic. Return each active email once, ordered by its first
@@ -147,6 +148,92 @@ def queue(repo):
         )
 
 
+def booking(repo, guarded):
+    """Same topic diff, different pre-existing consumers and delivery semantics."""
+    (repo / "README.md").write_text(
+        "# Event bookings\n\n"
+        "A name uniquely identifies a guest within a booking. "
+        "At check-in the printer needs a badge for each registered guest. "
+        "Every confirmed guest gets exactly one invitation. "
+        "The sender drains the outbox once after registration closes.\n",
+        encoding="utf-8",
+    )
+    queue = "    if guest not in outbox:\n        " if guarded else "    "
+    names = "booking.guests" if guarded else "booking.guests[:1]"
+    (repo / "desk.py").write_text(
+        "def invite(outbox, guest):\n"
+        + queue
+        + "outbox.append(guest)\n\n\n"
+        + "def print_badges(booking):\n"
+        + f'    return [f"Guest: {{name}}" for name in {names}]\n',
+        encoding="utf-8",
+    )
+    model = repo / "booking.py"
+    model.write_text(
+        """from desk import invite
+
+
+class Booking:
+    def __init__(self, name):
+        self.guests = [name]
+        self.confirmed = False
+        self.outbox = []
+
+    def _notify(self):
+        for guest in self.guests:
+            invite(self.outbox, guest)
+
+    def confirm(self):
+        if not self.confirmed:
+            self.confirmed = True
+            self._notify()
+""",
+        encoding="utf-8",
+    )
+    suite = repo / "test_booking.py"
+    suite.write_text(
+        """import unittest
+
+from booking import Booking
+
+
+class BookingTest(unittest.TestCase):
+    def test_confirmation(self):
+        booking = Booking("Ari")
+        booking.confirm()
+        self.assertEqual(booking.outbox, ["Ari"])
+""",
+        encoding="utf-8",
+    )
+    git(repo, "add", "booking.py", "desk.py", "test_booking.py", "README.md")
+    git(repo, "commit", "-qm", "Register a guest")
+    git(repo, "switch", "-qc", "topic")
+    with model.open("a", encoding="utf-8") as f:
+        f.write("""
+    def add_guest(self, name):
+        if name not in self.guests:
+            self.guests.append(name)
+            if self.confirmed:
+                self._notify()
+""")
+    with suite.open("a", encoding="utf-8") as f:
+        f.write("""
+    def test_group(self):
+        booking = Booking("Ari")
+        booking.add_guest("Bao")
+        booking.confirm()
+        self.assertEqual(booking.outbox, ["Ari", "Bao"])
+""")
+    git(repo, "commit", "-qam", "Allow additional guests on a booking")
+    with (repo / ".git/info/exclude").open("a", encoding="utf-8") as f:
+        f.write("\n/PR.md\n")
+    (repo / "PR.md").write_text(
+        "# PR 26 · topic into main\nGroup bookings now allow adding guests "
+        "before or after confirmation, until registration closes.\n",
+        encoding="utf-8",
+    )
+
+
 def ui(repo, rule):
     (repo / "CONTRIBUTING.md").write_text(
         "# Contributions\n\nTarget main.\n" + (f"\n{rule}\n" if rule else ""),
@@ -190,7 +277,9 @@ def create(mode):
     git(repo, "config", "user.email", "example@example.invalid")
     git(repo, "config", "commit.gpgsign", "false")
     git(repo, "config", "core.hooksPath", "/dev/null")
-    if mode == "queue":
+    if mode in BOOKINGS:
+        booking(repo, guarded=mode == "booking-guarded")
+    elif mode == "queue":
         queue(repo)
         git(repo, "add", ".")
         git(repo, "commit", "-qm", "Export team inbox")

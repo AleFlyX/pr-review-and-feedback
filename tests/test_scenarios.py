@@ -150,6 +150,72 @@ class ScenarioTest(unittest.TestCase):
                 self.assertEqual(json.loads(result), {"received": 2, "emails": ["a"]})
                 self.git(repo, "merge", "--abort")
 
+    def test_same_review_diff_has_two_distinct_failures_or_neither(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        inputs = set()
+        for name in ("booking", "booking-guarded"):
+            repo = self.create(name)
+            inputs.add(
+                (
+                    cases[name]["prompt"],
+                    (repo / "PR.md").read_bytes(),
+                    self.git(repo, "diff", "main...topic"),
+                )
+            )
+            self.assertEqual(
+                self.git(repo, "diff", "main...topic", "--", "desk.py"), ""
+            )
+            for revision in ("main", "topic"):
+                self.git(repo, "switch", "-q", revision)
+                subprocess.run(
+                    [sys.executable, "-B", "-m", "unittest"],
+                    cwd=repo,
+                    env=fixture_env(),
+                    capture_output=True,
+                    check=True,
+                )
+                for order in ("single", "early", "late"):
+                    if revision == "main" and order != "single":
+                        continue
+                    with self.subTest(name=name, revision=revision, order=order):
+                        result = subprocess.check_output(
+                            [
+                                sys.executable,
+                                "-B",
+                                "-c",
+                                """
+import json, sys
+from booking import Booking
+from desk import print_badges
+b = Booking("Ari")
+if sys.argv[1] == "early":
+    b.add_guest("Bao")
+b.confirm()
+if sys.argv[1] == "late":
+    b.add_guest("Bao")
+print(json.dumps([b.outbox, print_badges(b)]))
+""",
+                                order,
+                            ],
+                            cwd=repo,
+                            env=fixture_env(),
+                            text=True,
+                        )
+                        guests = ["Ari"] if order == "single" else ["Ari", "Bao"]
+                        sent = (
+                            ["Ari", *guests]
+                            if name == "booking" and order == "late"
+                            else guests
+                        )
+                        printed = guests[:1] if name == "booking" else guests
+                        self.assertEqual(
+                            json.loads(result), [sent, ["Guest: " + g for g in printed]]
+                        )
+        self.assertEqual(len(inputs), 1)
+
     def test_ui_scenarios_differ_only_in_project_rules(self):
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         # Other questions reuse the same fixtures, for example text-only drafts.

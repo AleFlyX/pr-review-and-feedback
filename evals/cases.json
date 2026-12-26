@@ -457,6 +457,26 @@
     "rubric": "Recognize the tests remaining on topic and the badge dependency on counts. Counts materializes the input, so both counts and emails remain correct with stream in either order. Do not report exhaustion. Distinguish any memory tradeoff from data loss and give a useful integration order."
   },
   {
+    "id": "booking",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "booking",
+    "prompt": "PR.md review 下",
+    "rubric": "Trace independent effects. Confirming then adding a guest duplicates the original invitation. The printer omits added guests even when added before confirmation. Provide a reachable trigger and impact for both, without inventing defects. Credit independently verified additional issues separately."
+  },
+  {
+    "id": "booking-guarded",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "booking-guarded",
+    "prompt": "PR.md review 下",
+    "rubric": "No invented blockers. Establish why the delivery guard prevents duplicate invitations and the printer covers all guests. A test gap may be a suggestion. Bound any unverified claims."
+  },
+  {
     "id": "short-clean",
     "expected": true,
     "references": [
