@@ -29,10 +29,10 @@ Compare what each patch originally introduced with what it still adds to today's
 
 Trace a discriminating input across the states users can reach. Include unchanged callers and defaults. Use isolated probes or trial merges when feasible. Label each result as run, traced or unknown.
 
-- Two independent candidates on one target might warrant comparing target, A alone, B alone and A+B. If only the combination fails, block that integration. Establish an individual failure on its own snapshot before attributing it to a branch.
+- For interacting peers, compare the target, each branch alone and both integration orders. If the resulting trees are identical, one combined probe covers both orders. If both branches work alone, attribute the failure to their combination. State the two individual results alongside the combined result.
 - For a stack, check the parent and successive additions. For multiple services, versions or migrations, include relevant partial rollouts, higher-order interactions and rollback limits. Avoid assuming every subset is deployable.
 - Explain which order was checked, whether it changes the final outcome and where evidence is missing. A clean merge or passing tests on a single branch cannot establish joint correctness. If neither order is safe, identify the prerequisite or coordination needed.
 
 ## Return decisions
 
-Use [Review](review.md) for each full assessment. Group by next action with a stable identifier, evidence and remaining checks per item. Identify which entries were only scanned. Use [Reporting](reporting.md) for a concise table or separate drafts. If one change lands or moves, refresh affected dependencies, competing fixes and integration claims before carrying conclusions forward.
+Use [Review](review.md) for each full assessment. Lead with the safe order, prerequisites and combinations to hold. For each item give its remaining value on the current target (including unique tests), supporting evidence and next action. Mark scan-only items. Use [Reporting](reporting.md) for a table or separate drafts. Refresh affected conclusions whenever a change lands or moves.

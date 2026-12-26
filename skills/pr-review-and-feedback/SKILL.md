@@ -1,7 +1,7 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Use when reviewing PRs, MRs or patches, comparing changes, assessing merge order, drafting findings, fixing review feedback or checking your own work. 审查、复审、批量评审、合并建议、处理反馈、贡献自查、独立评审。Skip PR description writing, queue status and routine coding."
+description: "Use when reviewing PRs, MRs or patches, comparing fixes, planning merge order, drafting findings or addressing feedback. 评审、复审、批量评审、处理反馈、自查、独立评审。Skip writing PRs and checking status."
 ---
 
 # PR review and feedback
@@ -13,10 +13,10 @@ Answer in the user's language. Use the requested action, prior task and availabl
 Read the relevant guide. Switch as the task changes, carrying verified evidence forward.
 
 - “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it. No automatic delegation.
-- Multiple changes → [Batch review](references/batch-review.md). Automatically check duplicate fixes, remaining value, dependencies, joint regressions and safe merge order. Separate inherited and interaction-only failures from individual defects.
-- “他改了，再看下” → [Re-review](references/re-review.md). Settle prior findings, check whether new tests catch the old failure and explain any changed severity.
+- Multiple changes → [Batch review](references/batch-review.md). Always compare what each still adds, duplicate fixes, dependencies and combined behavior. Recommend an order or explain why ordering cannot prevent the failure.
+- “他改了，再看下” → [Re-review](references/re-review.md). Settle prior findings and changed severity. Say what a new regression test would do on the broken version and why.
 - “这条意见对吗” → [Evaluate feedback](references/feedback.md). Judge the problem and remedy separately.
-- “这些意见修一下”, one discussion or resumed work → [Handle feedback](references/review-threads.md). Group by cause before editing. Preserve correct behavior, account for each source and verify prior actions before repeating them.
+- “这些意见修一下”, one discussion or resumed work → [Handle feedback](references/review-threads.md). Verify prior actions and group by cause before editing. Account for each source, including what a rejected remedy would break.
 - Draft findings for the author → [Review comments](references/review-comments.md). PR descriptions and author replies to settled findings belong to writing.
 - Requested implementation with review or a self-check → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
 - Independent check or separate reviewer requested → [Independent review](references/independent-review.md). Complete any requested implementation first. Disclose who reviewed what and any limits on isolation. A delegated reviewer never delegates again.

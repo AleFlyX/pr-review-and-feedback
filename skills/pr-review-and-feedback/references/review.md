@@ -21,7 +21,7 @@ For fixes and merge decisions, trace the same behavior on the latest target. Loo
 
 - Trace a representative operation through real callers to its durable outcome. Follow relevant dependencies beyond the diff. Check failures and cleanup as well as success.
 - Use [Code quality](code-quality.md) for risks exposed by the change. For each suspected defect, seek a reachable trigger, a guard, a compensating operation, an existing test or an intentional contract. Verify comparisons against code you actually inspected.
-- Would the tests fail on the broken version for the right reason? Does a mock skip the failing layer? Does the assertion prove the user's outcome? Request a specific missing assertion when it materially changes confidence or the project requires it.
+- Trace a test from input through the real call to its assertion. Report which outcome it checks, including in a clean review. Would it fail on the broken version for the right reason? Does a mock bypass the failing layer? Request a specific missing assertion when it materially changes confidence or the project requires it.
 
 ## Assess visible changes
 
