@@ -283,6 +283,7 @@ def evaluate(rows, base, *, skill=None, require_current=False):
                 "files": files,
                 "failed_reads": turn.failed if turn else None,
                 "edit_signals": turn.edit_signals if turn else None,
+                "workspace_signals": dict(turn.workspace_signals) if turn else None,
                 "trace_available": turn is not None,
                 "body_match": turn.body_match if turn else None,
                 "title_mismatches": turn.title_mismatches if turn else None,

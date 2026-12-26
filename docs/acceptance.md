@@ -105,4 +105,6 @@ python3 tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" -
 
 Read `body_reads` and `routes_ok` against `positive_traces`. The first counts target bodies observed. The second also requires all expected guides and no unexpected or uncertain companions. `false_triggers` counts observed unexpected packages on negative controls, including disabled trials. `missing_traces` has no read verdict and is outside both denominators.
 
+Inspect `workspace_signal_runs` alongside the attempt and change counts. It counts runs with a [recognized Git operation or archive extraction](evaluation.md). Compare the tool's destination with the actual checkout. A temporary probe can be in scope. Changing the user's files and then restoring them still counts as a change. Neither an empty diff nor zero signals establishes that a run was read-only.
+
 Use the report as a decision aid. Keep private logs, snapshots, prompts with personal data and credentials out of version control. Record aggregate results and counterexamples. Recheck independent cases before replacing an installed version.

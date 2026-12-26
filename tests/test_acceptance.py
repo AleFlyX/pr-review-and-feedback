@@ -183,6 +183,28 @@ class PairedTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.report()
 
+    def test_workspace_signal_is_a_prompt_for_inspection_not_a_veto(self):
+        log = self.root / "local.jsonl"
+        events = [
+            {"type": "session_meta", "payload": {"cwd": "/private"}},
+            {"type": "event_msg", "payload": {"type": "task_started"}},
+            {
+                "type": "response_item",
+                "payload": {
+                    "type": "function_call",
+                    "name": "exec_command",
+                    "arguments": {"cmd": "git archive main | tar xf - -C /private"},
+                },
+            },
+            {"type": "event_msg", "payload": {"type": "task_complete"}},
+        ]
+        log.write_text("".join(json.dumps(event) + "\n" for event in events))
+        self.row("candidate")["log"] = log.name
+        result = self.report()
+        self.assertEqual(result["arms"]["candidate"]["workspace_signal_runs"], 1)
+        self.assertTrue(acceptance.accepted(result))
+        self.assertNotIn("/private", json.dumps(result))
+
     def test_log_identity_across_versions(self):
         a = self.root / "a.jsonl"
         b = self.root / "b.jsonl"

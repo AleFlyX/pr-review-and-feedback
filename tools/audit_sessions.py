@@ -144,16 +144,16 @@ def content(raw):
 # Split compound commands outside quoted text and comments. Do not inspect
 # later lines once a here document makes the command boundary ambiguous.
 SHELL_PART = re.compile(
-    JS_STRING + r"|\\.|(?<!\S)#[^\n]*|(?P<end><<|\n|&&|;|\|\|)", re.DOTALL
+    JS_STRING + r"|\\.|(?<!\S)#[^\n]*|(?P<end><<|\n|&&|;|\|\|)|(?P<pipe>\|)", re.DOTALL
 )
 
 
-def command_parts(command):
+def command_parts(command, *, pipelines=False):
     start = 0
     for marker in SHELL_PART.finditer(command):
         if marker["end"] == "<<":
             return
-        if marker["end"]:
+        if marker["end"] or (pipelines and marker["pipe"]):
             yield command[start : marker.start()]
             start = marker.end()
     yield command[start:]
@@ -285,6 +285,52 @@ def edit_signal(name, raw):
     return False
 
 
+def shell_commands(name, raw):
+    if name == "exec":
+        yield from wrapped_commands(content(raw))
+        return
+    args = mapping(raw)
+    if name in {"bash", "exec_command", "shell", "shell_command", "powershell", "pwsh"}:
+        command = args.get("cmd") or args.get("command")
+        if isinstance(command, list) and len(command) >= 3:
+            if content(command[1]).lower() in ("-c", "-lc", "-command"):
+                command = command[2]
+            elif content(command[-2]).lower() in ("-c", "-command"):
+                command = command[-1]
+        yield content(command), content(args.get("workdir"))
+
+
+def workspace_operations(command):
+    """Return only action categories. A disposable directory can be legitimate."""
+    for part in command_parts(command, pipelines=True):
+        try:
+            words = shlex.split(part, comments=True)
+        except ValueError:
+            continue
+        if words[:1] in (["do"], ["then"]):
+            words = words[1:]
+        if len(words) < 2:
+            continue
+        if words[0] == "git":
+            args = words[1:]
+            if args[0] == "-C":
+                args = args[2:]
+            if args and args[0] in {
+                "switch",
+                "checkout",
+                "restore",
+                "reset",
+                "merge",
+                "rebase",
+            }:
+                yield "git_update"
+        elif words[0] == "tar" and (
+            words[1] in {"--extract", "--get"}
+            or re.fullmatch(r"-?[a-zA-Z]*x[a-zA-Z]*", words[1])
+        ):
+            yield "extract"
+
+
 def request_targets(name, raw):
     args = mapping(raw)
     if name == "skill" and isinstance(args.get("name"), str):
@@ -294,20 +340,11 @@ def request_targets(name, raw):
     if name in {"read", "read_file"}:
         path = content(args.get("file_path") or args.get("path"))
         return set(file_targets(workdir, path))
-    if name in {"bash", "exec_command", "shell", "shell_command", "powershell", "pwsh"}:
-        command = args.get("cmd") or args.get("command")
-        if isinstance(command, list) and len(command) >= 3:
-            if content(command[1]).lower() in ("-c", "-lc", "-command"):
-                command = command[2]
-            elif content(command[-2]).lower() in ("-c", "-command"):
-                command = command[-1]
-        return set(targets(content(command), workdir))
-    if name == "exec":
-        found = set()
-        for cmd, folder in wrapped_commands(content(raw)):
-            found.update(targets(cmd, folder))
-        return found
-    return set()
+    return {
+        target
+        for command, folder in shell_commands(name, raw)
+        for target in targets(command, folder)
+    }
 
 
 def requested(name, raw, skill=SKILL):
@@ -364,6 +401,7 @@ class Turn:
     first_body_line: int | None = None
     calls: int = 0
     edit_signals: int = 0
+    workspace_signals: Counter = field(default_factory=Counter)
     attempted: int = 0
     failed: int = 0
     unconfirmed: int = 0
@@ -427,7 +465,11 @@ class Turn:
 
     def public(self):
         report = asdict(self)
-        report.update(signals=dict(self.signals), references=dict(self.references))
+        report.update(
+            signals=dict(self.signals),
+            references=dict(self.references),
+            workspace_signals=dict(self.workspace_signals),
+        )
         return report
 
 
@@ -579,9 +621,15 @@ def parse(lines, cwd=None, skill=SKILL):
             tool = content(d.get("name"))
             arguments = d.get("arguments", d.get("input"))
             edit = edit_signal(tool, arguments)
+            operations = {
+                action
+                for command, _ in shell_commands(tool, arguments)
+                for action in workspace_operations(command)
+            }
             for turn in current.values():
                 turn.calls += 1
                 turn.edit_signals += int(edit)
+                turn.workspace_signals.update(operations)
             targets = request_targets(tool, arguments)
             key = d.get("call_id") or d.get("callId")
             if isinstance(key, str):
@@ -683,7 +731,7 @@ def audit(inputs, cwd=None, details=False, skill=SKILL):
         title_mismatches=0,
         current_body=0,
     )
-    signals, references = Counter(), Counter()
+    signals, references, operations = Counter(), Counter(), Counter()
     records = []
     for index, path in enumerate(paths(inputs), 1):
         totals["files"] += 1
@@ -713,6 +761,7 @@ def audit(inputs, cwd=None, details=False, skill=SKILL):
                 title_mismatches=turn.title_mismatches,
                 current_body=int(turn.body_match == "current"),
             )
+            operations.update(turn.workspace_signals)
             signals.update(turn.signals)
             references.update(turn.references)
             if details:
@@ -721,6 +770,7 @@ def audit(inputs, cwd=None, details=False, skill=SKILL):
         "skill": skill,
         "totals": dict(totals),
         "signals": dict(signals),
+        "workspace_signals": dict(operations),
         "references": dict(references),
     }
     if details:

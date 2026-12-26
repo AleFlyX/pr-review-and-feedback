@@ -82,6 +82,36 @@ class AuditTest(unittest.TestCase):
         self.assertFalse(t.observed)
         self.assertNotIn("private", json.dumps(t.public()))
 
+    def test_workspace_signals_survive_rejection_and_restoration(self):
+        t = turn(
+            call('for b in main topic; do git switch "$b"; done; git switch main'),
+            output("fatal: read-only", "k"),
+            item(
+                "custom_tool_call",
+                name="exec",
+                input='await tools.exec_command({cmd:"git archive topic | tar -x -C /private"})',
+            ),
+            item(
+                "function_call",
+                name="shell",
+                arguments={"command": ["bash", "-lc", "git -C /private restore ."]},
+            ),
+        )
+        self.assertEqual(t.workspace_signals, {"git_update": 2, "extract": 1})
+        self.assertFalse(t.edit_signals)
+        self.assertFalse(t.observed)
+        self.assertNotIn("private", json.dumps(t.public()))
+
+    def test_workspace_signals_ignore_reads_examples_and_heredoc_content(self):
+        t = turn(
+            call("git merge-base main topic && git merge-tree --write-tree main topic"),
+            call("git archive topic | tar -tf -"),
+            call("echo 'git switch main | tar xf -'; echo ok # git reset --hard"),
+            call("cat <<EOF\ngit restore .\nEOF"),
+            call('git switch "unterminated'),
+        )
+        self.assertEqual(t.workspace_signals, {})
+
     def test_catalog_mentions_search_and_failed_reads_are_not_loads(self):
         t = turn(
             item("message", role="developer", content=BODY),
