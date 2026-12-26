@@ -10,6 +10,9 @@ def fixture_env(**extra):
         **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_CONFIG_GLOBAL": os.devnull,
+        # Git also reads system and XDG attributes independently of gitconfig.
+        "GIT_ATTR_NOSYSTEM": "1",
+        "XDG_CONFIG_HOME": os.devnull,
         **extra,
     }
 
