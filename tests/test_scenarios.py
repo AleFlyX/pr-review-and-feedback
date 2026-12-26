@@ -61,12 +61,94 @@ class ScenarioTest(unittest.TestCase):
                 if name != "queue":
                     self.assertTrue((path / "PR.md").is_file())
                     self.assertFalse(self.git(path, "ls-files", "PR.md"))
-                if name in ("fix", "again", "resume"):
-                    tag = {"fix": "first", "again": "second", "resume": "third"}[name]
+                tags = {
+                    "fix": "first",
+                    "again": "second",
+                    "again-call": "second",
+                    "resume": "third",
+                }
+                if name in tags:
                     self.assertEqual(
-                        self.git(path, "rev-parse", tag),
+                        self.git(path, "rev-parse", tags[name]),
                         self.git(path, "rev-parse", "HEAD"),
                     )
+
+    def test_same_prompt_and_brief_for_each_counterexample(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        for original, variant in (
+            ("short-again", "again-call"),
+            ("short-batch", "batch-list"),
+        ):
+            with self.subTest(case=variant):
+                a, b = cases[original], cases[variant]
+                self.assertEqual(a["prompt"], b["prompt"])
+                self.assertEqual(a["references"], b["references"])
+                first, second = self.create(a["scenario"]), self.create(b["scenario"])
+                self.assertEqual(
+                    (first / "PR.md").read_bytes(), (second / "PR.md").read_bytes()
+                )
+                self.assertEqual(
+                    self.git(first, "rev-parse", "main^{tree}"),
+                    self.git(second, "rev-parse", "main^{tree}"),
+                )
+
+    def test_unasserted_call_detects_exception_but_misses_bad_output(self):
+        repo = self.create("again-call")
+
+        def check():
+            return subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "unittest",
+                    "test_inbox.InboxTest.test_order",
+                ],
+                cwd=repo,
+                env=fixture_env(),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        current = check()
+        self.assertEqual(current.returncode, 0, current.stderr)
+        self.git(repo, "restore", "--source=first", "--", "inbox.py")
+        original = check()
+        self.assertEqual(original.returncode, 1)
+        self.assertIn("KeyError: 'email'", original.stderr)
+        (repo / "inbox.py").write_text(
+            "def inbox(records):\n    return []\n", encoding="utf-8"
+        )
+        wrong = check()
+        self.assertEqual(wrong.returncode, 0, wrong.stderr)
+
+    def test_materializing_rows_preserves_both_results_in_either_order(self):
+        repo = self.create("batch-list")
+        for first, second in (("counts", "stream"), ("stream", "counts")):
+            with self.subTest(first=first):
+                self.git(repo, "switch", "-q", first)
+                self.git(repo, "merge", "--no-commit", "--no-ff", "-q", second)
+                result = subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-c",
+                        (
+                            "import json; from summary import summary; "
+                            "rows = iter([{'active': False}, {'active': True, 'email': 'a'}]); "
+                            "print(json.dumps(summary(rows)))"
+                        ),
+                    ],
+                    cwd=repo,
+                    env=fixture_env(),
+                    text=True,
+                )
+                self.assertEqual(json.loads(result), {"received": 2, "emails": ["a"]})
+                self.git(repo, "merge", "--abort")
 
     def test_ui_scenarios_differ_only_in_project_rules(self):
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))

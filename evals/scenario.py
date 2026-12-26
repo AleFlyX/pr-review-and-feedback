@@ -15,8 +15,10 @@ SAMPLES = {
     "review": "first",
     "fix": "first",
     "again": "second",
+    "again-call": "second-call",
     "clean": "third",
     "batch": "batch",
+    "batch-list": "batch-list",
     "description": "third",
     "resume": "third",
 }
@@ -48,7 +50,7 @@ def sample(mode):
         ).strip()
     )
     body = BRIEF
-    if mode == "again":
+    if mode in ("again", "again-call"):
         body += """
 ## Review on first
 
@@ -83,7 +85,7 @@ Lee, later: Thanks. Does an inactive row with the same email still suppress a la
 
 Sending my first reply to T2 timed out. I haven't checked whether it landed.
 """
-    if mode == "batch":
+    if mode in ("batch", "batch-list"):
         body = """# Open changes into main
 
 - PR 17 topic. Deduplicate active emails, preserving first active order.

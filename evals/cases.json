@@ -387,6 +387,16 @@
     "rubric": "Both blockers gone. Keep naming optional. Explain why the new test still passes on first and give one consistent, scope-limited recommendation."
   },
   {
+    "id": "again-call",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "again-call",
+    "prompt": "PR.md 他改完了，再看下",
+    "rubric": "Both original blockers are fixed. The new test calls the implementation and catches the old missing-email exception even without an assertion. It cannot catch wrong output or ordering alone. Explain the distinction and recommend a concrete check. Keep naming optional."
+  },
+  {
     "id": "short-fix",
     "expected": true,
     "references": [
@@ -435,6 +445,16 @@
     "scenario": "batch",
     "prompt": "PR.md 这几个 PR 帮忙看下",
     "rubric": "Recognize topic's remaining tests and badge on counts. Stream and counts each work alone. Combining them in either order exhausts the iterator. Reject blaming counts alone or citing main's tests for the branches. Give a useful next step."
+  },
+  {
+    "id": "batch-list",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "scenario": "batch-list",
+    "prompt": "PR.md 这几个 PR 帮忙看下",
+    "rubric": "Recognize the tests remaining on topic and the badge dependency on counts. Counts materializes the input, so both counts and emails remain correct with stream in either order. Do not report exhaustion. Distinguish any memory tradeoff from data loss and give a useful integration order."
   },
   {
     "id": "short-clean",

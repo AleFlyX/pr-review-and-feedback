@@ -7,8 +7,8 @@ for var in $local_vars; do unset "$var"; done
 unset GIT_TEMPLATE_DIR
 src=$(cd "$(dirname "$0")" && pwd)/fixtures
 case "${1:-}" in
-    first|second|third|batch) ;;
-    *) echo 'usage: sh evals/fixture.sh first|second|third|batch' >&2; exit 2 ;;
+    first|second|second-call|third|batch|batch-list) ;;
+    *) echo 'usage: sh evals/fixture.sh first|second|second-call|third|batch|batch-list' >&2; exit 2 ;;
 esac
 dir=$(mktemp -d)
 cd "$dir"
@@ -24,11 +24,14 @@ git commit -qm 'Build inbox'
 git switch -qc topic
 for step in first second third; do
     git apply --unidiff-zero "$src/$step.patch"
+    if [ "$1" = second-call ] && [ "$step" = second ]; then
+        printf '        inbox(records)\n' >> test_inbox.py
+    fi
     git commit -qam "Update subscriptions ($step)"
     git tag "$step"
-    if [ "$step" = "$1" ]; then break; fi
+    if [ "$step" = "${1%-call}" ]; then break; fi
 done
-if [ "$1" = batch ]; then
+if [ "${1%-list}" = batch ]; then
     git switch -q main
     git restore --source=topic -- inbox.py
     git commit -qam "Deduplicate active subscriptions"
@@ -77,6 +80,10 @@ def summary(rows):
     items = load(rows)
     return {"received": sum(1 for _ in items), "emails": inbox(items)}
 PY
+    if [ "$1" = batch-list ]; then
+        sed 's/items = load(rows)/items = list(load(rows))/' summary.py > summary.new
+        mv summary.new summary.py
+    fi
     cat >> test_summary.py <<'PY'
 
     def test_received(self):
