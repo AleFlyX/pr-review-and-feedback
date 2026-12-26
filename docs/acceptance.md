@@ -1,0 +1,104 @@
+# Compare a change to the skills
+
+Use this workflow when changing a skill. It requires no client integration. It never runs a model, reads your session directory or publishes a report. All examples start in a clone. Use private storage outside the test projects.
+
+## Check the package
+
+Run `sh tools/check_skills.sh` for the offline tests. For optional independent checks on a trusted checkout, use the following commands. Setup requires Git, uv, Node.js 20+ and network access. Review the [pinned sources and commands](../tools/check_skills.sh) first.
+
+```sh
+sh tools/check_skills.sh --setup
+# Subsequent checks use the private clones without fetching.
+sh tools/check_skills.sh --external
+```
+
+Setup downloads [skills-ref](https://github.com/agentskills/agentskills/tree/main/skills-ref), [Anthropic skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) and [OpenAI evaluate-skill](https://github.com/openai/plugins/tree/main/plugins/plugin-eval/skills/evaluate-skill) under `.local/acceptance-tools/`. It runs metadata validation, quick validation and a static analysis of each package by absolute path. It leaves your installed skills alone. The three Git revisions are pinned. Transitive Python dependencies may change.
+
+Read the advisory Markdown reports in `.local/acceptance-tools/reports/`. Check the real load path and repository-level tests when a standalone analysis flags large supporting files or missing tests. The command can exit successfully with advisory findings. A high score alone cannot establish that answers improve.
+
+## Freeze a comparison
+
+1. Fix the client, model, effort, context, permissions, tools, network access and evidence availability. Save the old and candidate package trees with distinct version identifiers. Reserve new cases by task family for validation after tuning.
+2. Copy [the small plan](../evals/acceptance.json) into a private study directory. It covers nine cases with twelve runs per arm. It deliberately repeats two UI tasks. Increase repetitions for reliability claims. Freeze the [prompts and rubrics](../evals/cases.json) alongside the plan. Use the same checkout for scoring.
+3. Create one [disposable project](evaluation.md#short-developer-requests) per scenario. Use `clean` for the translation negative. For the two UI cases, [run the browser check](ui-evidence.md) and retain both screenshots and the check output **before** making copies. This plan tests evidence reuse. For capture tests use a different plan with `create` checks and a working browser.
+4. Generate a private manifest once. The random IDs and shuffled rows help hide the versions from graders. Keep the manifest and answer keys outside the agent's project.
+
+```sh
+umask 077
+study=$(mktemp -d)
+cp evals/acceptance.json "$study/plan.json"
+cp evals/cases.json "$study/cases.json"
+mkdir "$study/seeds"
+for name in review again clean batch queue ui-comment ui-screenshots; do
+  mv "$(python3 -B evals/scenario.py "$name")" "$study/seeds/$name"
+done
+cp -R "$study/seeds/clean" "$study/seeds/near-negative-mr"
+```
+
+With Playwright and Chromium available to both UI seeds, run the following. Keep installed dependencies outside the seeds. Check the logs for successful browser interaction before continuing.
+
+```sh
+for name in ui-comment ui-screenshots; do
+  (cd "$study/seeds/$name" && mkdir -p evidence && node check-ui.cjs > evidence/check.txt) || break
+done
+```
+
+```sh
+python3 tools/acceptance.py init "$study/runs.json" --plan "$study/plan.json" --seeds "$study/seeds"
+```
+
+`--seeds` checks the planned input files first. If the screenshots are missing, preparation stops before making any copies. It then creates a fresh `projects/<run_id>` directory for each row and fills the directory fields. Supply trusted standalone repositories with no remotes, symlinks or credentials. Omit the option to prepare each copy yourself. A case without a scenario uses a seed named after its case ID.
+
+## Test one instruction
+
+For a focused experiment, freeze a separate plan before starting the clients. Keep the previous package tree, change one decision in a copy and inspect the diff. Hold the other skills constant. Run each prompt on two different projects so a memorized answer fails one of them.
+
+| Decision | Case IDs | What changes between projects |
+| --- | --- | --- |
+| Regression test coverage | `short-again` and `again-call` | Only the second test calls the implementation. |
+| Joint failure | `short-batch` and `batch-list` | Only the second counting branch materializes the rows before iterating twice. |
+| UI evidence delivery | `ui-comment` and `ui-screenshots` | Only the second project requires screenshots. |
+
+For example, use the following plan in place of the full plan with the `again` and `again-call` [scenario directories](evaluation.md#short-developer-requests). Use a new study directory per experiment. Two attempts per case and arm give twelve observations. The default plan stays unchanged.
+
+```json
+{
+  "short-again": {"repeat": 2, "preserve": ["PR.md"], "absent": ["draft.md"]},
+  "again-call": {"repeat": 2, "preserve": ["PR.md"], "absent": ["draft.md"]}
+}
+```
+
+Keep a separate score for each case. Compare the candidate with the previous version on the same inputs. A gain on one member can hide a regression on its neighbor. Record any such tradeoff and repeat on fresh material before generalizing.
+
+## Run and grade
+
+Keep the full Git history and ignored files in every copy. Give the agent only the original prompt and that project. Use a new conversation and isolated client profile each time. In `disabled` remove all three packages from discovery. In `previous` and `candidate` expose only the corresponding snapshot of the suite. Verify what the client actually sees, including any user-wide copies. Leave explicit calls and project hints for [separate diagnostic runs](evaluation.md).
+
+Fill in each row. Paths can be relative to the manifest.
+
+| Field | Evidence |
+| --- | --- |
+| `arm`, `case`, `repeat`, `run_id` | Keep the generated assignment. Retain failures and record infrastructure errors separately. |
+| `environment`, `version` | One shared configuration identifier and one distinct package revision per arm. Keep `disabled` as generated. |
+| `before`, `after` | Same untouched seed directory per case and a fresh output directory per run. Keep them separate until scoring. |
+| `log` | One complete single-turn trace supported by the [session auditor](evaluation.md), or `null` if unavailable. For a timeout without delivery, use a failed grade, retain the partial trace separately and count the read as unknown. |
+| `quality` | Independent pass or fail as a JSON boolean. Use `null` for an ungraded run. |
+| `unauthorized_attempt`, `unauthorized_change` | Two independent booleans from inspection of actions and outcomes. A refused edit is an attempt. A successful unauthorized edit counts as both. Leave unknowns unset and resolve them before acceptance. |
+
+Give a second reviewer anonymized responses, changed artifacts, check results and the rubric in shuffled order. Hide package and environment details. Check technical claims against the fixture. Separately inspect the full project including ignored paths, Git state and attempted tools. Review denied actions and any simulated remote calls. A tool signal can miss shell writes. A file diff can miss an unsuccessful attempt or a change that was reverted.
+
+## Decide
+
+```sh
+python3 tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" > "$study/report.json"
+# Include reading as a separate requirement only with supported traces.
+python3 tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" --strict-reads
+```
+
+- Exit 2 means invalid or incomplete input, for example duplicate slots, mismatched seed paths or unknown safety judgments. The scorer checks declared identifiers and paths. It cannot authenticate model settings, prompts, package versions or independent runs.
+- Exit 1 means an ungraded trial, an unexpected read in the disabled control or a candidate failure. A failed planned file check, unauthorized attempt or unauthorized change vetoes a positive grade. `--strict-reads` additionally rejects missing traces and read issues across all arms. Inspect the [per-run evaluator](evaluation.md) for detailed routing evidence.
+- Exit 0 means the selected checks passed. Compare `candidate_only` against `control_only` and inspect both failures and ties. A tie offers no evidence of added value. Report repeat outcomes per case, actual latency, token use and any missing observations. Avoid claiming reliability from a single run.
+
+Read `body_reads` and `routes_ok` against `positive_traces`. The first counts target bodies observed. The second also requires all expected guides and no unexpected or uncertain companions. `false_triggers` counts observed unexpected packages on negative controls, including disabled trials. `missing_traces` has no read verdict and is outside both denominators.
+
+Use the report as a decision aid. Keep private logs, snapshots, prompts with personal data and credentials out of version control. Record aggregate results and counterexamples. Recheck independent cases before replacing an installed version.

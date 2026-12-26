@@ -87,5 +87,6 @@ If a client repeatedly edits the brief, try this writing-specific instruction in
 | 本地快照 · compare two exports | [compare_snapshots.py](../skills/maintainer-triage/scripts/compare_snapshots.py) uses only Python 3.10+. See [input format](../skills/maintainer-triage/references/snapshot.md). |
 | 真实短句 · disposable PRs | [Scenario generator](../evals/scenario.py) and [evaluation instructions](evaluation.md). Never give the model the answer key. |
 | 验证读取与效果 · opt-in analysis | [Session auditor](../tools/audit_sessions.py), [labelled results](../tools/evaluate.py) and [pilot observations](pilot.md). |
+| 版本验收 · compare versions | [Independent checks and paired trials](acceptance.md) with an explicit case plan, blind grades and file checks. |
 
 If versions collide, inspect the exact path the client selected. Back up private local edits before replacing a same-name package. 同名私人包和仓库版本可能同时被发现。只读到了同名 Skill 不能证明用的是新版。

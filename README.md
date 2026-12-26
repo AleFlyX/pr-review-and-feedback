@@ -75,7 +75,7 @@ python3 evals/scenario.py review
 
 Try `again`, `fix`, `batch`, `ui-comment`, `ui-report` or `queue` instead. For the original three revisions, run `sh evals/fixture.sh third`. See [evaluation instructions](docs/evaluation.md) for the short prompts, optional browser checks and comparison runs.
 
-The Markdown skills need no Python. Use Python 3.10+, Git and a POSIX shell for the offline test suite. Run `python3 -m unittest discover -s tests -v`. The [case bank](evals/cases.json) and [small trials in Chinese](docs/pilot.md) separate selection, guide reads and outcome quality. Session analysis only reads the local files you select.
+The Markdown skills need no Python. With Python 3.10+, Git and a POSIX shell, run `sh tools/check_skills.sh` for the offline tests. To compare versions, follow the [acceptance workflow](docs/acceptance.md). The [case bank](evals/cases.json) and [small trials in Chinese](docs/pilot.md) separate selection, guide reads and outcome quality. Session analysis only reads the local files you select.
 
 ## License
 

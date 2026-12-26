@@ -74,7 +74,7 @@ python3 evals/scenario.py review
 
 将 `review` 换成 `again`、`fix`、`batch`、`ui-comment`、`ui-report` 或 `queue` 可以试其他情境。要保留原先的三版本演示，执行 `sh evals/fixture.sh third`。
 
-使用 Markdown 说明本身无需 Python。运行离线测试需要 Python 3.10 或以上、Git 和 POSIX shell，执行 `python3 -m unittest discover -s tests -v` 即可。[评测指南](evaluation.md) 和[场景库](../evals/cases.json) 分开验证技能选择、指南读取和回答质量。仅在主动运行时读取你指定的本地日志。另见[小样本试验记录](pilot.md)。
+使用 Markdown 说明本身无需 Python。运行离线测试需要 Python 3.10 或以上、Git 和 POSIX shell，执行 `sh tools/check_skills.sh` 即可。[版本验收流程](acceptance.md) 介绍如何固定题目，分别跑无技能、旧版和候选版，盲评交付结果并检查误写文件。[评测指南](evaluation.md) 和[场景库](../evals/cases.json) 分开验证技能选择、指南读取和回答质量。仅在主动运行时读取你指定的本地日志。另见[小样本试验记录](pilot.md)。
 
 ## 许可
 

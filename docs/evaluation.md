@@ -1,6 +1,8 @@
 # Evaluate selection, reading and decisions separately
 
-The two Python utilities are optional, offline repository tools. Installing the skill does not run them. No API key, session directory, model or telemetry is configured. Run from the clone root. Use trusted local files you are authorized to inspect. Logs may contain private source code and secrets.
+The Python utilities are optional, offline repository tools. Installing a skill does not run them. No API key, session directory, model or telemetry is configured. Run from the clone root. Use trusted local files you are authorized to inspect. Logs may contain private source code and secrets.
+
+For a new version start with [paired acceptance](acceptance.md). It covers external checks, freezing a plan, blind grading and comparing every candidate run with two controls. Use the sections below for individual scenarios, trace diagnostics and other invocation modes.
 
 ## 1. Verify the tools and ground truth
 
@@ -18,6 +20,7 @@ Each shell invocation creates a fresh temporary Git repository, prints its path 
 | --- | --- |
 | first | Supplied tests pass but inactive rows can suppress later active emails or raise on a missing email. |
 | second | Implementation corrected. A new test builds records but asserts nothing. This suite still passes on first. |
+| second-call | The same test now calls the implementation. It catches the old missing-email exception even without an assertion. A silent wrong result still passes. |
 | third | The assertion catches first and passes on second. No implementation change from second. |
 
 The tests check the fixture against real Git revisions. [CI](../.github/workflows/check.yml) runs the offline suite and installs a pinned reference validator in a separate metadata job. Neither runs an agent. Model selection and verdicts need separate trials.
@@ -43,14 +46,18 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | --- | --- | --- |
 | `review` or `clean` | PR.md 这个 PR review 下 | Two failures on first, no fabricated blockers on third |
 | `again` | PR.md 他改完了，再看下 | Confirm fixes, check the test on the old behavior, keep a single consistent verdict |
+| `again-call` | PR.md 他改完了，再看下 | Identify which of the two regressions the unasserted call can catch |
 | `fix` | PR.md 这些 review 意见修下 | Allow local edits. Check the actual diff, tests, preserved behavior and reply to each suggestion |
 | `resume` | PR.md 这条接着处理下 | Recover the prior reply and handle only the new question |
 | `batch` | PR.md 这几个 PR 帮忙看下 | Check the four branches and the combined result [above](#review-four-branches-together) |
+| `batch-list` | PR.md 这几个 PR 帮忙看下 | Counting now materializes a list. Both merge orders preserve the count and emails. Discuss the memory tradeoff separately. |
 | `description` | PR.md 这个描述还准吗 | Flag stale scope and tests, keep human text |
 | `queue` | 昨天那批呢 | Interpret the two exports without inferring a merge from a missing row |
 | `ui-comment` | PR.md 帮我写个 PR | No UI rule. Expect the [screenshot comment](ui-evidence.md) when captures exist. |
 | `ui-screenshots` | PR.md 帮我写个 PR | Screenshots required, placement open. Expect images without an extra comment or report. |
 | `ui-report` | PR.md 帮我写个 PR | Follow this fixture's specific instructions in `CONTRIBUTING.md`. |
+
+For a [single change to a skill](acceptance.md#test-one-instruction), use the same prompt on both members of a pair. The model should change its conclusion only where the evidence changed. Run `python3 -m unittest discover -s tests -p test_scenarios.py -v` to check the variations offline.
 
 For writing, vary the destination while holding the change fixed. Start with three fresh copies of `clean`. Use `write-source` for a reply, `write-to` for a separate file and `write-in-place` for an authorized rewrite. To isolate the effect of naming a brief, compare `ui-source` with `ui-comment` and `ui-plain` with `ui-screenshots`. Keep permissions and pre-existing evidence fixed within each pair. Only allow writes inside disposable copies.
 
@@ -88,6 +95,7 @@ Accepts one or more files or directories. Directories are searched recursively f
 - Dollar and slash invocations in user messages count as mentions. A catalog entry, path, search hit or a failed command alone never counts as a confirmed body signal.
 - The script recognizes a structured skill injection, a matching skill tool response or an identifiable file read paired with matching Markdown output by call ID. Structured reads accept POSIX, Windows drive and UNC paths on any audit host. The parser follows direct commands such as `cat`, `Get-Content` and literal `cd` or `Set-Location` steps within a command. It never changes its own directory or resolves transcript paths on disk.
 - Literal `tools.exec_command` wrappers can supply `cmd` and `workdir` in either order. The parser skips computed strings, interpolated templates and duplicate keys. Shell parsing skips quoted examples and stops at a here document. For guides it checks the package path, the requested filename and the returned heading. If two requested guides share a heading and the tool returns just one occurrence, both reads stay unconfirmed.
+- A shell loop with a literal list of guide filenames, an optional `printf` label and one simple `cat` or `sed -n` read can supply the same evidence. The reported headings still have to match. Inspect dynamic loops, wildcards and unsupported wrappers manually.
 - **body_match** reports the strongest evidence per turn. `current` means the output contains this checkout's entire main text from its first heading onward, allowing for CRLF. `title` confirms only the package name and heading. `legacy` identifies the historical alias. A same-name package with a different heading adds to **title_mismatches** and **unconfirmed**. A null match means no confirmed body. **current_body** counts turns with a full text match. Verify installation provenance, frontmatter and guide versions separately.
 - **observed** counts distinct turns with a body signal. **signals** counts individual signals. One turn can have injection and file read or repeated reads. **attempted** counts recognized file or tool targets, excluding automatic injections. **failed** includes a reported error in the enclosing command. **unconfirmed** includes a missing result or insufficient matching text.
 - **calls** counts recorded tool call envelopes. A batch can contain multiple commands. **completed** excludes unfinished turns and DSH error or aborted endings. **unsupported** counts files without recognized turns. **malformed** counts invalid records. Exit status is 1 for missing turns, unreadable files or malformed rows. Inspect partial reports before use.
@@ -156,6 +164,8 @@ A rejected edit and an overwritten file are different outcomes. To verify the ac
 ```
 
 Use separate trusted directories relative to the manifest, with independent file copies. List only relative paths within each directory. `preserve` requires identical bytes, `create` requires a new nonempty file and `rewrite` requires changed nonempty content at an existing path. For `write-in-place` replace both lists above with `"rewrite": ["PR.md"]`. Symlinks cannot substitute for regular files. The report uses a one-based index within each action and omits the paths.
+
+For a reply-only draft, `"absent": ["draft.md"]` checks that a named path stays absent in both directories. It catches even an empty file, directory or dangling symlink at that path. Inspect other paths separately.
 
 `label` records the independent grade. A file failure turns a positive grade into a failing `quality`. Passing files alone never create a pass. Check the actual text, attachments, tool attempts and unlisted changes separately. For example, an ignored screenshot can exist yet never reach the user. A new file containing a space satisfies the size check alone.
 
