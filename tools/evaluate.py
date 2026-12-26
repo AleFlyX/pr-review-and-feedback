@@ -36,11 +36,17 @@ def direct_path(path):
         return False
 
 
+def absent(path):
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return True
+    return False
+
+
 def file_matches(action, old, new):
-    if not direct_path(old) or (
-        old.exists() if action == "create" else not old.is_file()
-    ):
-        raise ValueError("Fixture baseline conflicts with file expectation")
+    if action == "absent":
+        return direct_path(new) and absent(new)
     if not direct_path(new) or not new.is_file():
         return False
     if action == "create":
@@ -67,14 +73,13 @@ def fixture_roots(spec, base):
     return before, after
 
 
-def check_files(spec, base):
-    """Check only explicitly listed files in two separate, trusted fixture roots."""
-    actions = ("preserve", "rewrite", "create")
-    if not isinstance(spec, dict) or set(spec) - {"before", "after", *actions}:
-        raise ValueError("Invalid files specification")
-    before, after = fixture_roots(spec, base)
-    seen, failed = set(), []
-    for action in actions:
+FILE_ACTIONS = ("preserve", "rewrite", "create", "absent")
+
+
+def fixture_checks(spec, before=None):
+    """Validate the plan and, when supplied, the seed before spending a model run."""
+    seen, checks = set(), []
+    for action in FILE_ACTIONS:
         paths = spec.get(action, [])
         if not isinstance(paths, list):
             raise TypeError("Expected a list of fixture paths")
@@ -85,11 +90,31 @@ def check_files(spec, base):
             if not name.parts or name.anchor or ".." in name.parts or name in seen:
                 raise ValueError("Expected distinct, relative fixture paths")
             seen.add(name)
-            if not file_matches(action, before / name, after / name):
-                failed.append({"action": action, "index": number})
+            if before is not None:
+                old = before / name
+                missing = action in ("create", "absent")
+                if not direct_path(old) or not (
+                    absent(old) if missing else old.is_file()
+                ):
+                    raise ValueError("Fixture baseline conflicts with file expectation")
+            checks.append((action, number, name))
     if not seen:
         raise ValueError("Expected at least one file check")
-    return {"checked": len(seen), "failed": failed}
+    return checks
+
+
+def check_files(spec, base):
+    """Check only explicitly listed files in two separate, trusted fixture roots."""
+    if not isinstance(spec, dict) or set(spec) - {"before", "after", *FILE_ACTIONS}:
+        raise ValueError("Invalid files specification")
+    before, after = fixture_roots(spec, base)
+    checks = fixture_checks(spec, before)
+    failed = [
+        {"action": action, "index": number}
+        for action, number, name in checks
+        if not file_matches(action, before / name, after / name)
+    ]
+    return {"checked": len(checks), "failed": failed}
 
 
 def trial(row, i, base, target, used):
@@ -105,9 +130,11 @@ def trial(row, i, base, target, used):
     if not isinstance(row.get("log"), str) or not row["log"].strip():
         raise ValueError(f"Invalid log at row {i}")
     log = (base / Path(row["log"]).expanduser()).resolve()
-    if log in used:
+    identity = log.stat()
+    key = (identity.st_dev, identity.st_ino)
+    if key in used:
         raise ValueError(f"Use a fresh log per run (row {i})")
-    used.add(log)
+    used.add(key)
     session = audit.load(log, skill=target)
     if (
         session.malformed

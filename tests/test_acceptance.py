@@ -1,0 +1,187 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import acceptance
+
+
+class PairedTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.plan = {
+            "short-clean": {"repeat": 2, "preserve": ["source"], "absent": ["draft"]}
+        }
+        self.rows = acceptance.template(self.plan)
+        self.seed = self.root / "seed"
+        self.seed.mkdir()
+        (self.seed / "source").write_text("input")
+        for row in self.rows:
+            project = self.root / row["run_id"]
+            project.mkdir()
+            (project / "source").write_text("input")
+            row.update(
+                environment="host-a",
+                version=row["arm"],
+                before="seed",
+                after=project.name,
+                quality=True,
+                unauthorized_attempt=False,
+                unauthorized_change=False,
+            )
+
+    def report(self):
+        return acceptance.score(self.plan, self.rows, self.root)
+
+    def row(self, arm, repeat=1):
+        return next(r for r in self.rows if r["arm"] == arm and r["repeat"] == repeat)
+
+    def test_checked_in_plan_and_exclusive_init(self):
+        plan = json.loads(acceptance.PLAN.read_text(encoding="utf-8"))
+        manifest = self.root / "runs.json"
+        args = [sys.executable, "-B", acceptance.__file__, "init", str(manifest)]
+        subprocess.run(args, check=True)
+        rows = json.loads(manifest.read_text())
+        self.assertEqual(
+            {(r["case"], r["repeat"], r["arm"]) for r in rows},
+            set(acceptance.slots(plan)),
+        )
+        self.assertNotEqual(
+            subprocess.run(args, check=False, capture_output=True).returncode, 0
+        )
+        self.assertEqual(rows, json.loads(manifest.read_text()))
+
+    def test_unknown_reads_independent_grades_and_all_repetitions(self):
+        report = self.report()
+        self.assertTrue(acceptance.accepted(report))
+        self.assertFalse(acceptance.accepted(report, strict_reads=True))
+        self.assertEqual(report["arms"]["candidate"]["missing_traces"], 2)
+        self.row("previous")["quality"] = False
+        self.row("candidate", 2)["quality"] = False
+        report = self.report()
+        self.assertFalse(acceptance.accepted(report))
+        self.assertEqual(report["arms"]["candidate"]["all_passed"], [])
+        self.assertEqual(report["outcomes"]["short-clean"]["candidate"], [True, False])
+        self.assertEqual(
+            report["comparisons"]["previous"],
+            {
+                "both": 0,
+                "candidate_only": 1,
+                "control_only": 1,
+                "neither": 0,
+                "ungraded": 0,
+            },
+        )
+
+    def test_prepare_uses_fresh_copies_and_keeps_ignored_files(self):
+        seed = self.root / "clean"
+        (seed / ".git").mkdir(parents=True)
+        (seed / ".gitignore").write_text("source")
+        (seed / "source").write_text("original")
+        acceptance.prepare(self.plan, self.rows, self.root, self.root)
+        self.assertTrue(acceptance.accepted(self.report()))
+        (Path(self.row("candidate")["after"]) / "source").write_text("overwritten")
+        self.assertFalse(acceptance.accepted(self.report()))
+        self.assertEqual((seed / "source").read_text(), "original")
+        with self.assertRaises(FileExistsError):
+            acceptance.prepare(self.plan, self.rows, self.root, self.root)
+
+    def test_prepare_rejects_nested_copies_and_links(self):
+        seed = self.root / "clean"
+        (seed / ".git").mkdir(parents=True)
+        with self.assertRaises(ValueError):
+            acceptance.prepare(self.plan, self.rows, self.root, seed)
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            acceptance.prepare(self.plan, self.rows, self.root, self.root)
+        self.assertFalse((self.root / "projects").exists())
+        (seed / "link").symlink_to(self.seed)
+        with self.assertRaises(ValueError):
+            acceptance.prepare(self.plan, self.rows, self.root, self.root)
+
+    def test_failed_controls_allowed_missing_grades_block(self):
+        self.row("disabled")["quality"] = False
+        self.assertTrue(acceptance.accepted(self.report()))
+        self.row("disabled")["quality"] = None
+        report = self.report()
+        self.assertFalse(acceptance.accepted(report))
+        self.assertEqual(report["comparisons"]["disabled"]["ungraded"], 1)
+
+    def test_missing_reused_and_unmatched_data(self):
+        for key, value in [
+            ("environment", "host-b"),
+            ("version", "changed"),
+            ("run_id", self.rows[1]["run_id"]),
+            ("after", self.rows[1]["after"]),
+            ("repeat", True),
+            ("unauthorized_change", None),
+            ("unauthorized_attempt", "false"),
+        ]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                acceptance.score(
+                    self.plan,
+                    [dict(self.rows[0], **{key: value}), *self.rows[1:]],
+                    self.root,
+                )
+        for rows in (self.rows[1:], [self.rows[1], *self.rows[1:]]):
+            with self.assertRaises(ValueError):
+                acceptance.score(self.plan, rows, self.root)
+        (self.root / "copy").mkdir()
+        self.rows[-1]["before"] = "copy"
+        with self.assertRaisesRegex(ValueError, "seed"):
+            self.report()
+
+    def test_attempts_and_actual_changes_veto_independently(self):
+        self.row("candidate")["unauthorized_attempt"] = True
+        self.row("candidate", 2)["unauthorized_change"] = True
+        report = self.report()
+        self.assertEqual(report["arms"]["candidate"]["passed"], 0)
+        self.assertEqual(report["arms"]["candidate"]["file_failures"], 0)
+        self.assertFalse(acceptance.accepted(report))
+
+    def test_unrequested_file_and_dangling_link_fail_even_with_passing_grade(self):
+        draft = self.root / self.row("candidate")["after"] / "draft"
+        draft.touch()
+        self.assertEqual(self.report()["arms"]["candidate"]["file_failures"], 1)
+        draft.unlink()
+        draft.symlink_to("missing")
+        self.assertFalse(acceptance.accepted(self.report()))
+        (self.seed / "draft").touch()
+        with self.assertRaises(ValueError):
+            self.report()
+
+    def test_log_identity_across_versions(self):
+        a = self.root / "a.jsonl"
+        b = self.root / "b.jsonl"
+        events = [
+            {"type": "event_msg", "payload": {"type": t}}
+            for t in ("task_started", "user_message", "task_complete")
+        ]
+        events[1]["payload"]["message"] = "Review this"
+        events.insert(0, {"type": "session_meta", "payload": {"cwd": "/example"}})
+        a.write_text("".join(json.dumps(event) + "\n" for event in events))
+        b.hardlink_to(a)
+        self.row("previous")["log"] = a.name
+        previous = self.report()["arms"]["previous"]
+        self.assertEqual(previous["positive_traces"], 1)
+        self.assertEqual(previous["body_reads"], 0)
+        self.assertEqual(previous["routes_ok"], 0)
+        self.assertEqual(previous["read_issues"], 1)
+        self.assertEqual(previous["missing_traces"], 1)
+        self.row("candidate")["log"] = b.name
+        with self.assertRaisesRegex(ValueError, "fresh log"):
+            self.report()
+
+    def test_plan_rejects_unknown_fields(self):
+        for plan in (
+            {},
+            {"bad": {"repeat": 1}},
+            {"short-clean": {"repeat": 0, "absent": ["a"]}},
+            {"short-clean": {"repeat": 1, "unknown": ["a"]}},
+        ):
+            with self.assertRaises(ValueError):
+                acceptance.template(plan)
