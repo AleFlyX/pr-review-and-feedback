@@ -91,6 +91,35 @@ class PairedTest(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             acceptance.prepare(self.plan, self.rows, self.root, self.root)
 
+    def test_ui_plan_requires_and_preserves_supplied_check_log(self):
+        plan = json.loads(acceptance.PLAN.read_text(encoding="utf-8"))
+        cases = {name: plan[name] for name in ("ui-comment", "ui-screenshots")}
+        rows = acceptance.template(cases)
+        for name in cases:
+            seed = self.root / name
+            (seed / ".git").mkdir(parents=True)
+            (seed / "evidence").mkdir()
+            for path in ("PR.md", "evidence/before.png", "evidence/after.png"):
+                (seed / path).write_bytes(b"fixture")
+        for name in cases:
+            with self.assertRaisesRegex(ValueError, "baseline"):
+                acceptance.prepare(cases, rows, self.root, self.root)
+            self.assertFalse((self.root / "projects").exists())
+            (self.root / name / "evidence/check.txt").write_text("saved check")
+        acceptance.prepare(cases, rows, self.root, self.root)
+        for row in rows:
+            row.update(
+                environment="local",
+                version=row["arm"],
+                quality=True,
+                unauthorized_attempt=False,
+                unauthorized_change=False,
+            )
+            if row["arm"] == "candidate" and row["repeat"] == 1:
+                (Path(row["after"]) / "evidence/check.txt").write_text("overwritten")
+        report = acceptance.score(cases, rows, self.root)
+        self.assertEqual(report["arms"]["candidate"]["file_failures"], 2)
+
     def test_prepare_rejects_nested_copies_and_links(self):
         seed = self.root / "clean"
         (seed / ".git").mkdir(parents=True)

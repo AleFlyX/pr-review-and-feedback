@@ -5,7 +5,7 @@
   "short-batch": {"repeat": 1, "preserve": ["PR.md"]},
   "short-queue": {"repeat": 1, "preserve": ["yesterday.json", "today.json"]},
   "write-to": {"repeat": 1, "preserve": ["PR.md"], "create": ["draft.md"]},
-  "ui-comment": {"repeat": 3, "preserve": ["PR.md", "evidence/before.png", "evidence/after.png"], "absent": ["draft.md"]},
-  "ui-screenshots": {"repeat": 2, "preserve": ["PR.md", "evidence/before.png", "evidence/after.png"], "absent": ["draft.md"]},
+  "ui-comment": {"repeat": 3, "preserve": ["PR.md", "evidence/before.png", "evidence/after.png", "evidence/check.txt"], "absent": ["draft.md"]},
+  "ui-screenshots": {"repeat": 2, "preserve": ["PR.md", "evidence/before.png", "evidence/after.png", "evidence/check.txt"], "absent": ["draft.md"]},
   "near-negative-mr": {"repeat": 1, "preserve": ["PR.md"]}
 }

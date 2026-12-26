@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -198,7 +199,42 @@ def create(mode):
     return repo
 
 
-if __name__ == "__main__":
+def capture(repo):
+    # The project is freshly generated. Publish its log only after the browser
+    # has finished successfully and both images are available.
+    output = subprocess.check_output(
+        ["node", "check-ui.cjs"], cwd=repo, env=ENV, timeout=90
+    )
+    folder = repo / "evidence"
+    for name in ("before.png", "after.png"):
+        with (folder / name).open("rb") as image:
+            if image.read(8) != b"\x89PNG\r\n\x1a\n":
+                raise ValueError("Expected a PNG capture")
+    if not output.strip():
+        raise ValueError("Missing browser check output")
+    (folder / "check.txt").write_bytes(output)
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", choices=MODES)
-    print(create(parser.parse_args().scenario))
+    parser.add_argument(
+        "--capture", action="store_true", help="run the browser check for a UI project"
+    )
+    args = parser.parse_args()
+    if args.capture and args.scenario not in UI_RULES:
+        parser.error("--capture needs a UI scenario")
+    repo = create(args.scenario)
+    if args.capture:
+        try:
+            capture(repo)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            shutil.rmtree(repo)
+            print(f"UI capture failed: {exc}", file=sys.stderr)
+            return 1
+    print(repo)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

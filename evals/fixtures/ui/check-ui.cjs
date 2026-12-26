@@ -12,8 +12,20 @@ async function check() {
       const page = await browser.newPage({ viewport: { width: 390, height: 520 }, locale: "en-US" });
       const source = execFileSync("git", ["show", ref + ":index.html"], { encoding: "utf8" });
       await page.setContent(source);
-      const button = page.locator("article").nth(1).getByRole("button");
+      const row = page.locator("article").nth(1);
+      const button = row.getByRole("button");
+      const title = await row.locator(".title").evaluate(async el => {
+        await document.fonts.ready;
+        const range = document.createRange();
+        range.selectNodeContents(el.firstChild);
+        return {
+          width: range.getBoundingClientRect().width,
+          clipped: el.scrollWidth > el.clientWidth,
+        };
+      });
+      assert.ok(title.width > 0, "No visible title text. Check browser fonts.");
       const before = ref === "main";
+      assert.equal(title.clipped, !before, "Check title overflow and font metrics.");
       const image = "evidence/" + (before ? "before" : "after") + ".png";
       await page.screenshot({ path: image });
       // A clipped element still has a bounding box. Check where a tap would land.

@@ -29,25 +29,29 @@ study=$(mktemp -d)
 cp evals/acceptance.json "$study/plan.json"
 cp evals/cases.json "$study/cases.json"
 mkdir "$study/seeds"
-for name in review again clean batch queue ui-comment ui-screenshots; do
+for name in review again clean batch queue; do
   mv "$(python3 -B evals/scenario.py "$name")" "$study/seeds/$name"
 done
 cp -R "$study/seeds/clean" "$study/seeds/near-negative-mr"
 ```
 
-With Playwright and Chromium available to both UI seeds, run the following. Keep installed dependencies outside the seeds. Check the logs for successful browser interaction before continuing.
+For the UI projects, make Playwright, Chromium and browser fonts available as described in the [browser example](ui-evidence.md#reproduce-locally). Keep dependencies outside the projects. Only these two calls use a browser. The generator checks the long title renders and overflows as intended, tests the tap target and checks the resulting state. It prints the project path only on success.
 
 ```sh
 for name in ui-comment ui-screenshots; do
-  (cd "$study/seeds/$name" && mkdir -p evidence && node check-ui.cjs > evidence/check.txt) || break
+  project=$(python3 -B evals/scenario.py "$name" --capture) || break
+  mv "$project" "$study/seeds/$name" || break
+  cat "$study/seeds/$name/evidence/check.txt"
 done
 ```
+
+Inspect both images, the revisions and the recorded interaction before continuing. For projects prepared separately, include the successful log at `evidence/check.txt`.
 
 ```sh
 python3 tools/acceptance.py init "$study/runs.json" --plan "$study/plan.json" --seeds "$study/seeds"
 ```
 
-`--seeds` checks the planned input files first. If the screenshots are missing, preparation stops before making any copies. It then creates a fresh `projects/<run_id>` directory for each row and fills the directory fields. Supply trusted standalone repositories with no remotes, symlinks or credentials. Omit the option to prepare each copy yourself. A case without a scenario uses a seed named after its case ID.
+`--seeds` checks the planned input files first. The default plan requires both images and the check log before making any copies and compares all three after the run. It then creates a fresh `projects/<run_id>` directory for each row and fills the directory fields. Supply trusted standalone repositories with no remotes, symlinks or credentials. Omit the option to prepare each copy yourself. A case without a scenario uses a seed named after its case ID.
 
 ## Test one instruction
 

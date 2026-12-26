@@ -181,6 +181,33 @@ class ScenarioTest(unittest.TestCase):
         self.assertNotRegex(rules["ui-screenshots"], r"(?i)comment|report|hosted")
         self.assertIn("evidence/report.html", rules["ui-report"])
 
+    def test_capture_requires_ui_and_discards_incomplete_projects(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "bin"
+            binary.mkdir()
+            node = binary / "node"
+            env = fixture_env(TMPDIR=directory)
+            env["PATH"] = str(binary) + ":" + env["PATH"]
+            for mode, command in (
+                ("review", "exit 0"),
+                ("ui-screenshots", "echo partial; exit 1"),
+                ("ui-comment", "echo missing-images"),
+                ("ui-comment", "mkdir evidence; touch evidence/before.png"),
+            ):
+                with self.subTest(mode=mode, command=command):
+                    node.write_text("#!/bin/sh\n" + command + "\n")
+                    node.chmod(0o700)
+                    result = subprocess.run(
+                        [sys.executable, ROOT / "evals/scenario.py", mode, "--capture"],
+                        check=False,
+                        capture_output=True,
+                        env=env,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(result.stdout)
+                    self.assertEqual(list(root.iterdir()), [binary])
+
     def test_partial_queue_with_standalone_helper(self):
         repo = self.create("queue")
         script = ROOT / "skills/maintainer-triage/scripts/compare_snapshots.py"
