@@ -216,6 +216,28 @@ class AuditTest(unittest.TestCase):
         self.assertEqual(t.unconfirmed, 1)
         self.assertFalse(t.observed)
 
+    def test_guide_loop_needs_literal_inputs_matching_variable_and_output(self):
+        cmd = (
+            "for f in review.md code-quality.md; do printf '--- %s ---' \"$f\"; "
+            f"sed -n '1,260p' \"/private/{NAME}/references/$f\"; done"
+        )
+        t = turn(call(cmd), output(audit.HEADINGS["review"]))
+        self.assertEqual(t.references, {"review": 1})
+        self.assertEqual(t.unconfirmed, 1)
+        direct = f'cd /private/{NAME}/references; for file in evidence.md; do cat "$file"; done'
+        self.assertEqual(audit.requested("bash", {"command": direct}), {"evidence"})
+        for invalid in (
+            cmd.replace("$f", "$other"),
+            cmd.replace("review.md", "*.md"),
+            cmd.replace("sed -n", "echo"),
+            cmd.replace("; done", ""),
+            cmd.replace('"/private/', "'/private/").replace('$f"; done', "$f'; done"),
+            f"echo '{direct}'",
+            direct.replace("cat", "echo"),
+        ):
+            with self.subTest(command=invalid):
+                self.assertFalse(audit.requested("bash", {"command": invalid}))
+
     def test_other_skill_ignored(self):
         t = turn(
             call("cat /other/skills/example/SKILL.md"),

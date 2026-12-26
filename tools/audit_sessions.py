@@ -182,10 +182,40 @@ def file_targets(folder, path):
             yield package, file.stem
 
 
+def loop_reads(parts, index, folder):
+    """Recognize a literal list of guides, an optional label and one file reader."""
+    header = re.fullmatch(
+        r"for\s+([A-Za-z_]\w*)\s+in((?:\s+[a-z0-9-]+\.md)+)", parts[index]
+    )
+    if not header or index + 2 >= len(parts):
+        return
+    body = parts[index + 1]
+    if not body.startswith("do "):
+        return
+    body = body[3:].strip()
+    end = index + 2
+    if re.fullmatch(r"printf\s+'[^']*'\s+\"\$\w+\"", body):
+        body = parts[end]
+        end += 1
+    if end >= len(parts) or parts[end] != "done":
+        return
+    reader = re.fullmatch(
+        r"(?:cat|sed\s+-n\s+'[0-9,]+p')\s+\"([^\"$`\\]*/)?\$(\w+)\"",
+        body,
+    )
+    if reader and reader[2] == header[1]:
+        for filename in header[2].split():
+            yield from file_targets(folder, (reader[1] or "") + filename)
+
+
 def targets(command, workdir=""):
     """Recognize direct file reads, never execute or expand session commands."""
     folder = workdir
-    for part in command_parts(command):
+    parts = [part.strip() for part in command_parts(command) if part.strip()]
+    for index, part in enumerate(parts):
+        if part.startswith("for "):
+            yield from loop_reads(parts, index, folder)
+            continue
         # Preserve Windows separators before shlex can treat them as escapes.
         if re.match(r"(?i)^\s*(get-content|set-location)\s", part) or re.search(
             r"[A-Za-z]:\\|\\\\", part
