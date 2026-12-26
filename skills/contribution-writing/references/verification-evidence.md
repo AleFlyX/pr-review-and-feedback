@@ -10,9 +10,15 @@ Match the evidence to the claim and the reviewed revision. Keep local paths, pri
 
 ## Deliver UI evidence
 
-Follow any project UI rule, even just “attach screenshots”. Unspecified placement does not call for an extra comment. If you cannot check the rules, flag the gap. Keep replacements at their original destination. Use [description sync](description-sync.md) for body edits.
+For a visible PR or MR draft, inspect the instructions and the template before choosing a destination.
 
-For a **visible PR or MR draft** with no applicable UI rules, proactively include one separate screenshot comment draft unless the user wants text only. If comments are unavailable, give the user the evidence privately.
+| What you verified | What to deliver |
+| --- | --- |
+| Any project UI rule, even just “attach screenshots” | Follow that rule. Omit additional comments unless requested. |
+| No applicable UI rule | Include a separate, paste-ready screenshot comment alongside the PR draft. |
+| Rules inaccessible | State the gap and offer the available evidence privately. |
+
+Respect text-only requests. If they conflict with a project requirement, flag the unmet step. If comments are unavailable, hand off privately. Keep replacements at their original destination. Use [description sync](description-sync.md) for body edits.
 
 Example for a PR with no UI rules and existing local captures
 
@@ -23,7 +29,7 @@ Example for a PR with no UI rules and existing local captures
 **Private handoff outside the draft**
 Attach `captures/original.png` and `captures/updated.png` respectively. The supplied test log confirms keyboard navigation. I did not rerun it.
 
-Use actual files or explain what is missing. A shared link is fine when it works for the intended reader. Upload or post only within authorization. Verify published images and check for prior success before retrying.
+If images are missing, state the blocker and a manual check. Never claim an attachment or upload you cannot verify. Upload or post only within authorization. Verify published images and check for prior success before retrying.
 
 ## Other evidence
 

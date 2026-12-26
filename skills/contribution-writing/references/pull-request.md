@@ -1,8 +1,8 @@
 # Draft a pull request
 
-Identify the source material and intended destination. Check the actual change before composing the draft.
+Read the supplied brief. Check the target's contribution guide, applicable directory instructions, title convention and matching PR template, including hidden directories.
 
-Check the target's contribution guide, applicable directory instructions, title convention and matching PR template, including hidden directories. A template defines the format of the body. Preserve required headings and flag gaps.
+**Before rerunning a UI check**, find its output directory and list it directly, even if ignored. Check existing images and results against both revisions. Follow [Verification evidence](verification-evidence.md). A missing browser or dependency today says nothing about captures already available.
 
 ## Establish the contribution
 
@@ -27,15 +27,12 @@ Example for the middle of a series
 
 > Render saved charts in the conversation. This uses the schema in the parent PR. Restoring charts after a reload is still outstanding.
 
-## Verify UI evidence before drafting
-
-For a visible change read [Verification evidence](verification-evidence.md). List the actual output directories named by the checks, including ignored directories when accessible. Inspect supplied results before rerunning anything. A blocked rerun does not mean there are no screenshots. Credit earlier results and separate them from checks you ran.
-
 ## Deliver the result
 
-- Give a paste-ready title and body. Follow the project's UI rules without adding a comment unless requested. Only for a visible PR with no such rules, include one separate screenshot comment unless the user requested text only.
-- Outside the public text, pair attachment placeholders with actual files for the user or explain the specific gap. Verify that public links work for the reader.
+Give a paste-ready title and body with the required headings. Distinguish supplied checks from your own runs. Mark any gaps.
+
+界面改动按仓库要求交付。确认没有相关规定且用户没要求纯文字时，单独给出可直接粘贴的截图评论。正文和评论都只留公开可用的链接或图片占位。最后单列给用户的附件清单，标明每个占位对应的实际文件。
 
 If authorized to create a PR, first check for an existing one on the same base and head. Use [description sync](description-sync.md) to update an existing PR within scope.
 
-**Default destination for a draft is this reply.** “notes.md 写个 PR” means use the file as input. 只给文件名加“写 PR”时，直接在回复中给出标题和正文，保留原文件。只有“写入某文件”“把该文件改成 PR 正文”这类指定输出的要求才编辑文件。
+**Before editing a file**, check the specific save or rewrite request. “写个 PR” requests text. If a path accompanies that request without a save or rewrite instruction, deliver in chat and leave the file intact.
