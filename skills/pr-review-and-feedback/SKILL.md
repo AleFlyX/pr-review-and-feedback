@@ -24,7 +24,7 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 ## Make the decision
 
 1. Establish the target, promise and applicable project rules, including UI acceptance. Check scope, revision and enforcement when rules disagree. Leave ownership, approvals and release policy to the project.
-2. Inspect the relevant [engineering risks](references/code-quality.md). Try to disprove findings. Check alternative explanations, nearby variants and whether a proposed fix restores the contract.
+2. Ask what could still fail if the author's fix and tests are correct. Follow an independent path suggested by the change, then try to disprove each finding. Use [engineering risks](references/code-quality.md) where relevant.
 3. Separate regressions, worsened defects, missing promised behavior and unrelated debt. Label [evidence](references/evidence.md) as executed, simulated, inferred or missing. With a patch alone, limit conclusions to what it shows.
 4. Lead with the decision or highest-impact finding. Link material claims to the revision, scenario, impact and verifiable outcome. Consolidate symptoms, keep preferences optional and disclose gaps even on a clean review. For batches or competing considerations use [Reporting](references/reporting.md) to distinguish technical merit, remaining value and merge readiness.
 

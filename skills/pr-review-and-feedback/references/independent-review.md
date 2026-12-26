@@ -19,6 +19,8 @@ Supply the actual inputs with this request. If the reviewer cannot access them, 
 
 ## Reconcile and stop
 
+If multiple reviews were requested, preserve independent first passes before sharing conclusions. Compare triggers, affected paths and outcomes. Verify unique findings even when nobody else reported them. For apparent conflicts, replay the same input on the same revision. If another pass is warranted, aim it at an uncovered path.
+
 - Check that the response covers the intended snapshot. If the head or target moved, [recheck affected claims](review.md#refresh-the-decision) before relying on them.
 - Independently verify material findings against the baseline or contract. Use the [feedback guide](feedback.md) to evaluate the diagnosis and any proposed fix separately. Explain disagreements with evidence. Keep uncertain claims out of confirmed blockers.
 - For review-only work, report and stop. When implementation is authorized, correct confirmed in-scope issues and verify the failing case and adjacent behavior. Use the [re-review guide](re-review.md) for a material revision. Keep follow-ups focused on the fix and newly introduced risks.

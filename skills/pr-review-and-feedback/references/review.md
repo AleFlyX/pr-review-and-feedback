@@ -19,7 +19,15 @@ For fixes and merge decisions, trace the same behavior on the latest target. Loo
 
 ## Test the claim and try to refute it
 
-- Trace a representative operation through real callers to its durable outcome. Follow relevant dependencies beyond the diff. Check failures and cleanup as well as success.
+Start with the changed promise. Trace one real operation to its durable outcome, including failure and cleanup. Before settling on a verdict, ask what that trace could miss.
+
+- If a value changes meaning or shape, find its other readers, including unchanged ones. A correct write or one working consumer leaves independent outcomes untested.
+- Vary an assumption the example relies on. Try a previously accepted input, a different order of actions or a retry that carries state back across a boundary. Pick the variant most likely to distinguish two plausible behaviors.
+
+Use the code to choose where to look next. A first finding need not explain every symptom. Keep the search within scope, investigate material leads and stop when further checks repeat the same evidence. No finding quota or mandatory checklist.
+
+## Verify findings
+
 - Use [Code quality](code-quality.md) for risks exposed by the change. For each suspected defect, seek a reachable trigger, a guard, a compensating operation, an existing test or an intentional contract. Verify comparisons against code you actually inspected.
 - Trace a test from input through the real call to its assertion. Report which outcome it checks, including in a clean review. Would it fail on the broken version for the right reason? Does a mock bypass the failing layer? Request a specific missing assertion when it materially changes confidence or the project requires it.
 

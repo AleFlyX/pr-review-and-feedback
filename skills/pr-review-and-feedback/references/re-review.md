@@ -10,7 +10,9 @@ Recover the earlier reviewed head, previous findings and their acceptance checks
 
 ## Keep the acceptance criteria stable
 
-Settle prior blockers first. Check explicit maintainer requests against both the current implementation and the author's answers. An explanation can settle a concern if its claim holds. Separate pending process requirements from code defects.
+Close each finding only as far as its evidence reaches. For a full re-review, set the old thread aside and ask which other caller or sequence could still break the original promise. A targeted recheck stays targeted.
+
+Check explicit maintainer requests against both the current implementation and the author's answers. An explanation can settle a concern if its claim holds. Separate pending process requirements from code defects.
 
 Classify additional findings by origin. Did this revision introduce the failure, did the target move, or did the previous review miss it? Name prior coverage gaps or correct the earlier assessment. Report a serious missed defect even in unchanged code. Keep optional points optional unless a changed contract, a new path or a concrete failure justifies escalation. Explain the new evidence. Avoid opening a new round of preferences on already reviewed code.
 
