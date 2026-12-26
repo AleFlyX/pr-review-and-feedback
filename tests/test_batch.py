@@ -14,7 +14,9 @@ if __package__:
 else:
     from fixture_git import fixture_env, fixture_git
 
-FIXTURE = Path(__file__).resolve().parents[1] / "evals" / "fixture.sh"
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "evals" / "fixture.sh"
+COMPARE = ROOT / "skills/pr-review-and-feedback/scripts/compare_merges.py"
 
 
 @unittest.skipUnless(
@@ -152,3 +154,124 @@ class BatchFixtureTest(unittest.TestCase):
                 self.assertEqual(suite.returncode, 1)
                 self.assertIn("test_emails", suite.stderr)
                 self.git("merge", "--abort")
+
+    def compare(self, a, b, *args, **env):
+        support = subprocess.run(
+            ["git", "--attr-source=HEAD", "version"],
+            cwd=self.repo,
+            env=fixture_env(),
+            capture_output=True,
+            check=False,
+        )
+        if support.returncode:
+            self.skipTest("comparison helper requires Git with --attr-source")
+        return subprocess.run(
+            [sys.executable, COMPARE, "main", a, b, *args],
+            cwd=self.repo,
+            env=fixture_env(**env),
+            text=True,
+            check=False,
+            capture_output=True,
+        )
+
+    def integrations(self, *args, **env):
+        result = self.compare(*args, **env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["commits"]["target"], self.git("rev-parse", "main"))
+        self.assertEqual(data["target_tree"], self.git("rev-parse", "main^{tree}"))
+        return data["integrations"]
+
+    def test_compare_isolated_from_dirty_checkout_and_caller_environment(self):
+        (self.repo / "source.py").write_text("staged")
+        self.git("add", "source.py")
+        (self.repo / "source.py").write_text("unstaged")
+        (self.repo / "private").write_text("private")
+
+        def snapshot():
+            return {p: p.read_bytes() for p in self.repo.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        states = self.integrations(
+            "topic",
+            "counts",
+            "--patch",
+            "test_inbox.py",
+            GIT_DIR="bogus",
+            GIT_OBJECT_DIRECTORY="bogus",
+            GIT_INDEX_FILE="bogus",
+        )
+        self.assertEqual(before, snapshot())
+        self.assertEqual(states["A"]["changed"], ["test_inbox.py"])
+        self.assertIn("test_order", states["A"]["patch"])
+        self.assertEqual(states["B"]["patch"], "")
+        self.assertEqual(states["B"]["changed"], ["summary.py", "test_summary.py"])
+        self.assertEqual(states["A+B"], states["B+A"])
+
+    def test_compare_matches_real_merges_in_both_orders(self):
+        states = self.integrations("stream", "counts")
+        for key, branch in (("A", "stream"), ("B", "counts")):
+            self.assertEqual(
+                states[key]["tree"], self.git("rev-parse", branch + "^{tree}")
+            )
+        for key, first, second in (
+            ("A+B", "stream", "counts"),
+            ("B+A", "counts", "stream"),
+        ):
+            self.git("switch", "-q", first)
+            self.git("merge", "--no-commit", "--no-ff", "-q", second)
+            self.assertEqual(states[key]["tree"], self.git("write-tree"))
+            self.git("merge", "--abort")
+
+    def test_compare_distinguishes_conflict_from_blocked_order(self):
+        (self.repo / "source.py").write_text("def load(rows): return tuple(rows)\n")
+        self.git("commit", "-qam", "Replace the loader")
+        states = self.integrations("stream", "counts")
+        self.assertEqual(states["A"], {"status": "conflict"})
+        self.assertEqual(states["B"]["status"], "clean")
+        self.assertEqual(states["A+B"], {"status": "blocked"})
+        self.assertEqual(states["B+A"], {"status": "conflict"})
+        self.assertFalse(self.git("status", "--porcelain"))
+
+    def test_compare_does_not_claim_results_for_missing_history(self):
+        missing = self.compare("unknown-branch", "counts")
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertFalse(missing.stdout)
+        (self.repo / ".git/shallow").write_text(self.git("rev-parse", "main") + "\n")
+        shallow = self.compare("stream", "counts")
+        self.assertNotEqual(shallow.returncode, 0)
+        self.assertIn("Full history", shallow.stderr)
+        self.assertFalse(shallow.stdout)
+
+    def test_compare_requires_unambiguous_revision(self):
+        self.git("tag", "stream", "main")
+        self.git("config", "core.warnAmbiguousRefs", "false")
+        result = self.compare("stream", "counts")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(result.stdout)
+        self.assertEqual(
+            self.integrations("refs/heads/stream", "counts")["A"]["changed"],
+            ["source.py"],
+        )
+
+    def test_compare_uses_versioned_attributes_after_first_merge(self):
+        self.git("switch", "-qc", "union", "main")
+        (self.repo / ".gitattributes").write_text("source.py merge=union\n")
+        (self.repo / "source.py").write_text("def load(rows): return tuple(rows)\n")
+        self.git("add", ".gitattributes", "source.py")
+        self.git("commit", "-qm", "Combine loader edits")
+        # A user's attributes must not leak into the default Git simulation.
+        xdg = self.repo.parent / "config"
+        (xdg / "git").mkdir(parents=True)
+        (xdg / "git/attributes").write_text("source.py merge=union\n")
+        states = self.integrations("union", "stream", XDG_CONFIG_HOME=str(xdg))
+        self.assertEqual(states["A+B"]["status"], "clean")
+        self.assertEqual(states["B+A"]["status"], "conflict")
+        self.git("merge", "--no-commit", "--no-ff", "-q", "stream")
+        self.assertEqual(states["A+B"]["tree"], self.git("write-tree"))
+        self.git("merge", "--abort")
+        self.git("switch", "-q", "stream")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("merge", "--no-commit", "--no-ff", "-q", "union")
+        self.assertIn("source.py", self.git("ls-files", "--unmerged"))
+        self.git("merge", "--abort")

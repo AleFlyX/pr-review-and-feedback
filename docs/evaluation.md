@@ -38,6 +38,21 @@ The tests check the fixture against real Git revisions. [CI](../.github/workflow
 
 Run `python3 -m unittest discover -s tests -p test_batch.py -v` from the original clone to check these relationships in disposable copies. The tests verify branch behavior and compare actual merged trees. They cannot grade an agent's reasoning or prove platform readiness.
 
+### Compare local merge results
+
+For a local, optional cross-check, use Python 3.10+ and Git supporting both `--attr-source` and `merge-tree --write-tree`. From this clone, try the [comparison script](../skills/pr-review-and-feedback/scripts/compare_merges.py) on the four-branch example.
+
+```sh
+script="$PWD/skills/pr-review-and-feedback/scripts/compare_merges.py"
+example=$(sh evals/fixture.sh batch)
+(cd "$example" && python3 "$script" main topic counts)
+(cd "$example" && python3 "$script" main stream counts --patch source.py summary.py)
+```
+
+For your own project, run the script there with `TARGET A B` as full local refs or commit IDs. The output identifies the commits and compares A alone, B alone, A then B and B then A. Each `changed` list is relative to today's target. In the first example only the tests from `topic` would land. In the second, the combined trees match. Check the real behavior separately. Optional patch text can contain private code. Specify literal paths relative to the project root.
+
+The script uses temporary Git storage without switching branches, updating the index or running project code. It uses committed history, built-in Git merge behavior and the versioned attributes at each step. It ignores local edits, custom driver configuration, private attributes and host policies. Shallow history, missing revisions or ambiguous names need resolution before comparison. A `conflict` has no result tree. A `blocked` order stopped at the first step. A `clean` result only establishes a Git tree. The temporary objects are discarded after the comparison.
+
 ### Short developer requests
 
 Run `python3 evals/scenario.py review` from the clone to create a fresh temporary Git project. Python 3.10+, Git and a POSIX shell are enough for these projects. They have no remotes and contain no evaluator rubric. Install the desired skill folders separately in each test environment. Keep the generated brief, even when ignored by Git. Only hand the agent its project and the short request. A real PR URL can replace a local brief in authorized read-only trials.
