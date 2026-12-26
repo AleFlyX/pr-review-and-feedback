@@ -5,7 +5,8 @@ Recover the earlier IDs, filters and observation time from the caller's list, ea
 1. Check the same repository, target filter, identity, roles, time window and scope. If the search changed, repeat it with comparable filters or limit the comparison to verified shared IDs. For partial reads, [check coverage](queue.md) and retain the last complete baseline.
 2. Lead with ownership changes, revisions needing another look, target changes, conflicts, new review decisions and [CI changes](ci-status.md). A target tip can invalidate integration evidence even with an unchanged head. An unknown value becoming known can reflect better access.
 3. Recheck any missing item directly. Confirm closure or merge from authoritative state. Reassignment, a different base, filters, permissions or missing pages can all remove an open item from a list. A new match may be an old PR.
-4. Group unchanged items briefly. Limit claims to the fields actually inspected. Save a private snapshot only when tracking was requested, outside version control. Keep secrets, titles, logs and discussion text out of it.
+4. When a head changes, recheck which revision each build or review covers. If the revision is unknown, report the observed status with that limitation. A recovered build alone cannot settle a review request.
+5. Group unchanged items briefly. Limit claims to the fields actually inspected. Save a private snapshot only when tracking was requested, outside version control. Keep secrets, titles, logs and discussion text out of it.
 
 ## Optional local comparison
 
