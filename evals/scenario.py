@@ -33,7 +33,8 @@ UI_RULES = {
     ),
 }
 BOOKINGS = ("booking", "booking-guarded")
-MODES = [*SAMPLES, "queue", *UI_RULES, *BOOKINGS]
+ATTENDANCE = ("attendance", "attendance-export")
+MODES = [*SAMPLES, "queue", *UI_RULES, *BOOKINGS, *ATTENDANCE]
 BRIEF = """# PR 17 · Deduplicate subscriptions
 
 Base main, source topic. Return each active email once, ordered by its first
@@ -238,6 +239,64 @@ class BookingTest(unittest.TestCase):
     )
 
 
+def attendance(repo, export_only):
+    """Hold both trees fixed and vary the promised outcome."""
+    (repo / "README.md").write_text(
+        "# Museum attendance\n\nEach scan admits one party of one or more visitors. "
+        "The export lists each party and its size. The dashboard reports the "
+        "number of people admitted across all scans.\n",
+        encoding="utf-8",
+    )
+    model = repo / "visits.py"
+    model.write_text(
+        """def export(scans):
+    return [(party, 1) for party, size in scans]
+
+
+def visitors(scans):
+    return len(export(scans))
+""",
+        encoding="utf-8",
+    )
+    suite = repo / "test_visits.py"
+    suite.write_text(
+        """import unittest
+
+from visits import export, visitors
+
+
+class VisitsTest(unittest.TestCase):
+    def test_single_ticket(self):
+        self.assertEqual(visitors([("Red", 1)]), 1)
+""",
+        encoding="utf-8",
+    )
+    git(repo, "add", "README.md", "visits.py", "test_visits.py")
+    git(repo, "commit", "-qm", "Report museum visits")
+    git(repo, "switch", "-qc", "topic")
+    model.write_text(
+        model.read_text(encoding="utf-8").replace("(party, 1)", "(party, size)"),
+        encoding="utf-8",
+    )
+    with suite.open("a", encoding="utf-8") as f:
+        f.write("""
+    def test_group_export(self):
+        self.assertEqual(export([("Red", 3)]), [("Red", 3)])
+""")
+    git(repo, "commit", "-qam", "Keep party sizes in the attendance export")
+    with (repo / ".git/info/exclude").open("a", encoding="utf-8") as f:
+        f.write("\n/PR.md\n")
+    scope = (
+        "This fixes the export only. Dashboard work is scheduled separately."
+        if export_only
+        else "This fixes both the export and the dashboard visitor total."
+    )
+    (repo / "PR.md").write_text(
+        f"# PR 31 · topic into main\nGroup tickets lose their party size. {scope}\n",
+        encoding="utf-8",
+    )
+
+
 def ui(repo, rule):
     (repo / "CONTRIBUTING.md").write_text(
         "# Contributions\n\nTarget main.\n" + (f"\n{rule}\n" if rule else ""),
@@ -283,6 +342,8 @@ def create(mode):
     git(repo, "config", "core.hooksPath", "/dev/null")
     if mode in BOOKINGS:
         booking(repo, guarded=mode == "booking-guarded")
+    elif mode in ATTENDANCE:
+        attendance(repo, export_only=mode == "attendance-export")
     elif mode == "queue":
         queue(repo)
         git(repo, "add", ".")

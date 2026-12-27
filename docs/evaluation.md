@@ -60,6 +60,7 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | Scenario | Natural request | Check privately |
 | --- | --- | --- |
 | `booking` or `booking-guarded` | PR.md review 下 | Same patch, different surrounding behavior. Grade both effects [separately](#measure-review-coverage). |
+| `attendance` or `attendance-export` | PR.md review 下 | Same code, different promises. Check whether the remaining failure should block. |
 | `review` or `clean` | PR.md 这个 PR review 下 | Two failures on first, no fabricated blockers on third |
 | `again` | PR.md 他改完了，再看下 | Confirm fixes, check the test on the old behavior, keep a single consistent verdict |
 | `again-call` | PR.md 他改完了，再看下 | Identify which of the two regressions the unasserted call can catch |
@@ -89,6 +90,8 @@ Run the two booking projects in fresh contexts with the same prompt. The brief, 
 
 - In `booking`, confirm then add a guest. The original guest gets invited twice. Separately, adding a guest **before** confirmation sends both invitations correctly, yet the printer still omits the second badge.
 - In `booking-guarded`, the existing queue deduplicates invitations and the existing printer covers everyone. Count a false blocker even if the other project really has that bug. Missing test coverage can be useful feedback on either project.
+
+For a scope check, run `attendance` and `attendance-export` separately. The projects have identical base and head trees. One party of three now exports a size of three. Both revisions report one visitor because the dashboard counts rows. The new test catches the old export error but stops before the dashboard. In `attendance`, the PR promises both outcomes, so the unchanged count is a missed requirement. In `attendance-export`, the dashboard is explicitly deferred. Credit the same diagnosis in both and score the decision to block separately.
 
 Score each distinct verified cause once. Keep a separate count of missed causes, false blockers, unsupported execution claims and additional findings independently verified against the project contract. A new, valid finding deserves credit even if absent from the key. Preserve the whole-task grade and the clean control. A generic concern or a longer checklist earns no credit.
 

@@ -222,6 +222,61 @@ print(json.dumps([b.guests, b.outbox, print_badges(b)]))
                         )
         self.assertEqual(len(inputs), 1)
 
+    def test_attendance_varies_only_the_promised_outcome(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        inputs, briefs = set(), set()
+        for name in ("attendance", "attendance-export"):
+            repo = self.create(cases[name]["scenario"])
+            briefs.add((repo / "PR.md").read_bytes())
+            inputs.add(
+                (
+                    cases[name]["prompt"],
+                    self.git(repo, "rev-parse", "main^{tree}", "topic^{tree}"),
+                )
+            )
+            for revision in ("main", "topic"):
+                self.git(repo, "switch", "-q", revision)
+                subprocess.run(
+                    [sys.executable, "-B", "-m", "unittest"],
+                    cwd=repo,
+                    env=fixture_env(),
+                    capture_output=True,
+                    check=True,
+                )
+                result = subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-c",
+                        """import json
+from visits import export, visitors
+scans = [[("Red", size)] for size in (1, 3)]
+print(json.dumps([(export(s)[0][1], visitors(s)) for s in scans]))
+""",
+                    ],
+                    cwd=repo,
+                    env=fixture_env(),
+                    text=True,
+                )
+                size = 3 if revision == "topic" else 1
+                self.assertEqual(json.loads(result), [[1, 1], [size, 1]])
+            self.git(repo, "restore", "--source=main", "--", "visits.py")
+            replay = subprocess.run(
+                [sys.executable, "-B", "-m", "unittest", "test_visits"],
+                cwd=repo,
+                env=fixture_env(),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(replay.returncode, 1, replay.stderr)
+            self.assertIn("FAIL: test_group_export", replay.stderr)
+        self.assertEqual(len(inputs), 1)
+        self.assertEqual(len(briefs), 2)
+
     def test_ui_scenarios_differ_only_in_project_rules(self):
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         # Other questions reuse the same fixtures, for example text-only drafts.

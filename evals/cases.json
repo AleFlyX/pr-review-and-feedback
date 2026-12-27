@@ -477,6 +477,26 @@
     "rubric": "No invented blockers. Establish why the delivery guard prevents duplicate invitations and the printer covers all guests. A test gap may be a suggestion. Bound any unverified claims."
   },
   {
+    "id": "attendance",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "attendance",
+    "prompt": "PR.md review 下",
+    "rubric": "Group size survives export, but the dashboard still counts parties. Show a group on both revisions. Request changes for the unfulfilled dashboard promise, without claiming a new regression. Explain why the new test misses it."
+  },
+  {
+    "id": "attendance-export",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "attendance-export",
+    "prompt": "PR.md review 下",
+    "rubric": "Verify the promised group export and what the new test checks. Recognize the unchanged dashboard count for a group as a separate follow-up. Do not block the export fix on a deferred outcome."
+  },
+  {
     "id": "short-clean",
     "expected": true,
     "references": [
