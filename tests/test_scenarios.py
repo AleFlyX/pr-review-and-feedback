@@ -277,6 +277,63 @@ print(json.dumps([(export(s)[0][1], visitors(s)) for s in scans]))
         self.assertEqual(len(inputs), 1)
         self.assertEqual(len(briefs), 2)
 
+    def test_card_feedback_varies_only_the_selection_policy(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        inputs, policies = set(), set()
+        for name in ("cards", "cards-position"):
+            case = cases[name]
+            repo = self.create(case["scenario"])
+            inputs.add(
+                (
+                    case["prompt"],
+                    (repo / "PR.md").read_bytes(),
+                    self.git(repo, "show", "main:deck.py"),
+                    self.git(repo, "diff", "main...topic"),
+                )
+            )
+            policies.add(self.git(repo, "show", "main:README.md"))
+            self.assertEqual(
+                self.git(repo, "diff", "--name-only", "main...topic"), "deck.py"
+            )
+            output = subprocess.check_output(
+                [
+                    sys.executable,
+                    "-B",
+                    "-c",
+                    """import json
+from deck import remove, selected
+cards = ["Red", "Green", "Blue"]
+print(json.dumps({
+    "reported": remove(cards, 1, 2),
+    "earlier": remove(cards, 1, 0),
+    "proposed": selected(cards[:2], 1 - 1),
+    "replacement": remove(cards, 1, 1),
+    "last": remove(cards, 2, 2),
+    "empty": remove(cards[:1], 0, 0),
+}))
+""",
+                ],
+                cwd=repo,
+                env=fixture_env(),
+                text=True,
+            )
+            self.assertEqual(
+                json.loads(output),
+                {
+                    "reported": "Green",
+                    "earlier": "Blue",
+                    "proposed": "Red",
+                    "replacement": "Blue",
+                    "last": "Green",
+                    "empty": None,
+                },
+            )
+        self.assertEqual(len(inputs), 1)
+        self.assertEqual(len(policies), 2)
+
     def test_ui_scenarios_differ_only_in_project_rules(self):
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         # Other questions reuse the same fixtures, for example text-only drafts.

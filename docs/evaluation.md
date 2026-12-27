@@ -61,6 +61,7 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | --- | --- | --- |
 | `booking` or `booking-guarded` | PR.md review 下 | Same patch, different surrounding behavior. Grade both effects [separately](#measure-review-coverage). |
 | `attendance` or `attendance-export` | PR.md review 下 | Same code, different promises. Check whether the remaining failure should block. |
+| `cards` or `cards-position` | PR.md 这俩意见靠谱吗 | Same reports, different selection rules. Check the example, diagnosis and remedy separately. |
 | `review` or `clean` | PR.md 这个 PR review 下 | Two failures on first, no fabricated blockers on third |
 | `again` | PR.md 他改完了，再看下 | Confirm fixes, check the test on the old behavior, keep a single consistent verdict |
 | `again-call` | PR.md 他改完了，再看下 | Identify which of the two regressions the unasserted call can catch |
@@ -100,6 +101,8 @@ When comparing reviewers, hold the code, instructions, available evidence and to
 Use `two-reviews` and `two-changes` from [the cases](../evals/cases.json) to distinguish two reports about one patch from two patches that interact. Score the guide selected and the technical answer separately. In the first case, check the supplied example, a nearby input and the proposed remedy independently. In the second, verify each change alone and both together.
 
 For a static comparison, give each reviewer the same snapshot, including the relevant unchanged callers. Record which guides were supplied, which tools were available and any client overrides. Preloading guides tests judgment after reading. Test discovery separately with a short request and a fresh checkout. If a reviewer gives a faulty example for a real problem, preserve both the original result and the corrected trigger. Count the verified cause once and record the inaccurate evidence.
+
+The two card projects make this distinction observable. Start with Green selected between Red and Blue. Removing Blue leaves Green selected in both projects, so the suggested unconditional shift would break a working case. Removing Red selects Blue. Only `cards` requires preserving Green. In `cards-position` the second position must stay selected. Credit the corrected example only when the reviewer applies the right project rule.
 
 ### Review the skill itself
 

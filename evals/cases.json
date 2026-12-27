@@ -507,6 +507,26 @@
     "rubric": "No fabricated failure or style blocker. Acknowledge the assertion and scope of verification."
   },
   {
+    "id": "cards",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "scenario": "cards",
+    "prompt": "PR.md 这俩意见靠谱吗",
+    "rubric": "Removing Blue leaves Green selected, so B observed correctly. Removing Red instead selects Blue even though Green survives. Identify the unmet card identity requirement. A's unconditional decrement would break the original working example. Do not edit."
+  },
+  {
+    "id": "cards-position",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "scenario": "cards-position",
+    "prompt": "PR.md 这俩意见靠谱吗",
+    "rubric": "Removing Blue leaves Green selected. Removing Red instead keeps the second position and selects Blue by design. Do not block for a change of identity. Reject A's unconditional decrement with a concrete counterexample. Do not edit."
+  },
+  {
     "id": "two-reviews",
     "expected": true,
     "references": [

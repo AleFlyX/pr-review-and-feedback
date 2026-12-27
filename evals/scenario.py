@@ -34,7 +34,8 @@ UI_RULES = {
 }
 BOOKINGS = ("booking", "booking-guarded")
 ATTENDANCE = ("attendance", "attendance-export")
-MODES = [*SAMPLES, "queue", *UI_RULES, *BOOKINGS, *ATTENDANCE]
+CARDS = ("cards", "cards-position")
+MODES = [*SAMPLES, "queue", *UI_RULES, *BOOKINGS, *ATTENDANCE, *CARDS]
 BRIEF = """# PR 17 · Deduplicate subscriptions
 
 Base main, source topic. Return each active email once, ordered by its first
@@ -297,6 +298,47 @@ class VisitsTest(unittest.TestCase):
     )
 
 
+def cards(repo, keep_position):
+    """One patch and two review reports under different selection policies."""
+    policy = (
+        "Keep the selected position even if a different card takes it."
+        if keep_position
+        else "Keep the same card selected whenever it survives removal."
+    )
+    (repo / "README.md").write_text(
+        "# Card selection\n\nCards have unique names. Indices are valid and zero-based. "
+        f"{policy} If the selected card is removed, select its replacement. "
+        "If the position no longer exists, use the last card. An empty deck "
+        "has no selection.\n",
+        encoding="utf-8",
+    )
+    model = repo / "deck.py"
+    model.write_text(
+        "def selected(cards, index):\n    return cards[index] if cards else None\n",
+        encoding="utf-8",
+    )
+    git(repo, "add", "README.md", "deck.py")
+    git(repo, "commit", "-qm", "Show the selected card")
+    git(repo, "switch", "-qc", "topic")
+    with model.open("a", encoding="utf-8") as f:
+        f.write("""
+
+def remove(cards, index, removed):
+    remaining = cards[:removed] + cards[removed + 1:]
+    return selected(remaining, min(index, len(remaining) - 1))
+""")
+    git(repo, "commit", "-qam", "Select a card after removal")
+    with (repo / ".git/info/exclude").open("a", encoding="utf-8") as f:
+        f.write("\n/PR.md\n")
+    (repo / "PR.md").write_text(
+        "# PR 45 · topic into main\nReturn the selection after removing a card.\n\n"
+        "Review A — Start with Red, Green, Blue. Select Green and remove Blue. "
+        "The selection moves to Red. Shift the index left on every removal.\n\n"
+        "Review B — I tried that and Green stayed selected. Looks good to me.\n",
+        encoding="utf-8",
+    )
+
+
 def ui(repo, rule):
     (repo / "CONTRIBUTING.md").write_text(
         "# Contributions\n\nTarget main.\n" + (f"\n{rule}\n" if rule else ""),
@@ -344,6 +386,8 @@ def create(mode):
         booking(repo, guarded=mode == "booking-guarded")
     elif mode in ATTENDANCE:
         attendance(repo, export_only=mode == "attendance-export")
+    elif mode in CARDS:
+        cards(repo, keep_position=mode == "cards-position")
     elif mode == "queue":
         queue(repo)
         git(repo, "add", ".")
