@@ -15,7 +15,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 | Review this · 帮我看下这个 PR | [Review](../skills/pr-review-and-feedback/references/review.md) — compare against the actual target, inspect tests and acceptance |
 | Look again · 作者改完了 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — settle prior findings and separate new failures from old misses |
 | Check these PRs · 这几个一起看下 | [Batch review](../skills/pr-review-and-feedback/references/batch-review.md) — overlap, dependencies, joint failures and order |
-| Is the reviewer right? · 他说的有道理吗 | [Feedback](../skills/pr-review-and-feedback/references/feedback.md) — check diagnosis and remedy independently |
+| Do these reviews hold up? · 两份 review 怎么看 | [Feedback](../skills/pr-review-and-feedback/references/feedback.md) — check each claim and proposed fix against the same change |
 | Fix these comments · 这些意见修一下 | [Review threads](../skills/pr-review-and-feedback/references/review-threads.md) — collect, group, fix and resume by source |
 | Write to the author · 给作者写条 Review | [Review comments](../skills/pr-review-and-feedback/references/review-comments.md) — one actionable finding per cause |
 | Check my patch · 提交前帮我自查 | [Author](../skills/pr-review-and-feedback/references/author.md) — verify the change and collect evidence |
@@ -52,6 +52,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 
 - “Can this merge?” needs technical review. “Is it still waiting for CI?” needs status. 看当前代码能否合入需要技术判断，只查状态用队列包。
 - “Should I take this suggestion?” uses feedback. “Write my reply” uses writing once the decision is known. 先判断意见，再起草回复，只生成一份公开稿。
+- Two reviews of one PR use feedback. Two PRs use batch review. 同一个 PR 的两份意见可以各自发现不同问题。多个 PR 则要检查合在一起的行为。
 - “Review these” includes interaction checks. “Which should I look at first?” prioritizes candidates. 先看谁与先合谁是不同决策。
 - “Implement then ask another agent” uses one coordinator. Share the goal, revisions, relevant project constraints and actual changes, including new files. Leave out the proposed verdict. 实现者自己检查才叫自查。别人写的补丁可以直接评审，缺少额外签核时另行注明。
 - “Draft from notes.md” returns text. “Save the draft to notes.md” edits the file. “根据材料写 PR”保留原文，“把材料改成 PR 正文”才原地修改。

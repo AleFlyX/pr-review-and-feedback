@@ -15,7 +15,7 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 - “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it. No automatic delegation.
 - Multiple changes → [Batch review](references/batch-review.md). Always compare what each still adds, duplicate fixes, dependencies and combined behavior. Recommend an order or explain why ordering cannot prevent the failure.
 - “他改了，再看下” → [Re-review](references/re-review.md). Settle prior findings and changed severity. Say what a new regression test would do on the broken version and why.
-- “这条意见对吗” → [Evaluate feedback](references/feedback.md). Judge the problem and remedy separately.
+- “这条意见对吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). Replay each example as given. Check what the project requires before judging a proposed fix.
 - “这些意见修一下”, one discussion or resumed work → [Handle feedback](references/review-threads.md). Verify prior actions and group by cause before editing. Account for each source, including what a rejected remedy would break.
 - Draft findings for the author → [Review comments](references/review-comments.md). PR descriptions and author replies to settled findings belong to writing.
 - Requested implementation with review or a self-check → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
