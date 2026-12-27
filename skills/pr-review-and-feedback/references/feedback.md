@@ -1,23 +1,20 @@
 # Evaluate reviewer feedback
 
-Read the thread in context, including the revision it referred to. Group dependent comments and separate the observed problem, proposed remedy and requested scope. Check whether later commits have already changed the situation.
+Read the discussion in context. Identify which revision each report covers and check the current head. Split claims that can be true independently. Review comments are hypotheses, including statements about what the product requires.
 
-## Make two decisions
+## Establish the facts before a verdict
 
-1. Trace the scenario against the contract and current head. Reproduce when feasible. If it fails to reproduce, check versions, platform, input and timing before rejecting it. State which condition remains unknown.
-2. Test the remedy independently. Why did the existing implementation choose this behavior? Does the proposal change the failing assumption? Check nearby variants, old callers and supported environments. Look for a smaller existing mechanism with the right semantics.
+For a disputed claim, give the reader the two facts that decide it.
 
-For conflicting remedies, find an input that distinguishes them. A cache might hide a slow query while serving stale results. Check the measured bottleneck and freshness requirement first. For multiple requests, a linked discussion or interrupted work, [track the original sources](review-threads.md) through verification and follow-up.
+- **Required behavior.** Locate the governing rule outside the review. Cite its source and the precise words that constrain the result. Name what must be preserved. A nearby value may change without violating that rule. If the reviewer wants a stronger guarantee, flag the product decision.
+- **Observed behavior.** Run a minimal, safe check of the exact example when possible. Inspect the code before executing it. Trace through the final consumer, including later filters or cleanup. Show the decisive values and actual output. With excerpts, locate the relevant definitions and callers in the supplied material. Identify any inference or missing step.
 
-For example, a report that importing a record overwrites a user label can be correct even if the proposed fallback to a second imported label would also overwrite it. Test a record containing both labels and an existing local edit. Preserve the local edit according to the contract.
+When a condition decides the case, calculate the operands on the supplied input. Use a calculator or isolated snippet for nontrivial arithmetic. If the example works, change one assumption to cross the boundary. Report the original result separately from any corrected reproduction. Check environment differences and compare the same input on the baseline before attributing a regression.
 
-## Act on the decision
+## Judge the request
 
-- Valid diagnosis and suitable fix → implement if requested, verify the original failure and adjacent path, then report evidence.
-- Valid diagnosis and flawed fix → acknowledge the impact, show the counterexample, propose a safer behavior and test.
-- Existing protection or intended behavior → explain the relevant guard or contract and which inputs it covers.
-- Material uncertainty → investigate independently first, ask only for the missing information that changes the decision. Continue independent items.
-- Product or architecture choice → distinguish the agreed contract from a proposed change to it. Identify the tradeoff and decision owner where known. A preference alone cannot establish a defect.
-- Optional or unrelated request → explain the tradeoff briefly. Avoid expanding scope or promising a follow-up without agreement.
+Check the remedy against the failure and a working case it could break. If reviewers propose different fixes, choose an input that separates their effects. An accurate observation can support a bad recommendation. A faulty example can point to a real bug.
 
-When responding, lead with the technical result. Cite the revision or test that changed your view. Keep diagnostic notes private unless they help reproduce the issue. Correct prior claims plainly. Avoid performative agreement, personal judgments and requests that others redo your own checks.
+Lead with the action and evidence for each distinct cause. Keep unresolved conditions explicit, name the smallest check or decision needed and continue independent work. Correct earlier claims plainly. Protect private evidence.
+
+Implement only verified, requested changes. For multiple requests, linked discussions or resumed work, [track each source](review-threads.md) through verification and follow-up.
