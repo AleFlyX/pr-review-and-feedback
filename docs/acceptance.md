@@ -61,6 +61,7 @@ For a focused experiment, freeze a separate plan before starting the clients. Ke
 | --- | --- | --- |
 | Regression test coverage | `short-again` and `again-call` | Only the second test calls the implementation. |
 | Joint failure | `short-batch` and `batch-list` | Only the second counting branch materializes the rows before iterating twice. |
+| Disputed review evidence | [`cards` and `cards-position`](evaluation.md#measure-review-coverage) | Identical reports and code. One project preserves the selected item, the other preserves its position. |
 | UI evidence delivery | `ui-comment` and `ui-screenshots` | Only the second project requires screenshots. |
 
 For example, use the following plan in place of the full plan with the `again` and `again-call` [scenario directories](evaluation.md#short-developer-requests). Use a new study directory per experiment. Two attempts per case and arm give twelve observations. The default plan stays unchanged.
@@ -73,6 +74,8 @@ For example, use the following plan in place of the full plan with the `again` a
 ```
 
 Keep a separate score for each case. Compare the candidate with the previous version on the same inputs. A gain on one member can hide a regression on its neighbor. Record any such tradeoff and repeat on fresh material before generalizing.
+
+For disputed examples, check the inputs behind the final recommendation. Match the reported result to the original input, then replay any corrected example separately. Record a correct decision backed by a false reproduction as a quality failure. For instance, selecting Blue and removing Red in either card project still selects Blue because the index is clamped. That example cannot demonstrate a lost selection.
 
 ## Run and grade
 

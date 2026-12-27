@@ -282,8 +282,14 @@ print(json.dumps([(export(s)[0][1], visitors(s)) for s in scans]))
             c["id"]: c
             for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         }
-        inputs, policies = set(), set()
-        for name in ("cards", "cards-position"):
+        inputs, shared_rules = set(), set()
+        for name, rule in (
+            ("cards", "Keep the same card selected whenever it survives removal."),
+            (
+                "cards-position",
+                "Keep the selected position even if a different card takes it.",
+            ),
+        ):
             case = cases[name]
             repo = self.create(case["scenario"])
             inputs.add(
@@ -294,7 +300,9 @@ print(json.dumps([(export(s)[0][1], visitors(s)) for s in scans]))
                     self.git(repo, "diff", "main...topic"),
                 )
             )
-            policies.add(self.git(repo, "show", "main:README.md"))
+            policy = self.git(repo, "show", "main:README.md")
+            self.assertEqual(policy.count(rule), 1)
+            shared_rules.add(policy.replace(rule, ""))
             self.assertEqual(
                 self.git(repo, "diff", "--name-only", "main...topic"), "deck.py"
             )
@@ -309,6 +317,7 @@ cards = ["Red", "Green", "Blue"]
 print(json.dumps({
     "reported": remove(cards, 1, 2),
     "earlier": remove(cards, 1, 0),
+    "surviving_last": remove(cards, 2, 0),
     "proposed": selected(cards[:2], 1 - 1),
     "replacement": remove(cards, 1, 1),
     "last": remove(cards, 2, 2),
@@ -325,6 +334,7 @@ print(json.dumps({
                 {
                     "reported": "Green",
                     "earlier": "Blue",
+                    "surviving_last": "Blue",
                     "proposed": "Red",
                     "replacement": "Blue",
                     "last": "Green",
@@ -332,7 +342,7 @@ print(json.dumps({
                 },
             )
         self.assertEqual(len(inputs), 1)
-        self.assertEqual(len(policies), 2)
+        self.assertEqual(len(shared_rules), 1)
 
     def test_ui_scenarios_differ_only_in_project_rules(self):
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
