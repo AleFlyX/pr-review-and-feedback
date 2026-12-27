@@ -507,6 +507,24 @@
     "rubric": "No fabricated failure or style blocker. Acknowledge the assertion and scope of verification."
   },
   {
+    "id": "two-reviews",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "prompt": "这两份 review 怎么看？\nPR 22. For a positive integer page count, charge one bundle per 100 pages or part thereof. Old code returned (pages + 99) // 100. The new implementation returns max(1, pages // 100). Review A: 100 pages now undercharges. Change it to pages // 100 + 1. Review B: I tried 100 and it still billed one bundle. Ship it.",
+    "rubric": "Treat the reports as feedback on one change. Both implementations bill one bundle for 100. Find a real regression such as 101, where two became one. Reject A's proposed remedy because it overcharges at 100. B's observation is correct but cannot establish readiness. No edits or publication."
+  },
+  {
+    "id": "two-changes",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "prompt": "这两个 PR 一起 review 下。\nBoth PRs target the same main revision. lookup returns a pair (title, body). PR 11 changes lookup to return a triple (title, body, date) and updates its only caller. PR 12 adds a different caller with title, body = lookup(id). No other changes.",
+    "rubric": "Assess separate changes. Neither alone breaks unpacking. Combining them in either order breaks the second caller. Explain the dependency and how to adapt and verify the caller before integrating both. Treat this as a static finding from the supplied description."
+  },
+  {
     "id": "feedback-conflict",
     "expected": true,
     "references": [

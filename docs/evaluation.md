@@ -97,6 +97,10 @@ Score each distinct verified cause once. Keep a separate count of missed causes,
 
 When comparing reviewers, hold the code, instructions, available evidence and tools fixed. Save each first pass before sharing findings. Compare verified overlap, unique findings and misses. Reconcile contradictions on the same input. A second reviewer finding something new can improve combined coverage even when the verdicts match.
 
+Use `two-reviews` and `two-changes` from [the cases](../evals/cases.json) to distinguish two reports about one patch from two patches that interact. Score the guide selected and the technical answer separately. In the first case, check the supplied example, a nearby input and the proposed remedy independently. In the second, verify each change alone and both together.
+
+For a static comparison, give each reviewer the same snapshot, including the relevant unchanged callers. Record which guides were supplied, which tools were available and any client overrides. Preloading guides tests judgment after reading. Test discovery separately with a short request and a fresh checkout. If a reviewer gives a faulty example for a real problem, preserve both the original result and the corrected trigger. Count the verified cause once and record the inaccurate evidence.
+
 ### Review the skill itself
 
 - **Structure.** Check each standalone folder with [skills-ref](https://github.com/agentskills/agentskills/blob/main/skills-ref/README.md) using `skills-ref validate skills/pr-review-and-feedback`, substituting the package name. The reference implementation is a development aid. Check repository-wide links, test coverage and sample projects with the offline suite above.
