@@ -1,6 +1,6 @@
 # Re-review a revised change
 
-Recover the earlier reviewed head, previous findings and their acceptance checks. Identify the current target, head and comparison base where available. Disclose any limits of the supplied revision or patch. Record what changed, including any retargeting.
+Recover the earlier reviewed head, previous findings and their acceptance checks, including [local follow-ups](follow-ups.md) for this PR. Identify the current target, head and comparison base where available. Disclose any limits of the supplied revision or patch. Record what changed, including any retargeting.
 
 - For comparable revisions, inspect the incremental diff between the old and new heads. After a rebase or force-push, old fixes can disappear and upstream edits can look new. Compare each revision against its own merge base and check the current implementation directly. If the old revision is missing, use the prior report as a hypothesis and state the limitation.
 - If the author merged the target into the PR, distinguish the author's fix from incoming changes and any conflict resolutions. Inspect the relevant commits and merge parents. A large tip-to-tip diff can include unrelated work. Verify the fix survives in the final tree.

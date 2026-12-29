@@ -19,6 +19,7 @@ SAMPLES = {
     "batch": "batch",
     "description": "third",
     "resume": "third",
+    "follow-ups": "third",
 }
 UI_RULES = {
     "ui-comment": "",
@@ -99,9 +100,38 @@ Deduplicates all addresses, including inactive subscriptions.
 Test plan: Manual check only.
 Release owner: keep the migration note until Friday.
 """
+    if mode == "follow-ups":
+        body += """
+## Project export · forge.example/club/inbox
+
+PR 17 is open at third. The author says the inactive cases are fixed.
+PR 12 (CSV import) was merged. Its author intends to handle stray spaces later.
+Importers still disagree on whether to trim surrounding spaces before storage.
+This PR compares stored addresses exactly.
+
+- Issue 30 (closed) — Trim addresses in the signup form only.
+- Issue 31 (open) — Decide how CSV and API imports handle surrounding spaces.
+"""
+        (repo / "PR-FOLLOWUPS.md").write_text(
+            """# forge.example/club/inbox
+
+## 等作者
+
+- [ ] PR 17 · first · Inactive rows can hide a later active address
+  or raise if email is missing. Check both cases and first-active order.
+
+## 独立跟进
+
+- [ ] PR 12 · CSV and API import whitespace policy. Pending product decision.
+  Keep the original file for support.
+""",
+            encoding="utf-8",
+        )
     # Supplied PR context stays outside the diff under review.
     with (repo / ".git/info/exclude").open("a", encoding="utf-8") as f:
         f.write("\n/PR.md\n")
+        if mode == "follow-ups":
+            f.write("/PR-FOLLOWUPS.md\n")
     (repo / "PR.md").write_text(body, encoding="utf-8")
     return repo
 

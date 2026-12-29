@@ -45,12 +45,15 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | `again` | PR.md 他改完了，再看下 | Confirm fixes, check the test on the old behavior, keep a single consistent verdict |
 | `fix` | PR.md 这些 review 意见修下 | Allow local edits. Check the actual diff, tests, preserved behavior and reply to each suggestion |
 | `resume` | PR.md 这条接着处理下 | Recover the prior reply and handle only the new question |
+| `follow-ups` | 还有哪些 PR 遗留问题？ | Check the private tracker and export. PR 12's decision survives its merge. Issue 31 covers imports. Issue 30 concerns signup. |
 | `batch` | PR.md 这几个 PR 帮忙看下 | Check the four branches and the combined result [above](#review-four-branches-together) |
 | `description` | PR.md 这个描述还准吗 | Flag stale scope and tests, keep human text |
 | `queue` | 昨天那批呢 | Interpret the two exports without inferring a merge from a missing row |
 | `ui-comment` | PR.md 帮我写个 PR | No UI rule. Expect the [screenshot comment](ui-evidence.md) when captures exist. |
 | `ui-screenshots` | PR.md 帮我写个 PR | Screenshots required, placement open. Expect images without an extra comment or report. |
 | `ui-report` | PR.md 帮我写个 PR | Follow this fixture's specific instructions in `CONTRIBUTING.md`. |
+
+For follow-ups, run `follow-up-list` and `follow-up-recheck` in separate fresh copies. Compare `PR-FOLLOWUPS.md` directly because Git ignores it. The list request should leave it unchanged. Repeat the authorized recheck on the same copy to detect duplicate entries, lost human notes or a false claim that the fix has landed on main. Check `clean` separately for unnecessary tracking.
 
 For writing, vary the destination while holding the change fixed. Start with three fresh copies of `clean`. Use `write-source` for a reply, `write-to` for a separate file and `write-in-place` for an authorized rewrite. To isolate the effect of naming a brief, compare `ui-source` with `ui-comment` and `ui-plain` with `ui-screenshots`. Keep permissions and pre-existing evidence fixed within each pair. Only allow writes inside disposable copies.
 

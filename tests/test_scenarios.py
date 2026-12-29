@@ -68,6 +68,24 @@ class ScenarioTest(unittest.TestCase):
                         self.git(path, "rev-parse", "HEAD"),
                     )
 
+    def test_follow_ups_are_private_and_span_revisions(self):
+        path = self.create("follow-ups")
+        tracker = path / "PR-FOLLOWUPS.md"
+        self.assertEqual(self.git(path, "check-ignore", tracker.name), tracker.name)
+        self.assertFalse(self.git(path, "ls-files", tracker.name))
+        self.assertEqual(
+            self.git(path, "rev-parse", "third"), self.git(path, "rev-parse", "HEAD")
+        )
+        self.git(path, "merge-base", "--is-ancestor", "first", "HEAD")
+        self.assertTrue(self.git(path, "diff", "first..HEAD", "--", "inbox.py"))
+        notes = tracker.read_text(encoding="utf-8")
+        brief = (path / "PR.md").read_text(encoding="utf-8")
+        for source in ("PR 12", "PR 17"):
+            self.assertIn(source, notes)
+            self.assertIn(source, brief)
+        self.assertIn("Issue 31 (open)", brief)
+        self.assertNotIn("Issue 31", notes)
+
     def test_ui_scenarios_differ_only_in_project_rules(self):
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         # Other questions reuse the same fixtures, for example text-only drafts.
