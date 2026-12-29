@@ -10,7 +10,7 @@ from functools import partial
 from urllib.parse import urlsplit
 
 PR = """
-  id number url state updatedAt
+  id number url state updatedAt author { login }
   baseRepository { nameWithOwner } baseRefName baseRefOid
   headRepository { nameWithOwner } headRefName headRefOid
 """

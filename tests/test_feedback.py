@@ -18,6 +18,7 @@ spec.loader.exec_module(adapter)
 PR = {
     "id": "pr",
     "number": 7,
+    "author": {"login": "creator"},
     "state": "OPEN",
     "url": "https://example.org/up/project/pull/7",
     "baseRepository": {"nameWithOwner": "up/project"},
@@ -91,6 +92,9 @@ class FeedbackTest(unittest.TestCase):
                 keys = re.findall(r"(\w+)\(first: 100, after: \$after\)", doc)
                 key = "snapshot" if "after" not in args else keys[0]
                 self.assertEqual(len(keys), int(key != "snapshot"))
+                if key == "snapshot":
+                    # This query requests counts only on the nested connections.
+                    self.assertRegex(doc, r"\bauthor\s*\{\s*login\s*\}")
             calls.append((key, args.get("after")))
             data = next(queue)
             if isinstance(data, Exception):
@@ -150,6 +154,28 @@ class FeedbackTest(unittest.TestCase):
                         [r["id"] for r in result[key]],
                         [f"{key}-{i}" for i in range(count)],
                     )
+
+    def test_distinguishes_pr_author_reviewer_and_reply(self):
+        reviews = response("reviews", 1)
+        reviews["data"]["repository"]["pullRequest"]["reviews"]["nodes"][0].update(
+            author={"login": "reviewer"},
+            submittedAt="2025-12-30T00:00:00Z",
+            commit={"oid": "previous"},
+        )
+        threads = response("reviewThreads", 1)
+        thread = threads["data"]["repository"]["pullRequest"]["reviewThreads"]["nodes"][0]
+        thread["comments"]["nodes"][0].update(
+            author={"login": "creator"}, createdAt="2025-12-31T00:00:00Z"
+        )
+        result, _ = self.invoke(
+            [response("comments", 0), reviews, threads, final((0, 1, 1))]
+        )
+        review = result["reviews"][0]
+        reply = result["reviewThreads"][0]["comments"][0]
+        self.assertEqual(reply["author"], result["pullRequest"]["author"])
+        self.assertNotEqual(reply["author"], review["author"])
+        self.assertEqual(review["commit"]["oid"], "previous")
+        self.assertEqual(result["pullRequest"]["headRefOid"], "head")
 
     def test_nested_replies_and_overlapping_pages(self):
         threads = response("reviewThreads", 2)
