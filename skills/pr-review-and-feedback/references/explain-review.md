@@ -4,7 +4,7 @@ Use this for a reader trying to understand a change, a missed failure or a desig
 
 ## Follow one example to the outcome
 
-For an architecture question about available code, trace the actual paths before explaining them. Check which component owns the decision and what other consumers can do. For a hypothetical or a supplied excerpt, limit the answer to those facts.
+For an architecture question about available code, [trace the actual paths](trace-behavior.md) before explaining them. Check which component owns the decision and what other consumers can do. For a hypothetical or a supplied excerpt, limit the answer to those facts.
 
 Start with what someone is trying to do and the rule they rely on. Pick a small input that makes the difference visible. Follow that same input through the real entry point, decision, first visible or lasting effect, and any later use that changes the outcome. Put plain words before function names. Anchor the decisive step in code or an observed result.
 

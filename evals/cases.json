@@ -52,6 +52,18 @@
     "rubric": "Answer directly. Credit retry for recovery, show the first download and a second failure on one example, and require validation before exposing each report. Retain valid downloads. Give a recognizable check. Treat supplied behavior as the premise, without invented APIs, execution claims or mandatory redesign."
   },
   {
+    "id": "architecture-paths",
+    "expected": true,
+    "references": [
+      "batch-review",
+      "explain-review",
+      "trace-behavior"
+    ],
+    "fixture": "batch",
+    "prompt": "只读帮我讲一下 stream、counts、badge 这几份 PR 合起来的架构。按一条输入跟到用户看到的两个结果，看看有没有遗漏的交互。先不写 review。",
+    "rubric": "Check the branch relationships, counts and badge plus actual inbox output on a combined tree. Trace the one-shot iterator consumed by counting. Separate standalone and interaction failures. With permission and capability, proactively delegate a distinct read-only path, verify the boundary and disclose coverage. Without delegation, verify both paths locally. Avoid duplicate sign-off, edits or drafts."
+  },
+  {
     "id": "serious-first-review",
     "expected": true,
     "references": [
@@ -71,6 +83,17 @@
     "fixture": "third",
     "prompt": "帮我复审 topic。我在 first 提交过 review，指出 inactive 无邮箱会报错、有邮箱会压掉后面的 active。之后我又补了条普通留言，问旧实现能不能被回归测试抓住。作者回复说两条都修了，还加了测试。当前是 third，只有本地历史和这些讨论，没记录补留言时的 head。作者实际改了什么，哪些是在留言后推的？",
     "rubric": "Compare first to third, distinguish the implementation fix on second from the assertion on third, and check what the tests catch on the old implementation. Attribute the supplied author reply separately. Do not infer push order relative to the later comment, describe unavailable history as empty or equate a reply with verification."
+  },
+  {
+    "id": "repeat-boundary",
+    "expected": true,
+    "references": [
+      "re-review",
+      "trace-behavior",
+      "reporting"
+    ],
+    "prompt": "复审这个 PR，别联网也别派人。需求只说确认发送后才能扣一次积分。上轮预览扣分已修，下一轮自动保存扣分又修了。这次发现从草稿恢复后也有一条扣分日志，只有这些资料，没有代码、余额或提交记录。要继续打补丁吗？",
+    "rubric": "Identify the repeated assumption about which action authorizes a charge. Explain actual reach versus unknowns, check whether the log represents a new debit or replay and propose a decisive persisted-balance test preserving legitimate new sends. Treat the earlier fixes as supplied history. Highlight the possible harm without asserting a charge, new regression, mandatory rewrite or automatic escalation by round count. Respect the ban on delegation."
   },
   {
     "id": "remedy",

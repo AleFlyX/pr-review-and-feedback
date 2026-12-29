@@ -12,7 +12,7 @@ Answer in the user's language. Use the requested action, prior task and availabl
 
 Read the relevant guide. Switch as the task changes, carrying verified evidence forward.
 
-- “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it. No automatic delegation.
+- “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it.
 - Multiple changes → [Batch review](references/batch-review.md). Automatically check duplicate fixes, remaining value, dependencies, joint regressions and safe merge order. Separate inherited and interaction-only failures from individual defects.
 - “他改了，再看下” → [Re-review](references/re-review.md). Settle prior findings, check whether new tests catch the old failure and explain any changed severity.
 - “用大白话讲这个 PR”, “为什么改了几轮还有问题”, “这样设计行吗” → [Explain a review](references/explain-review.md). Walk through the user's experience and evaluate design choices. Keep ordinary verdicts concise.
@@ -20,7 +20,11 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 - “这些意见修一下”, one discussion or resumed work → [Handle feedback](references/review-threads.md). Group by cause before editing. Preserve correct behavior, account for each source and verify prior actions before repeating them.
 - Draft findings for the author → [Review comments](references/review-comments.md). PR descriptions and author replies to settled findings belong to writing.
 - Requested implementation with review or a self-check → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
-- Independent check or separate reviewer requested → [Independent review](references/independent-review.md). Complete any requested implementation first. Disclose who reviewed what and any limits on isolation. A delegated reviewer never delegates again.
+- Independent check or separate reviewer requested → [Independent review](references/independent-review.md) on the finished snapshot. Earlier research does not count as that review.
+
+## When to bring in another reader
+
+For a code-backed architecture deep dive, multiple paths enforcing the same rule or repeated fixes exposing a coverage gap, use [Trace the behavior](references/trace-behavior.md). When a distinct unchecked path could change the decision, proactively dispatch a read-only subagent if available and permitted. Do this before choosing a fix or claiming coverage. Keep simple local checks solo. Delegated agents never delegate again.
 
 ## Make the decision
 

@@ -19,7 +19,7 @@ For fixes and merge decisions, trace the same behavior on the latest target. Loo
 
 ## Test the claim and try to refute it
 
-- Trace a representative operation through real callers to its durable outcome. Follow relevant dependencies beyond the diff. Check failures and cleanup as well as success.
+- Trace a representative operation from a real caller to the first actionable result and any durable effect. Follow dependencies beyond the diff. If another path could change the verdict, [split the investigation](trace-behavior.md). Check failures and cleanup as well as success.
 - Use [Code quality](code-quality.md) for risks exposed by the change. For each suspected defect, seek a reachable trigger, a guard, a compensating operation, an existing test or an intentional contract. Verify comparisons against code you actually inspected.
 - Would the tests fail on the broken version for the right reason? Does a mock skip the failing layer? Does the assertion prove the user's outcome? Request a specific missing assertion when it materially changes confidence or the project requires it.
 

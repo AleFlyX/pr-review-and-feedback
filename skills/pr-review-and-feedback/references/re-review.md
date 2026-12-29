@@ -11,6 +11,8 @@ Recover the earlier reviewed head, previous findings and their acceptance checks
 
 ## Keep the acceptance criteria stable
 
+If related failures keep surfacing, [recheck the shared rule across paths](trace-behavior.md) before requesting another patch. Proactively explain which cases the current design covers, which boundary was missed, and whether the same cause explains them. Include [the author's response and the verified code changes](reporting.md#when-a-person-needs-to-decide) for consequential findings or a requested update.
+
 Settle prior blockers first. Check explicit maintainer requests against both the current implementation and the author's answers. An explanation can settle a concern if its claim holds. Separate pending process requirements from code defects.
 
 Classify additional findings by origin. Did this revision introduce the failure, did the target move, or did the previous review miss it? Name prior coverage gaps or correct the earlier assessment. Report a serious missed defect even in unchanged code. Keep optional points optional unless a changed contract, a new path or a concrete failure justifies escalation. Explain the new evidence. Avoid opening a new round of preferences on already reviewed code.
