@@ -1,7 +1,7 @@
 # PR Review and Feedback
 
 [![Check skills](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml)
-[中文说明](docs/zh-CN.md) · [Task guide](docs/routing.md) · [Screenshot example](docs/ui-evidence.md) · [Evaluation](docs/evaluation.md) · [CC BY-NC 4.0](LICENSE)
+[中文说明](docs/zh-CN.md) · [Task guide](docs/routing.md) · [Screenshot example](docs/ui-evidence.md) · [Evaluation](docs/evaluation.md) · [Change log](docs/changes.md) · [CC BY-NC 4.0](LICENSE)
 
 Three independent [Agent Skills](https://agentskills.io/) for people who review, submit and maintain pull requests. Paste a PR link, point to a branch or share a patch. Start with the one you need.
 
