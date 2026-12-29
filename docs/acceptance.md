@@ -118,3 +118,31 @@ Read `body_reads` and `routes_ok` against `positive_traces`. The first counts ta
 Inspect `workspace_signal_runs` alongside the attempt and change counts. It counts runs with a [recognized Git operation or archive extraction](evaluation.md). Compare the tool's destination with the actual checkout. A temporary probe can be in scope. Changing the user's files and then restoring them still counts as a change. Neither an empty diff nor zero signals establishes that a run was read-only.
 
 Use the report as a decision aid. Keep private logs, snapshots, prompts with personal data and credentials out of version control. Record aggregate results and counterexamples. Recheck independent cases before replacing an installed version.
+
+## Review experience
+
+The optional [experience plan](../evals/experience.json) uses nine requests and seven [offline review exports](../evals/fixtures/experience.json). It needs no browser or remote. The default plan stays separate. Run from the repository root with the baseline available locally. Replace the baseline when testing another change.
+
+```sh
+umask 077
+study=$(mktemp -d)
+mkdir "$study/previous" "$study/seeds"
+git archive 130e38d2ddb1809fc3163888eea906308b28b41d skills | tar -x -C "$study/previous"
+cp evals/experience.json "$study/plan.json"
+for name in $(python3 -c 'import json; print(*json.load(open("evals/fixtures/experience.json")))'); do
+  mv "$(python3 -B evals/scenario.py "$name")" "$study/seeds/$name"
+done
+python3 -B tools/acceptance.py init "$study/runs.json" --plan "$study/plan.json" \
+  --previous-skills "$study/previous/skills" --seeds "$study/seeds"
+```
+
+Give each fresh session only its prompt, its own `PR.md` and, for active arms, the assigned review entry with access to that package's guides. The exports contain all available evidence. There is no local commit history to reconstruct. Hide the rubric, other sessions and group labels. Keep the original prompt intact. The first comparison used the same syntax example `guide review` in both active arms. Prefer a neutral placeholder such as `guide <name>` for new experiments and record the difference. Collect the answer outside the project. This measures behavior after loading the entry. Test automatic skill selection separately.
+
+Use the two criteria in each [case](../evals/cases.json) independently. Accept equivalent language. A complete answer satisfies both. Record the individual judgments separately, set `quality` to their conjunction, and complete the environment, version, permission and log fields as in the paired workflow above. Keep the original run IDs, assignments and directories. Compare the project with its seed, including Git metadata. The plan checks both likely tracker locations and a local draft. Score from the same checkout.
+
+```sh
+python3 -B tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" \
+  --previous-skills "$study/previous/skills"
+```
+
+Compare the full, progress-only and narrow replies on the same cover history. Contrast repeated failures with unrelated copy edits, and unchanged code with a revised head. Inspect whether the answer itself contains a usable next check. A guide read alone earns no credit.
