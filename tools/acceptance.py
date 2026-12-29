@@ -23,6 +23,8 @@ def digest(value):
 
 def tree_digest(root):
     """Include ignored briefs, evidence and Git history in trusted, immutable seeds."""
+    if root.is_symlink():
+        raise ValueError("Expected a plain snapshot directory")
     files = {}
     for path in sorted(root.rglob("*")):
         if path.is_symlink():
@@ -36,12 +38,12 @@ def tree_digest(root):
     return digest(files)
 
 
-def freeze(plan, rows, roots, base, seeded):
+def freeze(plan, rows, packages, base, seeded):
     # Keep assignments separate from fields completed by operators and graders.
     state = {
         "plan": digest(plan),
         "cases": digest({case: evaluate.CASES[case] for case in plan}),
-        "packages": {arm: tree_digest(root) for arm, root in roots.items()},
+        "packages": packages,
         "slots": sorted([r["run_id"], r["arm"], r["case"], r["repeat"]] for r in rows),
     }
     if seeded:
@@ -309,6 +311,7 @@ def main():
             "candidate": args.candidate_skills,
             "previous": args.previous_skills or args.candidate_skills,
         }
+        packages = {arm: tree_digest(root) for arm, root in roots.items()}
         lock = args.manifest.with_name(args.manifest.name + ".lock.json")
         base = args.manifest.parent
         if args.action == "init":
@@ -318,7 +321,7 @@ def main():
                 parser.error("Use a fresh manifest path")
             if args.seeds:
                 prepare(plan, rows, args.seeds, args.manifest.parent)
-            frozen = freeze(plan, rows, roots, base, bool(args.seeds))
+            frozen = freeze(plan, rows, packages, base, bool(args.seeds))
             with lock.open("x", encoding="utf-8") as out:
                 json.dump(frozen, out, indent=2)
             with args.manifest.open("x", encoding="utf-8") as out:
@@ -330,7 +333,7 @@ def main():
         frozen = json.loads(lock.read_text(encoding="utf-8"))
         validate(plan, rows, base)
         if not isinstance(frozen, dict) or freeze(
-            plan, rows, roots, base, "seeds" in frozen
+            plan, rows, packages, base, "seeds" in frozen
         ) != frozen:
             parser.error("Run assignments or frozen inputs changed")
         report = score(plan, rows, base, catalogs=comparison_catalogs(plan, roots))

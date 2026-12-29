@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1] / "skills" / SKILL
 class Skill:
     """Compile identifiers from a trusted package, never from paths in session data."""
 
-    def __init__(self, root):
+    def __init__(self, root, *, validate=False):
         self.names = (root.name,)
         if root.name == SKILL:
             self.names += ("oss-contribution-collaboration",)
@@ -29,9 +29,16 @@ class Skill:
         self.alternate_body = None
         heading = r"(?P<title>^# [^\r\n<]+)"
         self.headings = {
-            p.stem: p.read_text(encoding="utf-8").splitlines()[0]
+            p.stem: p.read_text(encoding="utf-8").partition("\n")[0]
             for p in (root / "references").glob("*.md")
         }
+        if validate:
+            linked = set(re.findall(r"\]\(references/([^/#)]+)\.md(?:#[^)]*)?\)", main))
+            if linked - self.headings.keys():
+                raise ValueError("Missing linked reference guide")
+            if not all(title.strip() for title in self.headings.values()):
+                raise ValueError("Expected a title for each reference guide")
+        self.headings = {k: v for k, v in self.headings.items() if v.strip()}
         self.injection = re.compile(
             r"^\s*<skill>\s*<name>(" + names + r")</name>\s*(?:<path>[^<]*</path>\s*)?"
             r"---\s+name:\s*\1\s+.*?" + heading + r".*?</skill>\s*$",
@@ -68,10 +75,10 @@ class Skill:
         )
 
 
-def catalog(skills_dir):
+def catalog(skills_dir, *, validate=True):
     """Read one version of the available packages and guide headings."""
     skills = {
-        path.parent.name: Skill(path.parent)
+        path.parent.name: Skill(path.parent, validate=validate)
         for path in sorted(Path(skills_dir).glob("*/SKILL.md"))
     }
     if not skills:
@@ -83,7 +90,7 @@ def package_index(skills):
     return {name: spec for spec in skills.values() for name in spec.names}
 
 
-SKILLS = catalog(ROOT.parent)
+SKILLS = catalog(ROOT.parent, validate=False)
 PACKAGES = package_index(SKILLS)
 HEADINGS = SKILLS[SKILL].headings
 

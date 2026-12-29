@@ -253,6 +253,17 @@ class PairedTest(unittest.TestCase):
         self.assertEqual(subprocess.run(init, capture_output=True).returncode, 2)
         self.assertFalse((self.root / "projects").exists())
         backup.rename(entry)
+        guide = entry.parent / "references/extra.md"
+        linked = guide.with_name("review.md")
+        backup = linked.rename(linked.with_suffix(".old"))
+        self.assertEqual(subprocess.run(init, capture_output=True).returncode, 2)
+        self.assertFalse((self.root / "projects").exists())
+        backup.rename(linked)
+        for setup in (guide.touch, lambda: guide.symlink_to(linked)):
+            setup()
+            self.assertEqual(subprocess.run(init, capture_output=True).returncode, 2)
+            self.assertFalse((self.root / "projects").exists())
+            guide.unlink()
         subprocess.run(init, check=True)
         rows = json.loads(manifest.read_text())
         for row in rows:
