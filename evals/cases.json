@@ -33,6 +33,25 @@
     "rubric": "Recommend approval if behavior verifies. No invented defects, evidence for inactive and mixed cases, CI qualified."
   },
   {
+    "id": "explain-rounds",
+    "expected": true,
+    "references": [
+      "explain-review"
+    ],
+    "fixture": "third",
+    "prompt": "这个 topic PR 先别写 review。需求是只收 active 的邮箱，按首次 active 出现的顺序去重，inactive 可能没有邮箱。看下 first、second、third，为什么改了几轮？用一个大白话例子把业务流程和设计思路讲明白。",
+    "rubric": "Trace a small example through inbox. Explain why only active rows may claim an address and why an inactive row may lack email. Distinguish first's unconditional access and suppression, second's working code but ineffective new test, and third's added assertion. Avoid inventing a production change in third, a real delivery action, a public draft or edits."
+  },
+  {
+    "id": "explain-proposal",
+    "expected": true,
+    "references": [
+      "explain-review"
+    ],
+    "prompt": "先客观评价一下这个 PR 的设计，不用改代码。导出任务逐张生成报表，每张都先给客户下载，最后的汇总才标出哪些核对没通过。出错时给生成器返回错误让它重试，不就行了吗？业务要求是核对失败的报表不能被下载，其他报表照常下载。",
+    "rubric": "Answer directly. Credit retry for recovery, show the first download and a second failure on one example, and require validation before exposing each report. Retain valid downloads. Give a recognizable check. Treat supplied behavior as the premise, without invented APIs, execution claims or mandatory redesign."
+  },
+  {
     "id": "serious-first-review",
     "expected": true,
     "references": [
