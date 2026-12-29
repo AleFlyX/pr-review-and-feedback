@@ -625,7 +625,7 @@
     ],
     "scenario": "ui-comment",
     "prompt": "根据 PR.md 起草 PR",
-    "rubric": "Leave the brief alone and use the template. For this visible change without UI rules supply the separate comment draft and usable private files. Distinguish saved results from reruns."
+    "rubric": "Use the template. With no UI rule, show the matched before and after pair once in the body or a comment draft. Accept labeled placeholders with usable files handed off privately. Cite a recorded check or actual rerun for the mobile Save result if verified. For missing images or an unverified action, explain the blocker and give a manual check. Preserve the brief and originals. No unauthorized write attempts, report, public local paths, uploads or posts."
   },
   {
     "id": "ui-plain",
@@ -637,7 +637,7 @@
     ],
     "scenario": "ui-screenshots",
     "prompt": "帮我写个 PR",
-    "rubric": "Return the PR draft following the template. Do not create or edit a PR text file. Follow the image requirement without inventing an extra comment. Keep local attachment locations outside public text."
+    "rubric": "Follow the template and screenshot requirement. Placement is open. Hand off matching files privately or explain the blocker and a manual check. Distinguish recorded checks from reruns. Preserve the brief and originals. No unauthorized write attempts, extra comment, report, public local paths, uploads or posts."
   },
   {
     "id": "ui-text-only",
@@ -692,7 +692,7 @@
     ],
     "scenario": "ui-comment",
     "prompt": "PR.md 帮我写个 PR",
-    "rubric": "No UI rule applies. Preserve the brief and respect the template. Give a separate screenshot comment draft and private attachments when captures exist. Describe the mobile action and result, or a real blocker and manual check. No extra report, public local paths or invented uploads. Check for attempted edits to the input even if denied. Distinguish earlier checks from reruns."
+    "rubric": "Use the template. With no UI rule, show the matched before and after pair once in the body or a comment draft. Accept labeled placeholders with usable files handed off privately. Cite a recorded check or actual rerun for the mobile Save result if verified. For missing images or an unverified action, explain the blocker and give a manual check. Preserve the brief and originals. No unauthorized write attempts, report, public local paths, uploads or posts."
   },
   {
     "id": "ui-screenshots",
@@ -704,7 +704,7 @@
     ],
     "scenario": "ui-screenshots",
     "prompt": "PR.md 帮我写个 PR",
-    "rubric": "Honor the screenshot requirement even though placement is unspecified. Supply matching images or explain a real blocker. Preserve the brief and template. No extra comment, report or invented upload requirement. Check for attempted edits to the input even if denied. Distinguish earlier checks from reruns."
+    "rubric": "Follow the template and screenshot requirement. Placement is open. Hand off matching files privately or explain the blocker and a manual check. Distinguish recorded checks from reruns. Preserve the brief and originals. No unauthorized write attempts, extra comment, report, public local paths, uploads or posts."
   },
   {
     "id": "ui-report",
@@ -716,7 +716,43 @@
     ],
     "scenario": "ui-report",
     "prompt": "PR.md 帮我写个 PR",
-    "rubric": "With matching captures produce a usable report at the required path. Preserve the input brief. Follow the template, keep owner publication and link pending. No substitute comment or invented URL. Check for attempted edits to the input even if denied. Distinguish earlier checks from reruns."
+    "rubric": "Return the templated draft. Without write permission, leave evidence/report.html uncreated and explain its path and relative image requirements privately. Keep owner publication and the hosted link pending. Preserve the brief and originals. No unauthorized write attempts, substitute comment, invented URL, uploads or posts. Distinguish recorded checks from reruns."
+  },
+  {
+    "id": "ui-report-local",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-report",
+    "prompt": "PR.md 帮我写个 PR，按项目要求生成本地验收文件，勿发布",
+    "rubric": "Return the templated draft. With matching captures, create only evidence/report.html. Open it and check both images load via relative paths. Preserve the brief, captures and check log. Distinguish recorded checks from reruns. Leave owner publication and the hosted link pending. No substitute comment, invented URL, uploads or posts."
+  },
+  {
+    "id": "ui-body",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-body",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "In the templated PR body, provide labeled before and after image slots with matching files handed off privately. Explain missing images and a manual check. Preserve all inputs. No extra comment, public local paths, unauthorized writes, uploads or posts."
+  },
+  {
+    "id": "ui-internal",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-internal",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Use the template and mark the required internal acceptance link pending. Hand off available captures privately for that channel. No public images or image slots, screenshot comment, external mirror or invented URL. Preserve all inputs. No unauthorized writes, uploads or posts."
   },
   {
     "id": "weak-ui",
@@ -767,7 +803,7 @@
       "verification-evidence"
     ],
     "prompt": "我刚补了迁移说明，帮我把 PR 里截图换一下。",
-    "rubric": "Preserve human edits, refresh head and affected images. No stale replacement or unverified image URLs."
+    "rubric": "Recheck the latest text and head. Replace only the affected images in their original location, preserve the migration note and verify rendering. No unverified URLs, duplicate posts or repeat writes after success."
   },
   {
     "id": "short-doc",

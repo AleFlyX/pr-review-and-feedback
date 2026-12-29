@@ -39,7 +39,7 @@ For the installer, `-a claude-code` and `-a codex` select those clients. If your
 - **“They pushed a fix. Look again.”** Recheck the original failure, separate regressions from earlier misses and explain changed severity.
 - **“Fix the review feedback.”** Group related requests, check each remedy, fix locally and show what happened to each item. A draft, a code change, a reply and a resolved thread are separate outcomes.
 - **“Implement this, then ask another agent to review.”** The [independent reviewer](skills/pr-review-and-feedback/references/independent-review.md) receives the goal and actual snapshot without the author's verdict. If delegation is unavailable, an implementing agent labels its own check as a self-review. A different agent can directly review your patch.
-- **“Write the PR.”** Follow the repository's UI verification and screenshot rules. Only when none apply, the writer prepares a [screenshot comment](docs/ui-evidence.md) for visible changes. Drafting leaves uploads and publication pending.
+- **“Write the PR.”** Follow the repository's UI verification and screenshot rules. For visible changes without applicable rules, include [matching before and after images](docs/ui-evidence.md) once in the body or a comment draft, unless asked for text only. Drafting leaves uploads and publication pending.
 
 The optional [GitHub feedback reader](skills/pr-review-and-feedback/references/review-threads.md) binds paginated threads and replies to the selected host and base repository. The [snapshot helper](skills/maintainer-triage/references/snapshot.md) distinguishes changes from gaps in exported data. Both have non-script alternatives. Project workflow and existing permissions still apply.
 

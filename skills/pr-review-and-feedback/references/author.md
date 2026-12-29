@@ -15,7 +15,7 @@ Use [Code quality](code-quality.md) for risks in the touched paths, including th
 
 ## UI changes
 
-Follow applicable project UI rules. For local verification, keep evidence private. When preparing a visible PR, only if no rules apply, draft one screenshot comment unless the user limits the deliverable. If comments are unavailable, supply the evidence privately. For nonvisual behavior use an appropriate functional check.
+Keep local evidence private. Test nonvisual behavior directly. Follow project UI rules and respect text-only requests. For a new PR draft with visible changes, if you confirm no rules apply, include matched before/after screenshots once in the body or a comment draft. If rules or comments are unavailable, hand off privately. Replace images in place.
 
 ## Check the right snapshot
 

@@ -31,6 +31,11 @@ UI_RULES = {
         "The release owner publishes it on the project acceptance site after approval. "
         "The PR must link the hosted round. Do not post an image comment."
     ),
+    "ui-body": "Embed before and after screenshots in the PR body. No image comments.",
+    "ui-internal": (
+        "Use only an internal acceptance link for UI evidence. "
+        "No images in the PR body or comments."
+    ),
 }
 BOOKINGS = ("booking", "booking-guarded")
 ATTENDANCE = ("attendance", "attendance-export")

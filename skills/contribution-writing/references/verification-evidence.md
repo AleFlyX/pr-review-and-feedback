@@ -1,35 +1,26 @@
 # Show the behavior that changed
 
-Match the evidence to the claim and the reviewed revision. Keep local paths, private links and sensitive details out of public text.
+Keep local paths, private links and sensitive details out of public text. For a reuse question alone, assess the evidence and stop.
 
 ## Establish what was verified
 
-- Inspect available attachments, CI artifacts and outputs named by the project's checks. Look inside relevant output directories directly, even if ignored by version control. A failed rerun can coexist with useful earlier evidence.
-- Check the revision, inputs and state shown. An old image can illustrate a baseline. It cannot establish the current result. For fresh captures, use comparable conditions. Inspect the image when possible.
-- Distinguish what an image shows from what an interaction test proves. For nonvisual behavior use a functional check. If blocked, explain the gap and give a repeatable manual check.
+- Inspect attachments, CI artifacts and check outputs, including ignored directories. Preserve originals. Verify link access for the audience.
+- Check each image against the relevant revision and claim. Reuse valid captures. Compare the same view, data and viewport. If feasible and authorized, capture missing states and inspect the results.
+- Screenshots show visible states. Verify actions, persistence and nonvisual behavior with appropriate interaction or functional checks.
 
 ## Deliver UI evidence
 
-For a visible PR or MR draft, inspect the instructions and the template before choosing a destination.
+Check the target branch's instructions and template. For text-only requests give just text and flag unmet requirements. Keep replacements at their original destination. Use [description sync](description-sync.md) for body edits.
 
 | What you verified | What to deliver |
 | --- | --- |
-| Any project UI rule, even just “attach screenshots” | Follow that rule. Omit additional comments unless requested. |
-| No applicable UI rule | Include a separate, paste-ready screenshot comment alongside the PR draft. |
-| Rules inaccessible | State the gap and offer the available evidence privately. |
+| Project UI rule | Follow its format, location and audience. “Attach screenshots” alone needs no extra comment or report. Never mirror restricted evidence publicly. |
+| Confirmed no UI rule | For a new PR or MR draft with visible changes, include matched before/after screenshots once in the body or a paste-ready comment. |
+| Rules or comments inaccessible | Explain the limitation and hand off available evidence privately. |
 
-Respect text-only requests. If they conflict with a project requirement, flag the unmet step. If comments are unavailable, hand off privately. Keep replacements at their original destination. Use [description sync](description-sync.md) for body edits.
+For local images, label placeholders in the draft and privately map each to a usable file (e.g. Before → `captures/original.png`, After → `captures/updated.png`). If an image is missing, say which one, why, how to check manually and what remains to do.
 
-Example for a PR with no UI rules and existing local captures
-
-> **Comment draft**
-> At narrow widths the dialog now fits on screen. Both actions are visible.
-> Before — attach the original image here. After — attach the updated image here.
-
-**Private handoff outside the draft**
-Attach `captures/original.png` and `captures/updated.png` respectively. The supplied test log confirms keyboard navigation. I did not rerun it.
-
-If images are missing, state the blocker and a manual check. Never claim an attachment or upload you cannot verify. Upload or post only within authorization. Verify published images and check for prior success before retrying.
+If a report is required, draft-only permission means naming its path and pending steps without writing it. With permission to create that report and matching captures, generate it there and verify the images load. Check upload and posting permissions separately. Verify published media before claiming success or retrying.
 
 ## Other evidence
 

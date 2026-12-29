@@ -62,23 +62,23 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 
 If a client lists only names or often misses a route, name the skill directly or adapt this rule in your project's instructions. Keep only the installed entries. Measure guided runs separately. Nothing in this example grants permission to write externally.
 
-> Use the matching installed skill and its task guide. For technical PR reviews and feedback fixes, use pr-review-and-feedback. For PR or issue writing, description checks and author replies, use contribution-writing. Preserve source files unless the user explicitly names an output. For visible PR drafts, follow project UI rules. Only if none apply, prepare a screenshot comment unless the user wants text only. For review queues, earlier batches and CI status, use maintainer-triage. Skip plain translation and unrelated coding.
+> Use the matching installed skill and its task guide. For technical PR reviews and feedback fixes, use pr-review-and-feedback. For PR or issue writing, description checks and author replies, use contribution-writing. Preserve source files unless the user explicitly names an output. For visible PR drafts, follow project UI rules. When none apply, include before and after images once in the body or a comment draft unless the user wants text only. For review queues, earlier batches and CI status, use maintainer-triage. Skip plain translation and unrelated coding.
 
 短句漏触发时，可以显式点名，或只把已安装的部分写入项目指引。以下示例无需反复粘贴给 Agent。
 
-> 技术评审、复审和修复评审意见用 `pr-review-and-feedback`。写 PR、Issue、核对描述或替作者回复用 `contribution-writing`。起草时默认在回复中交稿，只有用户指定输出才编辑文件。起草可视改动的 PR 时，遵循仓库 UI 规范。确认没有相关规范且用户没有要求纯文字时，再单独准备带图评论。待审列表、上批变化和 CI 状态用 `maintainer-triage`。只翻译或进行无关编码时跳过。
+> 技术评审、复审和修复评审意见用 `pr-review-and-feedback`。写 PR、Issue、核对描述或替作者回复用 `contribution-writing`。起草时默认在回复中交稿，只有用户指定输出才编辑文件。起草可视改动的 PR 时，遵循仓库 UI 规范。确认没有相关规范且用户没有要求纯文字时，在正文或评论稿中选一处放同场景前后图。待审列表、上批变化和 CI 状态用 `maintainer-triage`。只翻译或进行无关编码时跳过。
 
 If a client repeatedly edits the brief, try this writing-specific instruction in the client's guidance and retest in a disposable copy. The [small pilot](pilot.md) found that it helped preserve the brief but did not guarantee complete delivery.
 
 > For PR and MR drafting, use contribution-writing. Return the draft in the reply. Preserve source files unless the user explicitly designates an output file.
 >
-> Check existing evidence before rerunning anything. In a checkout, list the actual output directories named by the checks, including ignored files. Keep local attachment paths and the source of prior results in a private note outside the paste-ready text. For visible PR drafts, follow any existing UI rules without adding an extra comment. Only if there are none, prepare a separate screenshot comment unless the user wants text only.
+> Check existing evidence before rerunning anything. In a checkout, list the actual output directories named by the checks, including ignored files. Keep local attachment paths and the source of prior results in a private note outside the paste-ready text. For visible PR drafts, follow any existing UI rules without adding an extra comment. If there are none, offer matched before and after images once in the body or a comment draft. Respect text-only requests.
 
 中文版本可按需放入客户端指引。只读权限可从工具层阻止改写输入，提示词无法提供同样的保证。
 
 > 起草 PR 或 MR 用 `contribution-writing`。直接在回复里交稿，只有用户明确指定输出文件时才写文件。
 >
-> 复跑前先核对已有证据。若有本地仓库，直接查看检查脚本指定的输出目录，包括被忽略的文件。把本地附件路径和已有结果来源留在可复制文稿之外，单独交给用户。起草可视改动的 PR 时遵循已有 UI 规范，不额外加评论。只有确认没有相关规范且用户没限定纯文字时，才另备一条带图评论。
+> 复跑前先核对已有证据。若有本地仓库，直接查看检查脚本指定的输出目录，包括被忽略的文件。把本地附件路径和已有结果来源留在可复制文稿之外，单独交给用户。起草可视改动的 PR 时遵循已有 UI 规范，不额外加评论。确认没有相关规范且用户没限定纯文字时，正文或评论稿选一处放前后图。
 
 ## Optional tools and evaluation
 

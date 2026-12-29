@@ -38,7 +38,7 @@ npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 - **“他改了，再看下。”** 优先核对原问题，分清这轮引入和上轮漏检。提高阻断等级需要新证据。
 - **“把这些 Review 意见修一下。”** 把同一原因的反馈合并处理，保留每个出处和不同建议，按请求修复并验证。代码已改、已推送、已回复、已关闭分别确认。
 - **“落地这个 PR，然后派一个子 Agent 独立评审。”** [独立评审者](../skills/pr-review-and-feedback/references/independent-review.md) 应拿到需求、适用规范、版本和实际改动，避免预设结论。实现者自己再看才叫自查。你写的补丁交给另一个 Agent，它可以直接做外部评审。
-- **“帮我写个 PR。”** 界面改动按仓库的 UI 验收或截图规范处理。只有仓库没有相关规定时，才主动准备一条[带图评论](ui-evidence.md)。写草稿时不会自动上传或发布。
+- **“帮我写个 PR。”** 界面改动按仓库的 UI 验收或截图规范处理。确认没有相关规定且用户未限定纯文字时，主动准备[同场景前后图](ui-evidence.md)，正文或评论稿任选一处。写草稿时不会自动上传或发布。
 
 需要全量反馈时，可指定主机和目标仓库，使用[只读 GitHub 采集器](../skills/pr-review-and-feedback/references/review-threads.md)。要区分队列变化和看不到某个字段，可以使用[本地快照比较器](../skills/maintainer-triage/references/snapshot.md)。两个辅助脚本都可选，也可以直接给助手提供导出数据或补丁。
 

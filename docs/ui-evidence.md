@@ -2,15 +2,15 @@
 
 [Start](../README.md) · [中文首页](zh-CN.md) · [Task guide](routing.md) · [Agent instructions](../skills/contribution-writing/references/verification-evidence.md)
 
-Follow the repository's UI verification and screenshot rules. A rule still applies even if it leaves the placement of images open. For a visible PR or MR draft with no applicable rules, prepare a screenshot comment like the one below.
+Follow the repository's UI verification and screenshot rules. A rule still applies even if it leaves the placement of images open. For a new visible PR or MR draft with no applicable rules, include a matched pair like the one below in the body or a comment draft. Keep replacements in place.
 
-界面改动先看仓库规范。即使仓库只写了“请附截图”，也按这条要求处理，无需额外发评论。仅在起草可视改动的 PR 或 MR 且确认没有相关规定时，才主动准备下面这样的带图评论。
+界面改动先看仓库规范。即使仓库只写了“请附截图”，也按这条要求处理，无需额外发评论。新起草可视改动的 PR 或 MR 时，若确认没有规定，主动准备下面这样的前后图。正文或评论稿选一处，换图沿用原位置。
 
 Respect text-only requests. If rules are inaccessible, report the gap. For a draft, keep the images private and separate from the text. Upload and post only when authorized. If screenshots are unavailable, explain the gap and give a manual check.
 
 只要文字时按要求交付。查不到规范时说明限制。起草时把本地图片和可复制的文字分开，获得授权后再上传、发布。暂时无法截图时，说明原因和手动验证方法。
 
-## A screenshot comment · 带图评论示例
+## Before and after · 前后对照示例
 
 **Reading list at 390 × 520** · Chromium · synthetic data
 
@@ -26,7 +26,7 @@ The browser checked the tap target at the button's center, then clicked it on th
 
 ## Reproduce locally
 
-These are captures from the [example page](../evals/fixtures/ui/index.html). The [browser check](../evals/fixtures/ui/check-ui.cjs) renders the Git versions directly. The screenshots in this document use relative links to images already in this documentation. A real PR comment needs attachments or reachable image URLs.
+These are captures from the [example page](../evals/fixtures/ui/index.html). The [browser check](../evals/fixtures/ui/check-ui.cjs) renders the Git versions directly. The screenshots in this document use relative links to images already in this documentation. A real PR or comment needs attachments or reachable image URLs.
 
 From the clone root, create a fresh project with Git, Python 3.10+ and a POSIX shell.
 

@@ -14,7 +14,7 @@ description: "Use when drafting or updating PRs, MRs, issues, author replies or 
 | “把 notes.md 改成正文” | Rewrite that file. |
 | “保存到 draft.md” | Write only the requested output. |
 
-For a chat draft, skip all editing tools. Check authorization separately for publication and evidence capture.
+For a draft alone, skip editing tools. Check existing permission separately for capture, file writes, uploads and posting.
 
 ## Choose the task
 
@@ -22,13 +22,13 @@ For a chat draft, skip all editing tools. Check authorization separately for pub
 - [Issue or proposal](references/issue.md) — check the intake route and related work.
 - [Author reply](references/review-reply.md) — answer the reviewer using the verified facts. Investigate a disputed claim first.
 - [Check or update an existing description](references/description-sync.md) — preserve human edits. Check affected evidence when behavior changed.
-- [Prepare or replace evidence](references/verification-evidence.md) — locate existing attachments and their intended audience. For a replacement, verify the exact body or comment to edit.
+- [Prepare or replace evidence](references/verification-evidence.md) — check the audience. Replace images in the original body or comment.
 
-## Deliver a visible PR
+## Drafts for visible changes
 
-- Check existing captures and the recorded interaction before proposing a rerun. Look inside ignored output directories. Credit supplied results.
-- Follow any project UI rule. Only when you confirmed there is none, draft a separate screenshot comment unless the user wants text only.
-- Keep local paths out of every public block. End privately with the actual attachment files or the reason they are unavailable.
+- Check captures and recorded interactions, including ignored outputs, before rerunning. Credit supplied results.
+- Honor text-only requests. Follow project UI rules. If you confirm none apply, include matched before/after screenshots once in the new PR body or a comment draft.
+- Keep local paths private. Hand off files separately or explain what's missing and how to verify it.
 
 ## Before sending
 

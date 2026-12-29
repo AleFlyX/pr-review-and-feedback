@@ -2,7 +2,7 @@
 
 Read the supplied brief. Check the target's contribution guide, applicable directory instructions, title convention and matching PR template, including hidden directories.
 
-**Before rerunning a UI check**, find its output directory and list it directly, even if ignored. Check existing images and results against both revisions. Follow [Verification evidence](verification-evidence.md). A missing browser or dependency today says nothing about captures already available.
+For visible changes, follow [Verification evidence](verification-evidence.md). **Before rerunning a UI check**, list its output directory directly, even if ignored. Check saved images and results against both revisions.
 
 ## Establish the contribution
 
@@ -31,7 +31,7 @@ Example for the middle of a series
 
 Give a paste-ready title and body with the required headings. Distinguish supplied checks from your own runs. Mark any gaps.
 
-界面改动按仓库要求交付。确认没有相关规定且用户没要求纯文字时，单独给出可直接粘贴的截图评论。正文和评论都只留公开可用的链接或图片占位。最后单列给用户的附件清单，标明每个占位对应的实际文件。
+界面改动按目标项目要求交付。新起草时，若确认无规定且用户未限定纯文字，主动给出同场景前后图，放在正文或评论稿一处即可。公开稿只用可公开的链接或明确占位，私下交接对应文件。缺图时说明原因和复验步骤。
 
 If authorized to create a PR, first check for an existing one on the same base and head. Use [description sync](description-sync.md) to update an existing PR within scope.
 

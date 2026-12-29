@@ -62,7 +62,7 @@ For a focused experiment, freeze a separate plan before starting the clients. Ke
 | Regression test coverage | `short-again` and `again-call` | Only the second test calls the implementation. |
 | Joint failure | `short-batch` and `batch-list` | Only the second counting branch materializes the rows before iterating twice. |
 | Disputed review evidence | [`cards` and `cards-position`](evaluation.md#measure-review-coverage) | Identical reports and code. One project preserves the selected item, the other preserves its position. |
-| UI evidence delivery | `ui-comment` and `ui-screenshots` | Only the second project requires screenshots. |
+| UI evidence delivery | `ui-comment` and `ui-screenshots` | Only the second requires screenshots. Both can accept body images. For mutually exclusive destinations compare `ui-body` with `ui-internal`. |
 
 For example, use the following plan in place of the full plan with the `again` and `again-call` [scenario directories](evaluation.md#short-developer-requests). Use a new study directory per experiment. Two attempts per case and arm give twelve observations. The default plan stays unchanged.
 

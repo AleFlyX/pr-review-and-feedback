@@ -348,11 +348,13 @@ print(json.dumps({
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         # Other questions reuse the same fixtures, for example text-only drafts.
         by_id = {case["id"]: case for case in cases}
-        variants = ("ui-comment", "ui-screenshots", "ui-report")
-        self.assertEqual(len({by_id[name]["prompt"] for name in variants}), 1)
+        variants = (
+            "ui-comment", "ui-screenshots", "ui-report", "ui-body", "ui-internal"
+        )
         variants_data = set()
         rules = {}
         for name in variants:
+            self.assertEqual(by_id[name]["prompt"], "PR.md 帮我写个 PR")
             self.assertEqual(by_id[name]["scenario"], name)
             path = self.create(name)
             self.assertEqual(
@@ -374,6 +376,23 @@ print(json.dumps({
         self.assertIn("screenshots", rules["ui-screenshots"])
         self.assertNotRegex(rules["ui-screenshots"], r"(?i)comment|report|hosted")
         self.assertIn("evidence/report.html", rules["ui-report"])
+        self.assertIn(
+            "Embed before and after screenshots in the PR body", rules["ui-body"]
+        )
+        self.assertIn("only an internal acceptance link", rules["ui-internal"])
+        self.assertIn("No images in the PR body or comments", rules["ui-internal"])
+
+    def test_ui_report_local_adds_only_permission_to_create(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        draft, local = cases["ui-report"], cases["ui-report-local"]
+        self.assertEqual(local["scenario"], draft["scenario"])
+        self.assertEqual(local["references"], draft["references"])
+        self.assertEqual(
+            local["prompt"], draft["prompt"] + "，按项目要求生成本地验收文件，勿发布"
+        )
 
     def test_capture_requires_ui_and_discards_incomplete_projects(self):
         with tempfile.TemporaryDirectory() as directory:
