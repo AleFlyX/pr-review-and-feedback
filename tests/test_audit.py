@@ -1070,6 +1070,31 @@ class EvaluationTest(unittest.TestCase):
                 )
                 self.assertIsNone(score["quality"])
 
+    def test_follow_up_split_allows_writer_but_requires_both_review_guides(self):
+        main = (audit.ROOT / "SKILL.md").read_text(encoding="utf-8")
+        for missing, peer in (
+            ([], WRITER),
+            (["review"], WRITER),
+            (["follow-ups"], WRITER),
+            ([], TRIAGE),
+        ):
+            with self.subTest(missing=missing, peer=peer):
+                guides = [g for g in ("review", "follow-ups") if g not in missing]
+                paths = " ".join(f"references/{g}.md" for g in guides)
+                log = session(
+                    call(f"cd /private/{NAME} && cat SKILL.md {paths}"),
+                    output(main + "\n".join(audit.HEADINGS[g] for g in guides)),
+                    call(f"cat /private/{peer}/SKILL.md", "peer"),
+                    output(sample_body(peer), "peer"),
+                )
+                row = self.run_case("follow-up-split", log, quality=True, mode="guided")
+                result = self.cli([row], "--strict", "--require-current")
+                unexpected = [TRIAGE] if peer == TRIAGE else []
+                self.assertEqual(result.returncode, int(bool(missing or unexpected)))
+                trial = json.loads(result.stdout)["guided"]["cases"][0]
+                self.assertEqual(trial["missing"], missing)
+                self.assertEqual(trial["unexpected_skills"], unexpected)
+
     def test_target_package_and_co_installed_peers(self):
         case = {
             "id": "queue",

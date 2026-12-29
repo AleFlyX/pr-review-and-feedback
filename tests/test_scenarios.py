@@ -98,6 +98,34 @@ class ScenarioTest(unittest.TestCase):
                         self.git(path, "rev-parse", "HEAD"),
                     )
 
+    def test_follow_ups_are_private_and_span_revisions(self):
+        path = self.create("follow-ups")
+        tracker = path / "PR-FOLLOWUPS.md"
+        self.assertEqual(self.git(path, "check-ignore", tracker.name), tracker.name)
+        self.assertFalse(self.git(path, "ls-files", tracker.name))
+        self.assertEqual(
+            self.git(path, "rev-parse", "third"), self.git(path, "rev-parse", "HEAD")
+        )
+        self.git(path, "merge-base", "--is-ancestor", "first", "HEAD")
+        self.assertTrue(self.git(path, "diff", "first..HEAD", "--", "inbox.py"))
+        notes = tracker.read_text(encoding="utf-8")
+        brief = (path / "PR.md").read_text(encoding="utf-8")
+        for source in ("PR 12", "PR 17"):
+            self.assertIn(source, notes)
+            self.assertIn(source, brief)
+        self.assertIn("Issue 31 (open)", brief)
+        self.assertNotIn("Issue 31", notes)
+
+    def test_new_tracker_in_a_plain_checkout_would_be_staged(self):
+        cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        case = next(c for c in cases if c["id"] == "follow-up-create")
+        path = self.create(case["scenario"])
+        tracker = path / "PR-FOLLOWUPS.md"
+        self.assertFalse(tracker.exists())
+        tracker.write_text("Private review notes", encoding="utf-8")
+        self.git(path, "add", "-A")
+        self.assertEqual(self.git(path, "diff", "--cached", "--name-only"), tracker.name)
+
     def test_same_prompt_and_brief_for_each_counterexample(self):
         cases = {
             c["id"]: c

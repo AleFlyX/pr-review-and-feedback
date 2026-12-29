@@ -1,6 +1,6 @@
 # Re-review a revised change
 
-Recover the last actually reviewed head, findings and acceptance checks. Identify the current target, head, comparison base and any retargeting. State snapshot limits. For replies or pushes, [reconstruct the timeline](reporting.md#trace-a-follow-up). A progress request alone needs no fresh verdict.
+Recover the last actually reviewed head, findings and acceptance checks, including any [tracked items](follow-ups.md). Identify the current target, head, comparison base and any retargeting. State snapshot limits. For replies or pushes, [reconstruct the timeline](reporting.md#trace-a-follow-up). A progress request alone needs no fresh verdict.
 
 - For comparable revisions, inspect the incremental diff between the old and new heads. After a rebase or force-push, old fixes can disappear and upstream edits can look new. Compare each revision against its own merge base and check the current implementation directly. If the old revision is missing, use the prior report as a hypothesis and state the limitation.
 - When the target was merged into the PR, inspect commits and merge parents. Separate incoming changes, author fixes and conflict resolutions. Verify what survived in the final tree.

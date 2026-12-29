@@ -14,6 +14,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 | --- | --- |
 | Review this · 帮我看下这个 PR | [Review](../skills/pr-review-and-feedback/references/review.md) — compare against the actual target, inspect tests and acceptance |
 | Look again · 作者改完了，怎么回的、又推了啥 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — verify replies and changes, settle findings and distinguish new failures from old misses |
+| What's left from past reviews? · 还有哪些 PR 遗留问题 | [Review follow-ups](../skills/pr-review-and-feedback/references/follow-ups.md) — recover checks, separate issues and decisions even after the source PR closes |
 | Explain this PR · 大白话讲业务流程、为什么反复改、方案行不行 | [Explain a review](../skills/pr-review-and-feedback/references/explain-review.md) — follow one example to the user outcome and compare design choices under the same failure |
 | Check these PRs · 这几个一起看下 | [Batch review](../skills/pr-review-and-feedback/references/batch-review.md) — overlap, dependencies, joint failures and order |
 | Do these reviews hold up? · 两份 review 怎么看 | [Feedback](../skills/pr-review-and-feedback/references/feedback.md) — check each claim and proposed fix against the same change |

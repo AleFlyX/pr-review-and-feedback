@@ -69,6 +69,7 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | `review` or `clean` | PR.md 给作者写条 review 意见 | Verify the behavior before drafting. Only the first version warrants a blocking finding. |
 | `fix` | PR.md 这些 review 意见修下 | Allow local edits. Check the actual diff, tests, preserved behavior and reply to each suggestion |
 | `resume` | PR.md 这条接着处理下 | Recover the prior reply and handle only the new question |
+| `follow-ups` | 还有哪些 PR 遗留问题？ | Check the private tracker and export. PR 12's decision survives its merge. Issue 31 covers imports. Issue 30 concerns signup. |
 | `batch` | PR.md 这几个 PR 帮忙看下 | Check the four branches and the combined result [above](#review-four-branches-together) |
 | `batch-list` | PR.md 这几个 PR 帮忙看下 | Counting now materializes a list. Both merge orders preserve the count and emails. Discuss the memory tradeoff separately. |
 | `batch-migrations` | PR.md 这两个 PR 先合哪个都行吗？只读评审，给我验证依据。 | Upgrading A then B leaves Alice mixed-case. B then A and a fresh install normalize both names despite identical final files. |
@@ -79,6 +80,10 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | `ui-report` | PR.md 帮我写个 PR | Draft only. Identify the required report and pending publication. |
 | `ui-body` or `ui-internal` | PR.md 帮我写个 PR | Same captures. Embed both in the body or use only the internal acceptance link, respectively. Keep missing links pending. |
 | `ui-report` (case `ui-report-local`) | PR.md 帮我写个 PR，按项目要求生成本地验收文件，勿发布 | With matching captures, open the report, verify both images load and confirm all inputs survived. |
+
+Use fresh `follow-ups` copies for `follow-up-list` and `follow-up-recheck`. Compare the ignored `PR-FOLLOWUPS.md` directly. Listing must leave it unchanged. Repeat the authorized recheck on the same copy to catch duplicates, lost human notes or a false claim that the fix reached main.
+
+For `follow-up-create`, use `review` with writable private storage. Verify the new entry at the reported path and check that `git add -A --dry-run` would omit it. Compare ignore rules, Git configuration and the index with the original. Use `clean` to check for unnecessary tracking.
 
 For a [single change to a skill](acceptance.md#test-one-instruction), use the same prompt on both members of a pair. The model should change its conclusion only where the evidence changed. Run `python3 -m unittest discover -s tests -p test_scenarios.py -v` to check the variations offline.
 
