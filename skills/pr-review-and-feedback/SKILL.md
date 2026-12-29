@@ -10,7 +10,7 @@ Use the user's language, intent, prior task and revisions. Review and drafting a
 
 ## Choose the task
 
-Read the matching guide. Reuse verified evidence.
+Read the task guide. Open others only for unresolved questions.
 
 - “能合吗” → [Review](references/review.md) as an outside reader, even for your own PR.
 - Multiple changes → [Batch review](references/batch-review.md). Check value, overlap, dependencies and joint behavior. Give a safe order or explain why none works.
