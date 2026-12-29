@@ -13,8 +13,8 @@ When a condition decides the case, calculate the operands on the supplied input.
 
 ## Judge the request
 
-Check the remedy against the failure and a working case it could break. If reviewers propose different fixes, choose an input that separates their effects. An accurate observation can support a bad recommendation. A faulty example can point to a real bug.
+Check the remedy against the failure and a working case it could break. Compare competing fixes on an input that separates them. If the diagnosis holds but the remedy fails, show the counterexample, suggest a safer alternative and give a check for both cases. A faulty example can still reveal a real bug.
 
-Lead with the action and evidence for each distinct cause. Keep unresolved conditions explicit, name the smallest check or decision needed and continue independent work. Correct earlier claims plainly. Protect private evidence.
+Lead with the action and evidence for each cause. Investigate first. State any gaps and the smallest check that would settle them. Ask only about missing facts or decisions that change the answer. Continue independent work. Correct earlier claims plainly. Protect private evidence.
 
 Implement only verified, requested changes. For multiple requests, linked discussions or resumed work, [track each source](review-threads.md) through verification and follow-up.

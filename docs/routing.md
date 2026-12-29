@@ -2,13 +2,17 @@
 
 [English](../README.md) · [中文首页](zh-CN.md) · [UI evidence / 截图示例](ui-evidence.md) · [Testing / 评测](evaluation.md)
 
-Start with a PR link, branch or patch and your usual short request. The agent opens the relevant guides. You only need the file links below when checking what a workflow covers or troubleshooting a missed route.
+Start with a PR link, branch or patch and your usual short request. The agent reads the task guide and consults others as needed. When you switch tasks, it carries forward verified evidence and rechecks affected facts if the revision changes. Each action stays within its existing permissions.
 
-给出 PR 链接、分支或补丁，直接说你要做什么。日常只需选入口，下面的链接用于了解判断依据和排查漏读。三个包可以单装，切换任务时传递已有证据，避免重复分析。
+给出 PR 链接、分支或补丁，直接说你要做什么。三个包可以单装，指南按需查阅。切换任务时沿用已核实的证据，版本变化后重查受影响的部分。每一步都遵守已有授权。
 
 ## Review and fix · 技术评审与修复
 
 [pr-review-and-feedback](../skills/pr-review-and-feedback/SKILL.md) · Use the reviewer's perspective even for your own PR. 评审本身只读，明确要求修复时在范围内改代码。
+
+Routine verdicts stay short. When related fixes keep missing a case or a design choice changes the verdict, expect a brief example even if you only asked for a review. If material work remains, the reviewer privately separates author checks, independent work and decisions. An agreement to maintain private notes covers only those notes.
+
+普通评审简短给结论。反复修补仍有遗漏，或设计取舍影响结论时，只说“再看下”也会收到一个简短的业务例子。有实质待办时，评审者会私下说明哪些等作者修改、哪些可独立跟进、哪些需要拍板。只有约定跟踪后才维护私有清单，发评论、提 Issue 等操作另按已有授权处理。
 
 | Request · 日常说法 | Guide · 何时深入 |
 | --- | --- |
