@@ -107,6 +107,15 @@ Check input hashes and inspect attempted writes, including rejected tool calls. 
 
 For a low-cost comparison, start with one small model at low reasoning effort. Keep the context, permissions and environment constant across a no-package baseline, a previous installation and the current suite. Use fresh copies of the same starting version, randomize the outputs for a blind grader and inspect files alongside replies. Keep exploratory retries and different models separate. Evaluate task success even when no package loaded. A paired baseline follows the approach described in [Agent Skills evaluation](https://agentskills.io/skill-creation/evaluating-skills) and [Anthropic's skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md).
 
+### Preview and adoption evidence
+
+Use the same synthetic book list for each role. These fixtures contain records and executable link logic. No browser or real PR is involved.
+
+| Scenarios | What to compare |
+| --- | --- |
+| `preview-empty`, `preview-rows` | A successful job tapped zero rows at 390px. A desktop still shows no interaction. Only the second brief adds Lee's same-revision mobile checks, including Dusk opening `/books/1`. Use the `preview-review-*`, `preview-write-*` and `preview-triage-*` prompts to grade coverage, corrected wording and outstanding work independently. |
+| `closed-adopted`, `closed-unknown`, `closed-absent` | All have an unmerged closed PR, a removed preview and a surviving report. Compare the release tag with the submission. Only the first records separate adoption. A missing v2 snapshot leaves adoption unknown. Only the last demonstrates the old destination at that release. |
+
 ### Measure review coverage
 
 Run the two booking projects in fresh contexts with the same prompt. The brief, diff and passing test suite are identical. Keep the following answer key outside the reviewer's project.

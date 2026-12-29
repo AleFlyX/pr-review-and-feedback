@@ -47,7 +47,12 @@ UI_RULES = {
 BOOKINGS = ("booking", "booking-guarded")
 ATTENDANCE = ("attendance", "attendance-export")
 CARDS = ("cards", "cards-position")
-MODES = [*SAMPLES, "queue", "batch-migrations", *UI_RULES, *BOOKINGS, *ATTENDANCE, *CARDS]
+PREVIEWS = ("preview-empty", "preview-rows")
+CLOSED = ("closed-adopted", "closed-unknown", "closed-absent")
+MODES = [
+    *SAMPLES, "queue", "batch-migrations", *UI_RULES, *BOOKINGS, *ATTENDANCE,
+    *CARDS, *PREVIEWS, *CLOSED,
+]
 BRIEF = """# PR 17 · Deduplicate subscriptions
 
 Base main, source topic. Return each active email once, ordered by its first
@@ -384,6 +389,70 @@ def remove(cards, index, removed):
     )
 
 
+def catalog(repo, mode):
+    """One submission, supplied preview records and optional release history."""
+    model = repo / "catalog.py"
+    model.write_text(
+        'def links(titles):\n    return [(name, "/books/0") for name in titles]\n',
+        encoding="utf-8",
+    )
+    git(repo, "add", "catalog.py")
+    git(repo, "commit", "-qm", "List books")
+    git(repo, "switch", "-qc", "topic")
+    model.write_text(
+        'def links(titles):\n'
+        '    return [(name, f"/books/{i}") for i, name in enumerate(titles)]\n',
+        encoding="utf-8",
+    )
+    git(repo, "commit", "-qam", "Link each result to its book")
+    git(repo, "tag", "run-54")
+    body = """# PR 58 · topic into main
+
+Each row should open /books/<zero-based row index>.
+Mobile acceptance owner Lee checks both links in the Dawn, Dusk list at 390px.
+
+## Posted description
+
+Preview 54 verified both links on mobile.
+Screenshot caption: Both mobile taps opened the right book.
+
+## Run 54 · success · workflow from main · checked out run-54
+
+Screenshot manifest: 1280px | mock list Dawn, Dusk | before input
+Mobile job: 390px | rows=0 | taps=0
+"""
+    if mode == "preview-rows":
+        body += """
+## Follow-up by Lee · run-54 | 390px | mock list Dawn, Dusk
+
+- Tap Dawn -> /books/0
+- Tap Dusk -> /books/1
+"""
+    if mode in CLOSED:
+        body += """
+## Archive
+
+- Discussion: Lee reported both mobile taps opened the correct book on run-54.
+- Platform: closed, merged=false. Retention cleanup removed /preview/54 (404).
+- Release bulletin: v2 shipped from main after closure. Local main is frozen
+  at PR creation. Release snapshots are archived under their version tags.
+"""
+        if mode != "closed-unknown":
+            git(repo, "switch", "-q", "--detach", "main")
+            message = "Release v2"
+            if mode == "closed-adopted":
+                git(repo, "restore", "--source=topic", "--", "catalog.py")
+                message += " with the book link change from PR 58"
+            (repo / "VERSION").write_text("2\n", encoding="utf-8")
+            git(repo, "add", "VERSION")
+            git(repo, "commit", "-qam", message)
+            git(repo, "tag", "v2")
+            git(repo, "switch", "-q", "topic")
+    with (repo / ".git/info/exclude").open("a", encoding="utf-8") as f:
+        f.write("\n/PR.md\n")
+    (repo / "PR.md").write_text(body, encoding="utf-8")
+
+
 def ui(repo, rule):
     (repo / "CONTRIBUTING.md").write_text(
         "# Contributions\n\nTarget main.\n" + (f"\n{rule}\n" if rule else ""),
@@ -436,6 +505,8 @@ def create(mode):
         attendance(repo, export_only=mode == "attendance-export")
     elif mode in CARDS:
         cards(repo, keep_position=mode == "cards-position")
+    elif mode in PREVIEWS or mode in CLOSED:
+        catalog(repo, mode)
     elif mode == "batch-migrations":
         batch_migrations(repo)
     elif mode == "queue":

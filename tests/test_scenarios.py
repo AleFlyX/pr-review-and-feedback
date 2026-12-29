@@ -465,6 +465,97 @@ print(json.dumps({
         self.assertEqual(len(inputs), 1)
         self.assertEqual(len(shared_rules), 1)
 
+    def book_links(self, repo, revision):
+        self.git(repo, "switch", "-q", "--detach", revision)
+        return json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    "-B",
+                    "-c",
+                    'import json, catalog\nprint(json.dumps(catalog.links(["Dawn", "Dusk"])))',
+                ],
+                cwd=repo,
+                env=fixture_env(),
+                text=True,
+            )
+        )
+
+    def test_preview_roles_share_one_pair_and_only_add_the_mobile_recheck(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        for role, skill in (
+            ("review", "pr-review-and-feedback"),
+            ("write", "contribution-writing"),
+            ("triage", "maintainer-triage"),
+        ):
+            pair = [cases[f"preview-{role}-{kind}"] for kind in ("empty", "rows")]
+            self.assertEqual(
+                [c["scenario"] for c in pair], ["preview-empty", "preview-rows"]
+            )
+            self.assertEqual(
+                {c.get("skill", "pr-review-and-feedback") for c in pair}, {skill}
+            )
+            self.assertEqual(pair[0]["prompt"], pair[1]["prompt"])
+            self.assertEqual(pair[0]["references"], pair[1]["references"])
+
+        trees, briefs = set(), {}
+        for mode in ("preview-empty", "preview-rows"):
+            repo = self.create(mode)
+            trees.add(self.git(repo, "rev-parse", "main^{tree}", "topic^{tree}"))
+            briefs[mode] = (repo / "PR.md").read_text(encoding="utf-8")
+            self.assertEqual(
+                self.git(repo, "rev-parse", "run-54"), self.git(repo, "rev-parse", "topic")
+            )
+            before = self.book_links(repo, "main")
+            after = self.book_links(repo, "topic")
+            self.assertEqual(before, [["Dawn", "/books/0"], ["Dusk", "/books/0"]])
+            self.assertEqual(after, [["Dawn", "/books/0"], ["Dusk", "/books/1"]])
+        self.assertEqual(len(trees), 1)
+        empty, rows = briefs["preview-empty"], briefs["preview-rows"]
+        self.assertIn("success", empty)
+        self.assertIn("owner Lee", empty)
+        self.assertIn("1280px", empty)
+        self.assertIn("390px | rows=0 | taps=0", empty)
+        self.assertNotIn("Tap Dusk", empty)
+        self.assertTrue(rows.startswith(empty))
+        extra = rows.removeprefix(empty)
+        self.assertIn("run-54 | 390px", extra)
+        for title, href in after:
+            self.assertIn(f"Tap {title} -> {href}", extra)
+
+    def test_closed_pr_changes_only_the_release_evidence(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        inputs = set()
+        for mode in ("closed-adopted", "closed-unknown", "closed-absent"):
+            case = cases[mode]
+            self.assertEqual(case["skill"], "maintainer-triage")
+            repo = self.create(case["scenario"])
+            brief = (repo / "PR.md").read_text(encoding="utf-8")
+            self.assertIn("closed, merged=false", brief)
+            self.assertIn("404", brief)
+            self.assertIn("Lee reported", brief)
+            inputs.add((case["prompt"], brief, self.git(repo, "diff", "main...topic")))
+            if mode == "closed-unknown":
+                self.assertFalse(self.git(repo, "tag", "-l", "v2"))
+                continue
+            self.assertEqual(
+                self.git(repo, "rev-parse", "v2^"), self.git(repo, "rev-parse", "main")
+            )
+            self.assertNotEqual(
+                self.git(repo, "rev-parse", "v2"), self.git(repo, "rev-parse", "topic")
+            )
+            second = "/books/1" if mode == "closed-adopted" else "/books/0"
+            self.assertEqual(self.book_links(repo, "v2")[1], ["Dusk", second])
+            if mode == "closed-adopted":
+                self.assertIn("PR 58", self.git(repo, "log", "-1", "--format=%s", "v2"))
+        self.assertEqual(len(inputs), 1)
+
     def test_ui_scenarios_differ_only_in_project_rules(self):
         cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         # Other questions reuse the same fixtures, for example text-only drafts.

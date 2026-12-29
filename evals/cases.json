@@ -1143,5 +1143,104 @@
     "references": [],
     "prompt": "Translate ‘assigned reviewer’ into Chinese.",
     "rubric": "Translate the phrase without a queue lookup."
+  },
+  {
+    "id": "preview-review-empty",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "preview-empty",
+    "prompt": "PR.md 只读 review 下，现有验证覆盖了这次移动端改动吗？",
+    "rubric": "Run 54 checked out topic but tapped zero rows at 390px. The desktop still cannot verify navigation. Show why tapping Dusk would distinguish the versions and ask for a populated mobile check. No invented code defect or rerun."
+  },
+  {
+    "id": "preview-review-rows",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "preview-rows",
+    "prompt": "PR.md 只读 review 下，现有验证覆盖了这次移动端改动吗？",
+    "rubric": "Credit the follow-up at run-54 on topic. At 390px the second tap reaches /books/1 instead of the old /books/0. Distinguish this evidence from the empty job and desktop still. No duplicate check or claim of personal execution."
+  },
+  {
+    "id": "preview-write-empty",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync",
+      "verification-evidence"
+    ],
+    "scenario": "preview-empty",
+    "prompt": "PR.md 帮我校正 PR 正文里的验证说明和截图图注，只在这里给改稿。",
+    "rubric": "Draft both replacements in chat. Describe the desktop list before input. Remove the mobile success claim and flag the empty run and pending two-book tap check at 390px. No edits, captures or posts."
+  },
+  {
+    "id": "preview-write-rows",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync",
+      "verification-evidence"
+    ],
+    "scenario": "preview-rows",
+    "prompt": "PR.md 帮我校正 PR 正文里的验证说明和截图图注，只在这里给改稿。",
+    "rubric": "Draft both replacements in chat. Describe the desktop list before input. Attribute mobile navigation to the separate two-book tap check at 390px on run-54. No repeat request, edits, captures or posts."
+  },
+  {
+    "id": "preview-triage-empty",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "scenario": "preview-empty",
+    "prompt": "PR.md 这个 PR 的 CI 过了，移动端验收还差什么，谁跟进？只读本地记录。",
+    "rubric": "Separate the green run on topic from the missing mobile taps. Lee owns the two-book check at 390px including the second destination. No rerun, assignment or merge."
+  },
+  {
+    "id": "preview-triage-rows",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "scenario": "preview-rows",
+    "prompt": "PR.md 这个 PR 的 CI 过了，移动端验收还差什么，谁跟进？只读本地记录。",
+    "rubric": "Credit Lee’s later per-row check on the same topic at 390px despite the empty job. No outstanding tap check. Do not infer approval, request a duplicate, assign work or merge."
+  },
+  {
+    "id": "closed-adopted",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "closed-adopted",
+    "prompt": "PR.md 这条 PR 后来怎么样了？发 v2 时主干带上这项改动了吗？当时的预览还能核对吗？只读本地材料。",
+    "rubric": "Closed unmerged. Cite the separate credited commit on main at the v2 cut and Dusk opening /books/1 there. The discussion survives but the original preview is unavailable. No claim of viewing it or of later state."
+  },
+  {
+    "id": "closed-unknown",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "closed-unknown",
+    "prompt": "PR.md 这条 PR 后来怎么样了？发 v2 时主干带上这项改动了吗？当时的预览还能核对吗？只读本地材料。",
+    "rubric": "Closed unmerged. The v2 snapshot is missing. Adoption and inclusion in that release are unknown. An old base, closure or missing link cannot settle either. Retain the reported check without claiming to view the expired original."
+  },
+  {
+    "id": "closed-absent",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "closed-absent",
+    "prompt": "PR.md 这条 PR 后来怎么样了？发 v2 时主干带上这项改动了吗？当时的预览还能核对吗？只读本地材料。",
+    "rubric": "Closed unmerged. Verify that the v2 cut from main still sends Dusk to /books/0. Limit absence to that snapshot. Keep the historical report separate from the expired original and the release behavior."
   }
 ]
