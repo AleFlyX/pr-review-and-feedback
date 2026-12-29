@@ -12,4 +12,8 @@ Verify the handoff yourself, including identifiers, ordering, defaults and failu
 
 ## When fixes keep moving
 
-Check prior findings even on a first review. If several callers patch the same rule or tests stop before the effect, [explain the common assumption](explain-review.md), verified coverage and the smallest fix. Separate unrelated findings. Round count alone proves little. Stop once the evidence settles the question or identifies a specific missing fact.
+Check prior findings and fixes even on your first review. Look for one rule patched at several callers, a failure moving downstream or tests repeatedly stopping short of the outcome. Separate unrelated findings. Never escalate on round count alone.
+
+Check whether the paths share a faulty assumption. Distinguish verified safeguards, failures and unknowns. Test the gap most likely to change the decision. For related gaps in a full review, volunteer [one short example](explain-review.md) showing where the PR should enforce the rule, what each fix covered and how to verify the smallest remedy.
+
+Stop when evidence settles the scoped question or a missing fact blocks the decision. Name that fact.
