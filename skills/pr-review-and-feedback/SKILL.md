@@ -1,7 +1,7 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Use when reviewing PRs, MRs or patches, explaining a change's architecture and impact, comparing changes, assessing merge order, drafting findings, fixing review feedback or checking your own work. 审查、复审、业务链路与设计取舍、批量评审、合并建议、处理反馈、贡献自查、独立评审。Skip PR description writing, queue status and routine coding."
+description: "Use when planning or implementing a PR change, reviewing PRs, MRs or patches, explaining a change's architecture and impact, comparing changes, assessing merge order, drafting findings, fixing review feedback or checking your own work. PR 实现前调研、审查、复审、业务链路与设计取舍、批量评审、合并建议、处理反馈、贡献自查、独立评审。Skip PR description writing, queue status and routine coding."
 ---
 
 # PR review and feedback
@@ -19,7 +19,7 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 - “这条意见对吗” → [Evaluate feedback](references/feedback.md). Judge the problem and remedy separately.
 - “这些意见修一下”, one discussion or resumed work → [Handle feedback](references/review-threads.md). Group by cause before editing. Preserve correct behavior, account for each source and verify prior actions before repeating them.
 - Draft findings for the author → [Review comments](references/review-comments.md). PR descriptions and author replies to settled findings belong to writing.
-- Requested implementation with review or a self-check → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
+- Plan or implement a PR feature or fix, or check your work → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
 - Independent check or separate reviewer requested → [Independent review](references/independent-review.md) on the finished snapshot. Earlier research does not count as that review.
 
 ## When to bring in another reader
