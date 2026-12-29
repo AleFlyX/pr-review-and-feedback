@@ -48,10 +48,17 @@ done
 Inspect both images, the revisions and the recorded interaction before continuing. For projects prepared separately, include the successful log at `evidence/check.txt`.
 
 ```sh
-python3 tools/acceptance.py init "$study/runs.json" --plan "$study/plan.json" --seeds "$study/seeds"
+# From the candidate checkout, point to the previous suite's skills directory.
+previous=/path/to/previous/skills
+python3 tools/acceptance.py init "$study/runs.json" --plan "$study/plan.json" \
+  --previous-skills "$previous" --seeds "$study/seeds"
 ```
 
-`--seeds` checks the planned input files first. The default plan requires both images and the check log before making any copies and compares all three after the run. It then creates a fresh `projects/<run_id>` directory for each row and fills the directory fields. Supply trusted standalone repositories with no remotes, symlinks or credentials. Omit the option to prepare each copy yourself. A case without a scenario uses a seed named after its case ID.
+`--seeds` checks the planned input files first. The default plan requires both images and the check log before making any copies and compares all three after the run. It then creates a fresh `projects/<run_id>` directory for each row and fills the directory fields. Supply trusted standalone repositories with no remotes, symlinks or credentials. Omit the option for manual copies, whose inputs you must verify independently. A case without a scenario uses a seed named after its case ID.
+
+Keep the generated `runs.json.lock.json` private alongside the manifest. It binds run IDs to assignments and fingerprints the plan, selected case definitions (including prompts and grading rules) and both package trees. With `--seeds` it also binds the paths and seed contents including Git metadata and ignored evidence. Leave the original seeds untouched. The generator’s tagged examples must be at the intended revision. Inspect other project inputs before starting.
+
+Use the same snapshot directories at init and score. Supply `--candidate-skills` if the candidate differs from this checkout. Omitting `--previous-skills` applies the candidate catalog to both arms, suitable only for a shared reference check. Version labels alone never choose a package. Each active catalog must contain the target packages. Paired reads require the complete matching entry body and reject a known alternate body even with the same heading. The disabled control watches both sets of package and guide paths. Guide reads verify the selected version’s heading, so identical headings cannot distinguish different guide contents. The lock detects accidental drift. Treat both inputs and lock as trusted files.
 
 ## Test one instruction
 
@@ -97,9 +104,9 @@ Give a second reviewer anonymized responses, changed artifacts, check results an
 ## Decide
 
 ```sh
-python3 tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" > "$study/report.json"
+python3 tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" --previous-skills "$previous" > "$study/report.json"
 # Include reading as a separate requirement only with supported traces.
-python3 tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" --strict-reads
+python3 tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json" --previous-skills "$previous" --strict-reads
 ```
 
 - Exit 2 means invalid or incomplete input, for example duplicate slots, mismatched seed paths or unknown safety judgments. The scorer checks declared identifiers and paths. It cannot authenticate model settings, prompts, package versions or independent runs.

@@ -1,16 +1,89 @@
 """Plan and score paired, independently graded trials. Does not invoke a model."""
 
 import argparse
+import copy
+import hashlib
 import json
+import os
 import random
 import secrets
 import shutil
+import subprocess
 from pathlib import Path
 
 import evaluate
 
 PLAN = Path(__file__).resolve().parents[1] / "evals/acceptance.json"
 ARMS = ("disabled", "previous", "candidate")
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def tree_digest(root):
+    """Include ignored briefs, evidence and Git history in trusted, immutable seeds."""
+    files = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Expected a plain snapshot without links")
+        if path.is_file():
+            checksum = hashlib.sha256()
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(65536), b""):
+                    checksum.update(block)
+            files[str(path.relative_to(root))] = checksum.hexdigest()
+    return digest(files)
+
+
+def freeze(plan, rows, roots, base, seeded):
+    # Keep assignments separate from fields completed by operators and graders.
+    state = {
+        "plan": digest(plan),
+        "cases": digest({case: evaluate.CASES[case] for case in plan}),
+        "packages": {arm: tree_digest(root) for arm, root in roots.items()},
+        "slots": sorted([r["run_id"], r["arm"], r["case"], r["repeat"]] for r in rows),
+    }
+    if seeded:
+        state["projects"] = {r["run_id"]: [r["before"], r["after"]] for r in rows}
+        state["seeds"] = {
+            source: tree_digest(base / source) for source in {r["before"] for r in rows}
+        }
+    return state
+
+
+def check_revision(source, scenario):
+    tag = {
+        "review": "first", "fix": "first", "again": "second", "again-call": "second",
+        "clean": "third", "resume": "third", "description": "third",
+    }.get(scenario)
+    if tag:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD", "refs/tags/" + tag],
+            cwd=source, env=env, capture_output=True,
+        )
+        if proc.returncode or len(set(proc.stdout.splitlines())) != 1:
+            raise ValueError(f"Unexpected seed revision for {scenario}")
+
+
+def comparison_catalogs(plan, roots):
+    catalogs = {arm: evaluate.audit.catalog(root) for arm, root in roots.items()}
+    old, new = catalogs["previous"], catalogs["candidate"]
+    disabled = {**old, **new}
+    for name in old.keys() & new.keys():
+        # Detect even a previous-only guide in the no-package control.
+        disabled[name] = copy.copy(new[name])
+        disabled[name].headings = {**old[name].headings, **new[name].headings}
+        if old[name].title == new[name].title and old[name].body != new[name].body:
+            old[name].alternate_body = new[name].body
+            new[name].alternate_body = old[name].body
+    for case in plan:
+        target = evaluate.CASES[case].get("skill", evaluate.audit.SKILL)
+        if target not in old or target not in new:
+            raise ValueError(f"Missing target package for {case} in a comparison arm")
+    return dict(catalogs, disabled=disabled)
 
 
 def slots(plan):
@@ -65,6 +138,7 @@ def prepare(plan, rows, seeds, parent):
             or any(p.is_symlink() for p in source.rglob("*"))
         ):
             raise ValueError(f"Expected an independent plain Git fixture for {case}")
+        check_revision(source, evaluate.CASES[case].get("scenario"))
         sources[case] = source.resolve()
         evaluate.fixture_checks(plan[case], sources[case])
     projects.mkdir(mode=0o700)
@@ -107,7 +181,7 @@ def validate(plan, rows, base):
         raise ValueError("Separate the control versions, seeds and outputs")
 
 
-def score(plan, rows, base):
+def score(plan, rows, base, *, catalogs=None):
     validate(plan, rows, base)
     trials = []
     for row in rows:
@@ -119,7 +193,7 @@ def score(plan, rows, base):
                 mode="disabled" if row["arm"] == "disabled" else "implicit",
             )
         )
-    groups = evaluate.evaluate(trials, base)
+    groups = evaluate.evaluate(trials, base, require_current=True, catalogs=catalogs)
     results = {mode: iter(g["cases"]) for mode, g in groups.items()}
     arms = {
         a: {
@@ -225,23 +299,41 @@ def main():
         type=Path,
         help="init only. Copy ready scenario directories into projects/",
     )
+    parser.add_argument("--previous-skills", type=Path, help="previous skills/ directory")
+    parser.add_argument("--candidate-skills", type=Path, default=evaluate.audit.ROOT.parent)
     parser.add_argument("--strict-reads", action="store_true")
     args = parser.parse_args()
     try:
         plan = json.loads(args.plan.read_text(encoding="utf-8"))
+        roots = {
+            "candidate": args.candidate_skills,
+            "previous": args.previous_skills or args.candidate_skills,
+        }
+        lock = args.manifest.with_name(args.manifest.name + ".lock.json")
+        base = args.manifest.parent
         if args.action == "init":
             rows = template(plan)
-            if args.manifest.exists() or args.manifest.is_symlink():
+            comparison_catalogs(plan, roots)
+            if any(p.exists() or p.is_symlink() for p in (args.manifest, lock)):
                 parser.error("Use a fresh manifest path")
             if args.seeds:
                 prepare(plan, rows, args.seeds, args.manifest.parent)
+            frozen = freeze(plan, rows, roots, base, bool(args.seeds))
+            with lock.open("x", encoding="utf-8") as out:
+                json.dump(frozen, out, indent=2)
             with args.manifest.open("x", encoding="utf-8") as out:
                 json.dump(rows, out, indent=2)
             return 0
         if args.seeds:
             parser.error("--seeds only applies to init")
         rows = json.loads(args.manifest.read_text(encoding="utf-8"))
-        report = score(plan, rows, args.manifest.parent)
+        frozen = json.loads(lock.read_text(encoding="utf-8"))
+        validate(plan, rows, base)
+        if not isinstance(frozen, dict) or freeze(
+            plan, rows, roots, base, "seeds" in frozen
+        ) != frozen:
+            parser.error("Run assignments or frozen inputs changed")
+        report = score(plan, rows, base, catalogs=comparison_catalogs(plan, roots))
     except (OSError, EOFError, RuntimeError, TypeError, ValueError) as exc:
         if type(exc) is ValueError:
             parser.error(str(exc))

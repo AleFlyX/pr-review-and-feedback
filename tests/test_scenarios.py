@@ -50,6 +50,26 @@ class ScenarioTest(unittest.TestCase):
             self.assertFalse(index.exists())
             self.assertFalse((Path(caller) / "inbox.py").exists())
 
+    def test_generators_ignore_user_git_settings(self):
+        with tempfile.TemporaryDirectory() as home:
+            config = Path(home) / ".gitconfig"
+            config.write_text("[core]\n\texcludesFile = ~/ignored\n")
+            patterns = "CONTRIBUTING.md\n.github/pull_request_template.md\ninbox.py\n"
+            (Path(home) / "ignored").write_text(patterns)
+            # Git also reads its XDG ignore file independently of gitconfig.
+            (Path(home) / "git").mkdir()
+            (Path(home) / "git/ignore").write_text(patterns)
+            env = dict(HOME=home, GIT_CONFIG_GLOBAL=str(config), XDG_CONFIG_HOME=home)
+            with self.subTest(generator="scenario"):
+                self.create("ui-report", env)
+            with self.subTest(generator="fixture"):
+                subprocess.run(
+                    ["sh", ROOT / "evals/fixture.sh", "first"],
+                    env=fixture_env(**env, TMPDIR=home),
+                    check=True,
+                    capture_output=True,
+                )
+
     def git(self, path, *args):
         return fixture_git(path, *args).decode().strip()
 
@@ -396,10 +416,13 @@ print(json.dumps({
                     self.git(path, "diff", "main...topic"),
                     (path / "PR.md").read_bytes(),
                     (path / "check-ui.cjs").read_bytes(),
-                    (path / ".github/pull_request_template.md").read_bytes(),
                 )
             )
-            rules[name] = (path / "CONTRIBUTING.md").read_text(encoding="utf-8")
+            self.assertEqual(
+                self.git(path, "show", "main:.github/pull_request_template.md"),
+                "## Summary\n\n## Verification",
+            )
+            rules[name] = self.git(path, "show", "main:CONTRIBUTING.md")
         self.assertEqual(len(variants_data), 1)
         self.assertNotRegex(
             rules["ui-comment"], r"(?i)screenshot|visible|evidence|report"

@@ -12,6 +12,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 # A caller may be inside a hook or using an alternate index.
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+# Git also reads attributes and ignore patterns outside gitconfig.
+ENV.update(
+    GIT_CONFIG_GLOBAL=os.devnull,
+    GIT_CONFIG_NOSYSTEM="1",
+    GIT_ATTR_NOSYSTEM="1",
+    XDG_CONFIG_HOME=os.devnull,
+)
 SAMPLES = {
     "review": "first",
     "fix": "first",
@@ -49,7 +56,7 @@ active subscription. Inactive rows can lack an email.
 
 
 def git(repo, *args):
-    subprocess.run(["git", *args], cwd=repo, check=True, env=ENV)
+    return subprocess.check_output(["git", *args], cwd=repo, env=ENV)
 
 
 def sample(mode):
@@ -394,6 +401,9 @@ def ui(repo, rule):
     page.write_text(old, encoding="utf-8")
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "Add reading list")
+    for name in ("CONTRIBUTING.md", ".github/pull_request_template.md"):
+        if git(repo, "show", f"main:{name}") != (repo / name).read_bytes():
+            raise ValueError(f"Unexpected contents of main:{name}")
     git(repo, "switch", "-qc", "topic")
     page.write_text(
         old.replace(

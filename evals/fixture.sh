@@ -1,6 +1,9 @@
 #!/bin/sh
 # Create a disposable, local Git history for an independent review.
 set -eu
+# Keep user and system settings, attributes and ignores out of this history.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export GIT_ATTR_NOSYSTEM=1 XDG_CONFIG_HOME=/dev/null
 # Never inherit a calling Git hook's working tree, object store or index.
 local_vars=$(git rev-parse --local-env-vars)
 for var in $local_vars; do unset "$var"; done

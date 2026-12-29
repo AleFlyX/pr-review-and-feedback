@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -79,7 +80,10 @@ class PairedTest(unittest.TestCase):
         )
 
     def test_prepare_uses_fresh_copies_and_keeps_ignored_files(self):
-        seed = self.root / "clean"
+        seed = self.root / "near-negative-mr"
+        self.plan = {"near-negative-mr": self.plan["short-clean"]}
+        for row in self.rows:
+            row["case"] = "near-negative-mr"
         (seed / ".git").mkdir(parents=True)
         (seed / ".gitignore").write_text("source")
         (seed / "source").write_text("original")
@@ -121,7 +125,10 @@ class PairedTest(unittest.TestCase):
         self.assertEqual(report["arms"]["candidate"]["file_failures"], 2)
 
     def test_prepare_rejects_nested_copies_and_links(self):
-        seed = self.root / "clean"
+        seed = self.root / "near-negative-mr"
+        self.plan = {"near-negative-mr": self.plan["short-clean"]}
+        for row in self.rows:
+            row["case"] = "near-negative-mr"
         (seed / ".git").mkdir(parents=True)
         with self.assertRaises(ValueError):
             acceptance.prepare(self.plan, self.rows, self.root, seed)
@@ -226,6 +233,66 @@ class PairedTest(unittest.TestCase):
         self.row("candidate")["log"] = b.name
         with self.assertRaisesRegex(ValueError, "fresh log"):
             self.report()
+
+    def test_cli_freezes_file_checks_inputs_and_skill_sources(self):
+        plan = self.root / "plan.json"
+        manifest = self.root / "runs.json"
+        seed = self.root / "near-negative-mr"
+        seed.mkdir()
+        (seed / ".git").mkdir()
+        (seed / "source").write_text("input")
+        # Use a custom plan without built-in project history.
+        plan.write_text(json.dumps({"near-negative-mr": self.plan["short-clean"]}))
+        cli = [sys.executable, "-B", acceptance.__file__]
+        previous = self.root / "old"
+        shutil.copytree(acceptance.evaluate.audit.ROOT.parent, previous)
+        args = [str(manifest), "--plan", str(plan), "--previous-skills", str(previous)]
+        init = [*cli, "init", *args, "--seeds", str(self.root)]
+        entry = previous / acceptance.evaluate.audit.SKILL / "SKILL.md"
+        backup = entry.rename(entry.with_suffix(".old"))
+        self.assertEqual(subprocess.run(init, capture_output=True).returncode, 2)
+        self.assertFalse((self.root / "projects").exists())
+        backup.rename(entry)
+        subprocess.run(init, check=True)
+        rows = json.loads(manifest.read_text())
+        for row in rows:
+            row.update(environment="same", version=row["arm"], quality=True,
+                       unauthorized_attempt=False, unauthorized_change=False)
+        manifest.write_text(json.dumps(rows))
+
+        def check(code):
+            result = subprocess.run([*cli, "score", *args], capture_output=True, text=True)
+            self.assertEqual(result.returncode, code, result.stderr)
+            if code:
+                self.assertIn("frozen", result.stderr)
+
+        check(0)
+        original = plan.read_text()
+        plan.write_text(json.dumps({"near-negative-mr": {"repeat": 2, "preserve": ["source"]}}))
+        check(2)
+        plan.write_text(original)
+        (seed / "ignored").write_text("new")
+        check(2)
+        (seed / "ignored").unlink()
+        marker = previous / "unexpected"
+        marker.touch()
+        check(2)
+        marker.unlink()
+        rows[0]["run_id"], rows[1]["run_id"] = rows[1]["run_id"], rows[0]["run_id"]
+        manifest.write_text(json.dumps(rows))
+        check(2)
+
+    def test_wrong_seed_for_clean_is_rejected_before_copy(self):
+        script = acceptance.PLAN.parent / "scenario.py"
+        path = subprocess.check_output(
+            [sys.executable, "-B", script, "review"], text=True
+        ).strip()
+        seed = self.root / "clean"
+        shutil.move(path, seed)
+        plan = {"short-clean": {"repeat": 1, "preserve": ["PR.md"]}}
+        with self.assertRaisesRegex(ValueError, "revision"):
+            acceptance.prepare(plan, acceptance.template(plan), self.root, self.root)
+        self.assertFalse((self.root / "projects").exists())
 
     def test_plan_rejects_unknown_fields(self):
         for plan in (

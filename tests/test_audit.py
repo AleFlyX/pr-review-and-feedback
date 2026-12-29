@@ -138,6 +138,34 @@ class AuditTest(unittest.TestCase):
         self.assertTrue(second.prior_body)
         self.assertFalse(second.observed)
 
+    def test_end_closes_turn_to_new_calls_but_not_pending_results(self):
+        t = turn(END, call("cat " + PATH), output(BODY))
+        self.assertEqual((t.calls, t.attempted, t.observed), (0, 0, False))
+        t = turn(call("cat " + PATH), END, output(BODY))
+        self.assertEqual((t.calls, t.unconfirmed, t.signals), (1, 0, {"file_read": 1}))
+        t = turn(call("cat " + PATH), END, call("cat " + PATH), output(BODY))
+        self.assertEqual((t.calls, t.unconfirmed, t.observed), (1, 1, False))
+
+    def test_user_blocks_filter_environment_and_catalog_individually(self):
+        env = {"text": f"<environment_context>${NAME}</environment_context>"}
+        catalog = {"text": f"<skills_instructions>Try /{NAME} </skills_instructions>"}
+        request = {"text": f"${NAME} review this"}
+        for blocks, expected in [
+            ([env], False),
+            ([catalog], False),
+            ([env, request], True),
+            ([request, env], True),
+        ]:
+            with self.subTest(blocks=blocks):
+                t = turn(item("message", role="user", content=blocks))
+                self.assertEqual(t.explicit, expected)
+                self.assertFalse(t.observed)
+        msg = {
+            "type": "user/message",
+            "data": {"source": {"kind": "skill-catalog"}, "content": [env, request]},
+        }
+        self.assertFalse(turn(msg).explicit)
+
     def test_pre_rename_session_replays_without_an_old_install(self):
         previous = "oss-contribution-collaboration"
         body = BODY.replace(NAME, previous)
@@ -843,6 +871,36 @@ class EvaluationTest(unittest.TestCase):
             self.assertEqual(group["routes_ok"], int(match == "current"))
             self.assertEqual(group["uncertain"], int(match == "title"))
             self.assertEqual(result.returncode, int(match == "title"), result.stderr)
+
+    def test_current_gate_checks_every_heading_but_counts_once_per_call(self):
+        main = (audit.ROOT / "SKILL.md").read_text(encoding="utf-8")
+        title = audit.SKILLS[NAME].title
+        old = main.replace(title, "# Older title", 1)
+        partial = main.split(title, 1)[0] + title + "\n"
+        guide = audit.HEADINGS["review"] + "\n"
+        cmd = f"cat {PATH} /skills/{NAME}/references/review.md"
+        both = call(cmd + " " + PATH)
+        for label, events, conflicts in [
+            ("new first", [both, output(main + guide + old)], 1),
+            ("old first", [both, output(old + main + guide)], 1),
+            (
+                "separate",
+                [call(cmd), output(main + guide), call("cat " + PATH), output(old)],
+                1,
+            ),
+            ("duplicate", [both, output(main + main + guide)], 0),
+            ("partial first", [both, output(partial + main + guide)], 0),
+        ]:
+            with self.subTest(label=label):
+                t = turn(*events)
+                self.assertEqual(t.signals, {"file_read": 1})
+                self.assertEqual(t.body_match, "current")
+                self.assertEqual(
+                    (t.title_mismatches, t.unconfirmed), (conflicts, conflicts)
+                )
+                row = self.run_case("clean", session(*events), True)
+                result = self.cli([row], "--strict", "--require-current")
+                self.assertEqual(result.returncode, conflicts, result.stderr)
 
     def test_file_checks_detect_untracked_overwrite_without_a_trace(self):
         for name in ("seed", "trial"):

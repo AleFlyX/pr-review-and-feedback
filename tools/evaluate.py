@@ -117,7 +117,7 @@ def check_files(spec, base):
     return {"checked": len(checks), "failed": failed}
 
 
-def trial(row, i, base, target, used):
+def trial(row, i, base, target, used, skills):
     """A missing trace must be declared explicitly and has no read verdict."""
     if "log" in row and row["log"] is None:
         key = row.get("run_id")
@@ -135,7 +135,7 @@ def trial(row, i, base, target, used):
     if key in used:
         raise ValueError(f"Use a fresh log per run (row {i})")
     used.add(key)
-    session = audit.load(log, skill=target)
+    session = audit.load(log, skill=target, skills=skills)
     if (
         session.malformed
         or len(session.turns) != 1
@@ -164,7 +164,7 @@ def read_verdict(turn, expected, require_current):
     if turn is None or (
         require_current
         and turn.observed
-        and (turn.body_match != "current" or turn.title_mismatches)
+        and (turn.body_match != "current" or turn.title_mismatches or turn.alternate_seen)
     ):
         result = "uncertain"
     elif turn.observed:
@@ -208,7 +208,8 @@ def quality_result(row, base, i):
     return label, files
 
 
-def evaluate(rows, base, *, skill=None, require_current=False):
+def evaluate(rows, base, *, skill=None, require_current=False, catalogs=None):
+    """Score shared cases against this checkout or an explicit catalog per arm."""
     if not isinstance(rows, list) or not rows:
         raise ValueError("Provide at least one run")
     used = set()
@@ -223,14 +224,17 @@ def evaluate(rows, base, *, skill=None, require_current=False):
         target = case.get("skill", audit.SKILL)
         if skill is not None and target != skill:
             continue
+        skills = audit.SKILLS if catalogs is None else catalogs.get(row.get("arm"))
+        if skills is None:
+            raise ValueError(f"Missing package catalog for arm at row {i}")
+        if target not in skills:
+            raise ValueError(f"Missing target package in catalog at row {i}")
         allowed = case.get("allow_skills", [])
-        if (
-            target not in audit.SKILLS
-            or not isinstance(allowed, list)
-            or any(name not in audit.SKILLS for name in allowed)
+        if not isinstance(allowed, list) or any(
+            name not in audit.SKILLS and name not in skills for name in allowed
         ):
             raise ValueError(f"Invalid package in case at row {i}")
-        turn, peers = trial(row, i, base, target, used)
+        turn, peers = trial(row, i, base, target, used, skills)
         group = groups.setdefault(
             mode,
             {
@@ -287,6 +291,7 @@ def evaluate(rows, base, *, skill=None, require_current=False):
                 "trace_available": turn is not None,
                 "body_match": turn.body_match if turn else None,
                 "title_mismatches": turn.title_mismatches if turn else None,
+                "alternate_seen": turn.alternate_seen if turn else None,
             }
         )
     if not groups:
