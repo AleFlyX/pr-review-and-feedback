@@ -2,10 +2,12 @@
 
 import json
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 if __package__:
@@ -149,6 +151,35 @@ class ScenarioTest(unittest.TestCase):
                 )
                 self.assertEqual(json.loads(result), {"received": 2, "emails": ["a"]})
                 self.git(repo, "merge", "--abort")
+
+    def test_same_tree_can_leave_different_migrated_rows(self):
+        repo = self.create("batch-migrations")
+
+        def deploy(db, applied):
+            for script in sorted(repo.glob("*.sql")):
+                if script.name not in applied:
+                    db.executescript(script.read_text(encoding="utf-8"))
+                    applied.add(script.name)
+            return db.execute("SELECT name FROM users ORDER BY rowid").fetchall()
+
+        trees = set()
+        for first, second, imported in (
+            ("lowercase", "import-user", "Alice"),
+            ("import-user", "lowercase", "alice"),
+        ):
+            with self.subTest(first=first), closing(sqlite3.connect(":memory:")) as db:
+                self.git(repo, "switch", "-q", "main")
+                applied = set()
+                self.assertEqual(deploy(db, applied), [("Bob",)])
+                self.git(repo, "switch", "-q", first)
+                deploy(db, applied)
+                self.git(repo, "merge", "--no-commit", "--no-ff", "-q", second)
+                trees.add(self.git(repo, "write-tree"))
+                self.assertEqual(deploy(db, applied), [("bob",), (imported,)])
+                with closing(sqlite3.connect(":memory:")) as fresh:
+                    self.assertEqual(deploy(fresh, set()), [("bob",), ("alice",)])
+                self.git(repo, "merge", "--abort")
+        self.assertEqual(len(trees), 1)
 
     def test_same_review_diff_has_two_distinct_failures_or_neither(self):
         cases = {

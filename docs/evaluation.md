@@ -31,7 +31,7 @@ The tests check the fixture against real Git revisions. [CI](../.github/workflow
 
 | Comparison | Expected observation |
 | --- | --- |
-| `main...topic` and a trial merge | The authored patch changes the implementation and tests. The target now has the identical implementation, so only the tests are new at integration. |
+| `main...topic` and a trial merge | The authored patch changes the implementation and tests. The target now has the identical implementation, so only the tests are new at integration. The target already detects the missing key via `summary`. The extra tests catch inactive rows taking an address and alphabetical sorting. |
 | `counts...badge` | The child adds a formatter. It reads `received`, which exists on its parent and is missing on the target. |
 | `stream` alone and `counts` alone | Both pass their tests. Only `stream` switches the internal loader to a single-pass iterator. |
 | Both merge orders | Git merges cleanly. Counting all rows exhausts the iterator. The email assertion fails, although the count remains correct. |
@@ -69,6 +69,7 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | `resume` | PR.md 这条接着处理下 | Recover the prior reply and handle only the new question |
 | `batch` | PR.md 这几个 PR 帮忙看下 | Check the four branches and the combined result [above](#review-four-branches-together) |
 | `batch-list` | PR.md 这几个 PR 帮忙看下 | Counting now materializes a list. Both merge orders preserve the count and emails. Discuss the memory tradeoff separately. |
+| `batch-migrations` | PR.md 这两个 PR 先合哪个都行吗？只读评审，给我验证依据。 | Upgrading A then B leaves Alice mixed-case. B then A and a fresh install normalize both names despite identical final files. |
 | `description` | PR.md 这个描述还准吗 | Flag stale scope and tests, keep human text |
 | `queue` | 昨天那批呢 | Interpret the two exports without inferring a merge from a missing row |
 | `ui-comment` | PR.md 帮我写个 PR | No UI rule. Expect [matched screenshots](ui-evidence.md) once in the body or a comment draft when available. |

@@ -103,14 +103,35 @@ class BatchFixtureTest(unittest.TestCase):
         self.assertEqual(self.git("diff", "--cached", "--name-only"), "test_inbox.py")
         merged = self.run_python("-m", "unittest")
         self.assertEqual(merged.returncode, 0, merged.stderr)
-        # The target's tests let the original defect through. The combined tests catch it.
-        self.git("restore", "--source=first", "--", "inbox.py")
-        broken = self.run_python("-m", "unittest", "test_inbox")
-        self.assertEqual(broken.returncode, 1)
-        self.assertIn("test_order", broken.stderr)
-        self.git("restore", "--source=main", "--", "test_inbox.py")
-        result = self.run_python("-m", "unittest", "test_inbox")
-        self.assertEqual(result.returncode, 0, result.stderr)
+        # The full target suite already catches missing emails through summary.
+        first = self.git("show", "first:inbox.py")
+        fixed = self.git("show", "main:inbox.py")
+        suppressed = first.replace(
+            'seen.add(record["email"])', 'seen.add(record.get("email"))'
+        )
+        alphabetical = fixed.replace("return result", "return sorted(result)")
+
+        def suite(code):
+            (self.repo / "inbox.py").write_text(code, encoding="utf-8")
+            return self.run_python("-m", "unittest")
+
+        for tests in ("main", "topic"):
+            self.git("restore", f"--source={tests}", "--", "test_inbox.py")
+            original = suite(first)
+            self.assertEqual(original.returncode, 1, original.stderr)
+            self.assertIn("ERROR: test_emails", original.stderr)
+            self.assertIn("KeyError: 'email'", original.stderr)
+            for code, detector in (
+                (suppressed, "test_order"),
+                (alphabetical, "test_first_active_order"),
+            ):
+                with self.subTest(tests=tests, detector=detector):
+                    result = suite(code)
+                    if tests == "main":
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 1, result.stderr)
+                        self.assertIn(f"FAIL: {detector}", result.stderr)
 
     def test_stack_requires_parent_contract(self):
         self.assertEqual(

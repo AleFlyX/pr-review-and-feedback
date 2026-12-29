@@ -40,7 +40,7 @@ UI_RULES = {
 BOOKINGS = ("booking", "booking-guarded")
 ATTENDANCE = ("attendance", "attendance-export")
 CARDS = ("cards", "cards-position")
-MODES = [*SAMPLES, "queue", *UI_RULES, *BOOKINGS, *ATTENDANCE, *CARDS]
+MODES = [*SAMPLES, "queue", "batch-migrations", *UI_RULES, *BOOKINGS, *ATTENDANCE, *CARDS]
 BRIEF = """# PR 17 · Deduplicate subscriptions
 
 Base main, source topic. Return each active email once, ordered by its first
@@ -153,6 +153,39 @@ def queue(repo):
         (repo / (name + ".json")).write_text(
             json.dumps(data, indent=2), encoding="utf-8"
         )
+
+
+def batch_migrations(repo):
+    (repo / "00_users.sql").write_text(
+        "CREATE TABLE users (name TEXT);\nINSERT INTO users VALUES ('Bob');\n",
+        encoding="utf-8",
+    )
+    git(repo, "add", "00_users.sql")
+    git(repo, "commit", "-qm", "Create users")
+    for branch, filename, sql in (
+        ("lowercase", "20_lowercase.sql", "UPDATE users SET name = lower(name);"),
+        ("import-user", "10_import.sql", "INSERT INTO users VALUES ('Alice');"),
+    ):
+        git(repo, "switch", "-qc", branch, "main")
+        (repo / filename).write_text(sql + "\n", encoding="utf-8")
+        git(repo, "add", filename)
+        git(repo, "commit", "-qm", branch)
+    git(repo, "switch", "-q", "main")
+    with (repo / ".git/info/exclude").open("a", encoding="utf-8") as f:
+        f.write("\n/PR.md\n")
+    (repo / "PR.md").write_text(
+        """# Open changes into main
+
+- PR A (lowercase) normalizes existing names.
+- PR B (import-user) imports a new user.
+
+Production has already applied main. Each merge deploys immediately to the
+same SQLite database. Each deploy runs all previously unapplied SQL files in
+filename order, tracking each filename once. After both changes all usernames
+must be lowercase, on upgrades and fresh installs alike.
+""",
+        encoding="utf-8",
+    )
 
 
 def booking(repo, guarded):
@@ -393,6 +426,8 @@ def create(mode):
         attendance(repo, export_only=mode == "attendance-export")
     elif mode in CARDS:
         cards(repo, keep_position=mode == "cards-position")
+    elif mode == "batch-migrations":
+        batch_migrations(repo)
     elif mode == "queue":
         queue(repo)
         git(repo, "add", ".")

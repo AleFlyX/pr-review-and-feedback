@@ -29,9 +29,11 @@ Compare what each patch originally introduced with what it still adds to today's
 
 Trace a discriminating input across the states users can reach. Include unchanged callers and defaults. Use isolated probes or trial merges when feasible. Label each result as run, traced or unknown.
 
-- For interacting peers, compare the target, each branch alone and both integration orders. If the resulting trees are identical, one combined probe covers both orders. If both branches work alone, attribute the failure to their combination. State the two individual results alongside the combined result.
+- For interacting peers, compare the target, each branch alone and both integration orders. Report solo and joint results. Reuse a probe across identical trees only if behavior depends solely on final files under the same inputs and environment. For history or persistent state, trace both upgrade paths from the same baseline.
 - For a stack, check the parent and successive additions. For multiple services, versions or migrations, include relevant partial rollouts, higher-order interactions and rollback limits. Avoid assuming every subset is deployable.
-- Explain which order was checked, whether it changes the final outcome and where evidence is missing. A clean merge or passing tests on a single branch cannot establish joint correctness. If neither order is safe, identify the prerequisite or coordination needed.
+- Explain which order was checked, whether it changes the final outcome and where evidence is missing. A clean merge establishes only a tree. If neither order is safe, identify the prerequisite or coordination needed.
+
+Optional [tree comparison](../scripts/compare_merges.py) needs full history and Git with `--attr-source` and `merge-tree --write-tree`. Otherwise trace both orders manually.
 
 ## Return decisions
 

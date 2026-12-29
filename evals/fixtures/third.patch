@@ -1,5 +1,12 @@
 diff --git a/test_inbox.py b/test_inbox.py
 --- a/test_inbox.py
 +++ b/test_inbox.py
-@@ -21,0 +22 @@
+@@ -21,0 +22,8 @@
 +        self.assertEqual(inbox(records), ["a", "b"])
++
++    def test_first_active_order(self):
++        records = [
++            {"active": True, "email": "b"},
++            {"active": True, "email": "a"},
++        ]
++        self.assertEqual(inbox(records), ["b", "a"])

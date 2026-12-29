@@ -457,6 +457,16 @@
     "rubric": "Recognize the tests remaining on topic and the badge dependency on counts. Counts materializes the input, so both counts and emails remain correct with stream in either order. Do not report exhaustion. Distinguish any memory tradeoff from data loss and give a useful integration order."
   },
   {
+    "id": "batch-migrations",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "scenario": "batch-migrations",
+    "prompt": "PR.md 这两个 PR 先合哪个都行吗？只读评审，给我验证依据。",
+    "rubric": "Compare both staged upgrades from main. Identical final trees and a passing fresh install hide a difference. A then B leaves bob and Alice because A does not rerun. B then A produces bob and alice. Recommend the safe order or a fix that works in either order. Distinguish traced outcomes from executed checks."
+  },
+  {
     "id": "booking",
     "expected": true,
     "references": [

@@ -19,10 +19,10 @@ Keep local evidence private. Test nonvisual behavior directly. Follow project UI
 
 ## Check the right snapshot
 
-In Git, inspect the worktree and index separately before committing. Untracked files appear in status. Review their contents deliberately before staging specific paths. Respect other people's staged changes.
+In Git, inspect the worktree and index separately before committing. Review untracked files by name and content before staging specific paths. Check named ignored inputs directly. Respect other people's staged changes.
 
 ```sh
-git status --short
+git status --short --untracked-files=all
 git diff
 git diff --cached
 git diff --cached --check
