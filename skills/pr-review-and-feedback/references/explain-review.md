@@ -1,6 +1,6 @@
 # Explain a review in plain language
 
-Answer the question first. Keep a deferred review draft unwritten. For code, trace the actual paths before explaining them. For a hypothetical or excerpt, stay within the supplied facts.
+Answer the question first. Keep a deferred review draft unwritten. For code, [trace the actual paths](trace-behavior.md) before explaining them. For a hypothetical or excerpt, stay within the supplied facts.
 
 - **Follow one example.** Start with the user's goal and a small input. Show where the normal outcome and actual behavior diverge, who can act on it first and what persists. Pin the decisive step to code or observed evidence. Put plain words before function names.
 - **Explain repeated changes.** Compare revisions against the same rule. Separate a fix, an earlier miss and a new failure. Name any path you missed and what changed your view. Avoid guessing at intent.

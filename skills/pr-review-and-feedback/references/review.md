@@ -19,7 +19,7 @@ For fixes and merge decisions, trace the same behavior on the latest target. Loo
 
 ## Test the claim and try to refute it
 
-Start with the changed promise. Trace one real operation to its durable outcome, including failure and cleanup. Before settling on a verdict, ask what that trace could miss.
+Start with the changed promise. Trace one operation to its first actionable result and durable outcome, including failure and cleanup. [Check other paths](trace-behavior.md) that could change the verdict.
 
 - If a value changes meaning or shape, find its other readers, including unchanged ones. A correct write or one working consumer leaves independent outcomes untested.
 - Vary an assumption the example relies on. Try a previously accepted input, a different order of actions or a retry that carries state back across a boundary. Pick the variant most likely to distinguish two plausible behaviors.

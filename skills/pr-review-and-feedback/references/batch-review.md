@@ -7,7 +7,7 @@ Match the requested depth. A comparison of two alternatives may need only a focu
 - Preserve an explicit list, including claimed or draft items. Use host, repository, item kind and stable ID, or an unambiguous patch identifier. Deduplicate repeated inputs without losing their aliases.
 - For a search, record scope, time field and filters. Check pagination, caps and inaccessible results before claiming completeness. Respect any ownership filter. Author, assignee and requested reviewer are different roles.
 - Account for closed, merged, excluded, missing and unreviewed items. State where collection stopped. A missing item in an open list alone does not establish its fate.
-- Keep the target, tip, head, merge base and check results per item when available. Never transfer CI, approval or a test result from another item. A list of PRs grants no permission to claim, post, merge or delegate.
+- Keep the target, tip, head, merge base and check results per item when available. Never transfer CI, approval or a test result from another item. A list grants no permission to claim, post or merge. Unless the user specifies the split, delegate by [material interaction](trace-behavior.md), never by PR count alone.
 
 ## Establish relationships
 

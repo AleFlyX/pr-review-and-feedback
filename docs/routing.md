@@ -20,6 +20,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 | Fix these comments · 这些意见修一下 | [Review threads](../skills/pr-review-and-feedback/references/review-threads.md) — collect, group, fix and resume by source |
 | Write to the author · 给作者写条 Review | [Review comments](../skills/pr-review-and-feedback/references/review-comments.md) — one actionable finding per cause |
 | Check my patch · 提交前帮我自查 | [Author](../skills/pr-review-and-feedback/references/author.md) — verify the change and collect evidence |
+| Trace the architecture · 查清这条链路，为什么反复漏 | [Trace the behavior](../skills/pr-review-and-feedback/references/trace-behavior.md) — proactively split distinct paths when permitted and reconcile the evidence |
 | Have a fresh agent review it · 让子 Agent 独立看 | [Independent review](../skills/pr-review-and-feedback/references/independent-review.md) — identify the implementer, reviewer and limits on context isolation |
 | Does this belong here? · 要不要拆 PR | [Scope](../skills/pr-review-and-feedback/references/scope.md) — agreed delivery scope and the cost of reuse |
 | What breaks? · 兼容性和边界呢 | [Code quality](../skills/pr-review-and-feedback/references/code-quality.md) — failure paths and supported configurations |

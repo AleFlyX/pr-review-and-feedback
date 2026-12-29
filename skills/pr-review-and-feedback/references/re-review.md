@@ -12,7 +12,7 @@ Recover the last actually reviewed head, findings and acceptance checks. Identif
 
 ## Keep the acceptance criteria stable
 
-Close each finding only as far as its evidence reaches. For a full re-review, set the old thread aside and ask which other caller or sequence could still break the original promise. A targeted recheck stays targeted.
+If related failures keep surfacing, [check the shared rule](trace-behavior.md) before another patch. Close findings only as far as the evidence reaches. For a full re-review, set the old thread aside and ask which other caller or sequence could still break the original promise. A targeted recheck stays targeted.
 
 Check explicit maintainer requests against both the current implementation and the author's answers. An explanation can settle a concern if its claim holds. Separate pending process requirements from code defects.
 

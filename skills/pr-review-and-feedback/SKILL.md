@@ -12,7 +12,7 @@ Answer in the user's language. Use the requested action, prior task and availabl
 
 Read the relevant guide. Switch as the task changes, carrying verified evidence forward.
 
-- “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it. No automatic delegation.
+- “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it.
 - Multiple changes → [Batch review](references/batch-review.md). Always compare what each still adds, duplicate fixes, dependencies and combined behavior. Recommend an order or explain why ordering cannot prevent the failure.
 - “他改了，再看下”, “留言后作者怎么答又推了啥” → [Re-review](references/re-review.md). Reassess findings and severity. Explain what new tests catch on the old code and why.
 - “大白话讲这个 PR”, “这样设计行吗” → [Explain](references/explain-review.md) with one example. Keep routine verdicts short.
@@ -20,7 +20,8 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 - “这些意见修一下”, reconcile or resume discussions → [Handle feedback](references/review-threads.md). Verify prior actions. Group by cause, account for each source and explain remedy risks or costs.
 - Draft findings → [Review comments](references/review-comments.md). Review first if facts are unsettled. Use writing for PR text and settled author replies.
 - Requested implementation with review or a self-check → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
-- Independent check or separate reviewer requested → [Independent review](references/independent-review.md). Complete any requested implementation first. Disclose who reviewed what and any limits on isolation. A delegated reviewer never delegates again.
+- Architecture, multiple paths or recurring failures → [Trace paths](references/trace-behavior.md). If an unchecked path could change the decision, delegate it read-only when permitted and available. Keep simple checks solo. Never redelegate.
+- Independent check requested → [Independent review](references/independent-review.md) on the finished patch. Earlier research cannot certify it. Disclose reviewers and isolation limits.
 
 ## Make the decision
 
