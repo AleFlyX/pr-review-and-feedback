@@ -1,7 +1,7 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Use when reviewing PRs, MRs or patches, comparing changes, assessing merge order, drafting findings, fixing review feedback or checking your own work. 审查、复审、批量评审、合并建议、处理反馈、贡献自查、独立评审。Skip PR description writing, queue status and routine coding."
+description: "Use when reviewing PRs, MRs or patches, explaining a change's architecture and impact, comparing changes, assessing merge order, drafting findings, fixing review feedback or checking your own work. 审查、复审、业务链路与设计取舍、批量评审、合并建议、处理反馈、贡献自查、独立评审。Skip PR description writing, queue status and routine coding."
 ---
 
 # PR review and feedback
@@ -15,6 +15,7 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 - “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it. No automatic delegation.
 - Multiple changes → [Batch review](references/batch-review.md). Automatically check duplicate fixes, remaining value, dependencies, joint regressions and safe merge order. Separate inherited and interaction-only failures from individual defects.
 - “他改了，再看下” → [Re-review](references/re-review.md). Settle prior findings, check whether new tests catch the old failure and explain any changed severity.
+- “用大白话讲这个 PR”, “为什么改了几轮还有问题”, “这样设计行吗” → [Explain a review](references/explain-review.md). Walk through the user's experience and evaluate design choices. Keep ordinary verdicts concise.
 - “这条意见对吗” → [Evaluate feedback](references/feedback.md). Judge the problem and remedy separately.
 - “这些意见修一下”, one discussion or resumed work → [Handle feedback](references/review-threads.md). Group by cause before editing. Preserve correct behavior, account for each source and verify prior actions before repeating them.
 - Draft findings for the author → [Review comments](references/review-comments.md). PR descriptions and author replies to settled findings belong to writing.
