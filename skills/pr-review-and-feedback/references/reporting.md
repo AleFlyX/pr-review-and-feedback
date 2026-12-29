@@ -17,11 +17,11 @@ If the target already contains the fix, recommend retaining any valuable tests. 
 
 Use the project's severity scale if available. Consider who can trigger the failure, who is affected, detectability and recovery. Treat reachable silent corruption, irreversible unintended actions or a broken core workflow without a workaround as serious even on first review. Visible, easily reversible local failures usually rank lower. Keep severity separate from [evidence strength](evidence.md), attribution and merge policy. For plausible serious harm with incomplete evidence, highlight the uncertainty and smallest decisive check.
 
-For serious risks or a material unresolved choice, volunteer a short private brief. Identify the PR, state, target and reviewed head where known.
+For serious risks or a material unresolved choice, volunteer a short private brief.
 
-- On first review, explain the intent, design and changes since the merge base or supplied comparison. Include relevant prior discussion and author replies. On re-review, [trace the follow-up](#trace-a-follow-up).
-- Give the strongest example, affected users and paths, what still fails and your recommendation. Recommend changes for a confirmed material violation in scope without waiting for a separate policy decision. Continue authorized fixes and independent checks.
-- Check rules, discussion and code before asking about intent. For unresolved tradeoffs, rollout or recovery decisions, name who can decide and the effect of each option. If acceptance depends on it, propose one concrete question. Keep it private unless sending is authorized.
+- Identify the PR, state, target and reviewed head where known. On first review, explain intent, design and changes since the merge base or supplied comparison. Include relevant discussion and author replies. On re-review, compare replies with verified changes. [Trace timing](#trace-a-follow-up) when it matters.
+- Show who is affected, what changes for them and what still fails on one concrete path. Give your recommendation. For confirmed material violations in scope, recommend changes now. Continue independent checks and authorized fixes while decisions are pending.
+- Check rules, discussion and code first. For unresolved tradeoffs, rollout or recovery, say who can decide if known, how each option affects users and whether acceptance depends on it. If so, propose one concrete question. Keep it private unless sending is authorized.
 
 Example private update
 

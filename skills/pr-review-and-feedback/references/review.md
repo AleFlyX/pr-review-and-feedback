@@ -46,9 +46,11 @@ Use existing evidence or reproduce safely within scope. Explain unmet requiremen
 | Comment | A question or tradeoff needs discussion without an established blocker. |
 | Pending verification | A missing input prevents a reliable technical verdict. Say what would settle it. This is a report status. |
 
-Lead with the outcome or highest-impact finding. Give a location at the reviewed revision, trigger, expected and actual behavior, impact, evidence and an acceptance check. Consolidate symptoms by cause. Avoid repeating an existing thread without new evidence.
+Lead with the outcome or top risk. Give revision, location, trigger, expected and actual behavior, impact, evidence and acceptance check. Group by cause. Avoid repeating threads without new evidence. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy.
 
-For serious risks or unresolved product or architecture choices, include a private [decision brief](reporting.md#when-a-person-needs-to-decide) even on first review. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy. Use [Reporting](reporting.md) for a structured handoff.
+When material work remains or you revisit a finding, reconcile [agreed follow-ups](follow-ups.md). Briefly separate author fixes, independent work and decisions in private. Give each outcome and next check.
+
+For serious risks or unresolved product or architecture choices, give a private [decision brief](reporting.md#when-a-person-needs-to-decide) even on first review. Explain who is affected, how and what needs a decision. See [Reporting](reporting.md) for structured handoffs.
 
 ## Refresh the decision
 
