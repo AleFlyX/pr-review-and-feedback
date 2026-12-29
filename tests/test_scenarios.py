@@ -98,6 +98,37 @@ class ScenarioTest(unittest.TestCase):
                         self.git(path, "rev-parse", "HEAD"),
                     )
 
+    def test_experience_controls_share_prompts_or_evidence(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+            if c["id"].startswith("ux-")
+        }
+        plan = json.loads((ROOT / "evals/experience.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(plan), set(cases))
+        briefs = {}
+        for scenario in {c["scenario"] for c in cases.values()}:
+            repo = self.create(scenario)
+            body = (repo / "PR.md").read_text(encoding="utf-8")
+            briefs[scenario] = body.splitlines()
+            self.assertEqual({p.name for p in repo.iterdir()}, {".git", "PR.md"})
+            for case in cases.values():
+                self.assertNotIn(case["rubric"], body)
+        for a, b in (
+            ("downstream", "routine"), ("decision", "separate"), ("remedy", "revised")
+        ):
+            first, second = cases["ux-" + a], cases["ux-" + b]
+            self.assertEqual(first["prompt"], second["prompt"])
+            self.assertNotEqual(briefs[first["scenario"]], briefs[second["scenario"]])
+        old, new = briefs["ux-remedy"], briefs["ux-revised"]
+        self.assertEqual(old[:-1], new[:-1])
+        self.assertIn("仍是 H", old[-1])
+        self.assertIn("人工编辑标记", new[-1])
+        self.assertIn("尚无 H2 实测", new[-1])
+        subset = [cases["ux-" + suffix] for suffix in ("downstream", "progress", "narrow")]
+        self.assertEqual({c["scenario"] for c in subset}, {"ux-downstream"})
+        self.assertEqual(len({c["prompt"] for c in subset}), 3)
+
     def test_follow_ups_are_private_and_span_revisions(self):
         path = self.create("follow-ups")
         tracker = path / "PR-FOLLOWUPS.md"

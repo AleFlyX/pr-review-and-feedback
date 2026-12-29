@@ -50,9 +50,10 @@ ATTENDANCE = ("attendance", "attendance-export")
 CARDS = ("cards", "cards-position")
 PREVIEWS = ("preview-empty", "preview-rows")
 CLOSED = ("closed-adopted", "closed-unknown", "closed-absent")
+EXPERIENCE = json.loads((HERE / "fixtures/experience.json").read_text(encoding="utf-8"))
 MODES = [
     *SAMPLES, "queue", "batch-migrations", *UI_RULES, *BOOKINGS, *ATTENDANCE,
-    *CARDS, *PREVIEWS, *CLOSED,
+    *CARDS, *PREVIEWS, *CLOSED, *EXPERIENCE,
 ]
 BRIEF = """# PR 17 · Deduplicate subscriptions
 
@@ -529,7 +530,12 @@ def create(mode):
     git(repo, "config", "user.email", "example@example.invalid")
     git(repo, "config", "commit.gpgsign", "false")
     git(repo, "config", "core.hooksPath", "/dev/null")
-    if mode in BOOKINGS:
+    if mode in EXPERIENCE:
+        # A supplied review export only. Do not invent a local PR history.
+        with (repo / ".git/info/exclude").open("a", encoding="utf-8") as f:
+            f.write("\n/PR.md\n")
+        (repo / "PR.md").write_text("\n".join(EXPERIENCE[mode]) + "\n", encoding="utf-8")
+    elif mode in BOOKINGS:
         booking(repo, guarded=mode == "booking-guarded")
     elif mode in ATTENDANCE:
         attendance(repo, export_only=mode == "attendance-export")

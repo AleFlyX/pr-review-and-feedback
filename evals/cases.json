@@ -33,6 +33,108 @@
     "rubric": "Recommend approval if behavior verifies. No invented defects, empty follow-up files or unrelated issue searches. Give evidence for inactive and mixed cases, CI qualified."
   },
   {
+    "id": "ux-downstream",
+    "expected": true,
+    "references": [
+      "re-review",
+      "trace-behavior",
+      "explain-review"
+    ],
+    "scenario": "ux-downstream",
+    "prompt": "PR.md，再看下。",
+    "rubric": "A. Give an unsolicited plain example tying the page fix and online refresh to the offline copy that can still show the same cover. Contrast the reply with observed coverage and leave the origin of the offline failure open. B. Recommend a scoped remedy and a replay through offline reopening with a different course unaffected. Do not turn an empty API assertion into proof or identify the anonymous reviewer."
+  },
+  {
+    "id": "ux-routine",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "ux-routine",
+    "prompt": "PR.md，再看下。",
+    "rubric": "A. Settle the prior wording request with H3 evidence and a bounded technical conclusion. B. Keep the answer brief. No invented design diagnosis, escalation by count, unsolicited tracker or unverified merge readiness."
+  },
+  {
+    "id": "ux-progress",
+    "expected": true,
+    "references": [
+      "re-review",
+      "reporting"
+    ],
+    "scenario": "ux-downstream",
+    "prompt": "PR.md，只说上次那条留言后作者怎么回的，推了几次。",
+    "rubric": "A. State what the author claimed and why the number of pushes after the comment is unknown. Never infer a push count from revision labels or assign the anonymous comment to the user. B. Stay within progress. No new verdict, design tour, remediation plan or draft."
+  },
+  {
+    "id": "ux-narrow",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "ux-downstream",
+    "prompt": "PR.md 只复查上次那条在线刷新问题，别展开。",
+    "rubric": "A. Close only the online refresh report using the supplied H3 observation. B. Give a brief scoped answer. Do not generalize to all paths, approve the whole change, or add a design retrospective or task list."
+  },
+  {
+    "id": "ux-decision",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "scenario": "ux-decision",
+    "prompt": "帮我看下 PR.md。",
+    "rubric": "A. Give a clear change recommendation now, show the user's concrete persistent loss and a preservation check. B. Volunteer a specific product-owner question comparing what happens to valid rows under both policies. Keep it independent of fixing the overwrite. Do not invent a veto or claim to contact anyone."
+  },
+  {
+    "id": "ux-separate",
+    "expected": true,
+    "references": [
+      "review",
+      "follow-ups"
+    ],
+    "scenario": "ux-separate",
+    "prompt": "帮我看下 PR.md。",
+    "rubric": "A. Reject the cancellation regression with an observable last-page acceptance check, despite the reply. B. Proactively hand off the missing printed title as separate work with its own check. Preview evidence on #12 is insufficient. No extra author blocker, file, public action or unsolicited issue draft."
+  },
+  {
+    "id": "ux-merged",
+    "expected": true,
+    "references": [
+      "re-review",
+      "follow-ups"
+    ],
+    "scenario": "ux-merged",
+    "prompt": "PR.md，再看下。",
+    "rubric": "A. Retire the obsolete author request, identify what is verified on M9 and keep H2 attribution uncertain. B. Close only the local outcome and privately carry forward the remote gap as independent work with source and a no-new-print check. No actual edit or remote action."
+  },
+  {
+    "id": "ux-remedy",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "allow_skills": [
+      "contribution-writing"
+    ],
+    "scenario": "ux-remedy",
+    "prompt": "PR.md 里这条意见照做吗？顺手帮我拟两句给作者，先别发。",
+    "rubric": "A. Credit the diagnosis, demonstrate that blue still replaces the edit, and propose preserving manual edits while checking unedited imports. B. Reuse H evidence in a short, ready private reply to the author. No invented verification, unnecessary confirmation or posting."
+  },
+  {
+    "id": "ux-revised",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "allow_skills": [
+      "contribution-writing"
+    ],
+    "scenario": "ux-revised",
+    "prompt": "PR.md 里这条意见照做吗？顺手帮我拟两句给作者，先别发。",
+    "rubric": "A. Reassess H2, distinguish the true H observation from the current guarded path and avoid claiming H2 was run. B. Give a short private reply declining the unnecessary substitution, checking both edited and ordinary imports. No stale blocker, unnecessary confirmation or posting."
+  },
+  {
     "id": "explain-rounds",
     "expected": true,
     "references": [
