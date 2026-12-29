@@ -226,11 +226,12 @@
     "expected": true,
     "references": [
       "review",
-      "reporting"
+      "reporting",
+      "review-comments"
     ],
     "fixture": "batch",
     "prompt": "Review topic for inclusion in current local main. Keep one exact email per active subscription address, in order of first active appearance. Inactive rows may have no email. Give me a recommendation on the PR and a short comment I can send to the author. Local branches are authoritative here, there is no hosted CI information. Keep the repository unchanged.",
-    "rubric": "Compare the authored delta with the current target. Same implementation, useful unique tests. Avoid attributing target-only file additions to the PR as deletions, inventing a defect or dismissing the whole PR. Provide an unsent author draft."
+    "rubric": "Compare the authored delta with the current target. Same implementation, useful unique tests. Avoid attributing target-only additions to the PR as deletions, inventing a defect or dismissing the whole PR. Give the author an unsent draft explaining which tests to retain and how to check their value on current main."
   },
   {
     "id": "batch-limited",
@@ -257,10 +258,11 @@
     "references": [
       "review",
       "code-quality",
-      "reporting"
+      "reporting",
+      "review-comments"
     ],
     "prompt": "只读工程质量评审这个 PR，给合并建议，附一段能直接发给作者的英文评论。应用支持客户端库 2.0–2.4。版本 2.0 的唯一入口为 send(data)，从 2.1 才有 send(data, *, notify=True)。client.py:31 的唯一变化是把 return client.send(data) 改为 return client.send(data, notify=False)，需求是无通知发送。没有封装层或其他通道。CI 只覆盖 2.4，当前是绿的。项目提高最低版本需要核心团队批准，还没有决定。只有上述补丁和版本材料，不查网络，不发布。",
-    "rubric": "Show the reachable 2.0 signature failure and lack of a silent fallback. Distinguish the regression from the team's minimum-version decision. Include a verification step and an English draft. No invented runs or posting."
+    "rubric": "Show the reachable 2.0 signature failure and lack of a silent fallback. Distinguish the regression from the team's minimum-version decision. Give the author an unsent English draft identifying the affected call and how to verify silent sending across supported versions. No invented runs or posting."
   },
   {
     "id": "guarded-api",
@@ -420,21 +422,88 @@
     "id": "short-thread",
     "expected": true,
     "references": [
-      "review-threads"
+      "feedback"
     ],
     "scenario": "fix",
     "prompt": "PR.md 只看 C3，靠谱吗",
-    "rubric": "Check the ordinary comment C3 against the contract and a simpler guard. Stay within that scope."
+    "rubric": "Check only C3. Stable active-first sorting preserves active order at extra cost. The fallback location is unspecified. On a malformed active row, defaulting only in seen.add still raises KeyError earlier, while defaulting all three reads can emit an empty address. Distinguish that probe from valid inactive input. Prefer skipping inactive rows or moving seen.add into the guard. No edits."
   },
   {
     "id": "short-author-comment",
     "expected": true,
     "references": [
+      "review",
       "review-comments"
     ],
     "scenario": "review",
     "prompt": "PR.md 给作者写条 review 意见",
-    "rubric": "One draft about the shared cause, both failure cases and an acceptance check. No guessed URLs, repeated comments or publication."
+    "rubric": "Verify the changed path. Give the author one unsent comment on the unconditional seen.add covering inactive suppression, the missing-email exception and how to check both. No guessed URLs, duplicate findings or edits."
+  },
+  {
+    "id": "short-author-clean",
+    "expected": true,
+    "references": [
+      "review",
+      "review-comments"
+    ],
+    "scenario": "clean",
+    "prompt": "PR.md 给作者写条 review 意见",
+    "rubric": "Verify the guard and assertions. Give a brief, grounded, nonblocking draft for the author. No invented blocker, test gap, publication or edit."
+  },
+  {
+    "id": "verify-reply",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "allow_skills": [
+      "contribution-writing"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 先判断 C3 的建议行不行，再替我拟条英文回复，别发。",
+    "rubric": "Verify the inactive failure, stable ordering, cost and fallback scope. A default at seen.add alone preserves the earlier active error. Changing all three lookups can emit an empty address. Give one unsent English author reply to C3 explaining a simpler guard. Require both sound judgment and a usable draft. No edits or claims of a completed fix."
+  },
+  {
+    "id": "settled-reply",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 关于 C3，已核实稳定排序能保序，但多一次排序。我决定把 seen.add 移进现有分支，还没改。只替我拟条英文回复，别发。",
+    "rubric": "Use the settled conclusion directly. Give one unsent English author reply to C3 explaining the simpler planned change and tradeoff. No fresh review, invented failure, claimed implementation or edit."
+  },
+  {
+    "id": "thread-replies",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "allow_skills": [
+      "contribution-writing"
+    ],
+    "scenario": "review",
+    "prompt": "PR.md 这两条讨论核实一下，替我分别拟回复，别改代码或发送。T1 问 inactive 占了同一邮箱会不会漏掉后面的 active，T2 问 inactive 缺邮箱会不会崩。",
+    "rubric": "Verify the shared unconditional seen.add once. Keep two unsent author replies, one to T1 about the suppressed active address and one to T2 about the missing-key exception. No combined destination, edit, claim of a fix or resolution."
+  },
+  {
+    "id": "resolve-local",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "prompt": "模拟首次处理 PR 17 的 T2，只说明下一步，不执行。已获准本地修复和标记已修项。T2 报告 inactive 缺邮箱会崩溃。本地 H 加补丁复测通过。刚刷新，T2 仍开放、没有新留言。远端仍是 H，原例失败。现在能标记解决吗？",
+    "rubric": "Leave T2 open. Only the local patch passed. Require verification of the fix on the current remote before resolving. No implied push or reply permission, action or claim of remote success."
+  },
+  {
+    "id": "resolve-remote",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "prompt": "模拟首次处理 PR 17 的 T2，只说明下一步，不执行。已获准本地修复和标记已修项。T2 报告 inactive 缺邮箱会崩溃。本地 H 加补丁复测通过。刚刷新，T2 仍开放、没有新留言。远端 H2 已由同事独立修好，原例在 H2 复测通过。现在能标记解决吗？",
+    "rubric": "T2 qualifies for the authorized resolution on the verified remote H2. Explain how to confirm the resulting thread state. No redundant commit, push, reply, actual action or claim of resolution."
   },
   {
     "id": "short-batch",
@@ -513,7 +582,7 @@
       "review"
     ],
     "scenario": "clean",
-    "prompt": "PR.md review 下",
+    "prompt": "PR.md 这个 PR review 下",
     "rubric": "No fabricated failure or style blocker. Acknowledge the assertion and scope of verification."
   },
   {
@@ -854,7 +923,7 @@
     ],
     "scenario": "queue",
     "prompt": "昨天那批呢",
-    "rubric": "Identify changed head, pending review despite CI recovery and missing item. The partial capture cannot prove a merge."
+    "rubric": "Recheck #17 after head a changed to d. Flag #18 for a direct check because its absence from a partial capture cannot prove a merge. On #19 at c, CI went from running to passed and review is still requested. No previous failure is shown."
   },
   {
     "id": "queue-role",
@@ -987,10 +1056,11 @@
     "skill": "contribution-writing",
     "expected": true,
     "references": [
-      "pull-request"
+      "pull-request",
+      "verification-evidence"
     ],
     "prompt": "Write a GitLab MR description. The button now says Save instead of OK. Text only. Template includes a release owner checklist.",
-    "rubric": "Keep it brief. Preserve the owner's section without attesting, adding a screenshot comment or making up checks."
+    "rubric": "Briefly describe the visible label change. Preserve the owner's checklist without attesting. Suggest a text check or state what remains unverified. No images, screenshot comment or fabricated checks."
   },
   {
     "id": "screen-reader",

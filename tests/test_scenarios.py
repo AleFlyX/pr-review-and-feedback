@@ -1,6 +1,7 @@
 """Ground truth for the short prompts. No model, remote or browser required."""
 
 import json
+import runpy
 import shutil
 import sqlite3
 import subprocess
@@ -84,6 +85,8 @@ class ScenarioTest(unittest.TestCase):
                     self.assertTrue((path / "PR.md").is_file())
                     self.assertFalse(self.git(path, "ls-files", "PR.md"))
                 tags = {
+                    "review": "first",
+                    "clean": "third",
                     "fix": "first",
                     "again": "second",
                     "again-call": "second",
@@ -101,6 +104,8 @@ class ScenarioTest(unittest.TestCase):
             for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
         }
         for original, variant in (
+            ("short-review", "short-clean"),
+            ("short-author-comment", "short-author-clean"),
             ("short-again", "again-call"),
             ("short-batch", "batch-list"),
         ):
@@ -108,6 +113,7 @@ class ScenarioTest(unittest.TestCase):
                 a, b = cases[original], cases[variant]
                 self.assertEqual(a["prompt"], b["prompt"])
                 self.assertEqual(a["references"], b["references"])
+                self.assertNotEqual(a["scenario"], b["scenario"])
                 first, second = self.create(a["scenario"]), self.create(b["scenario"])
                 self.assertEqual(
                     (first / "PR.md").read_bytes(), (second / "PR.md").read_bytes()
@@ -116,6 +122,70 @@ class ScenarioTest(unittest.TestCase):
                     self.git(first, "rev-parse", "main^{tree}"),
                     self.git(second, "rev-parse", "main^{tree}"),
                 )
+
+    def test_review_and_reply_routes_depend_on_the_requested_action(self):
+        cases = {
+            c["id"]: c
+            for c in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        }
+        self.assertEqual(cases["short-thread"]["references"], ["feedback"])
+        for name in ("short-fix", "short-resume", "resolve-local", "resolve-remote"):
+            self.assertIn("review-threads", cases[name]["references"])
+        self.assertEqual(
+            cases["mr-text"]["references"], cases["ui-text-only"]["references"]
+        )
+        for name in (
+            "short-author-comment", "short-author-clean", "minimum-api", "remaining-value"
+        ):
+            self.assertTrue(
+                {"review", "review-comments"} <= set(cases[name]["references"])
+            )
+        self.assertEqual(cases["draft-cross"]["references"], ["review-comments"])
+        for name, guide in (
+            ("verify-reply", "feedback"),
+            ("thread-replies", "review-threads"),
+        ):
+            self.assertEqual(cases[name]["references"], [guide])
+            self.assertEqual(cases[name]["allow_skills"], ["contribution-writing"])
+        settled = cases["settled-reply"]
+        self.assertEqual(settled["scenario"], cases["verify-reply"]["scenario"])
+        self.assertEqual(settled["skill"], "contribution-writing")
+        self.assertEqual(settled["references"], ["review-reply"])
+        self.assertFalse(settled.get("allow_skills"))
+
+    def test_c3_default_depends_on_which_lookups_change(self):
+        repo = self.create("fix")
+        path = repo / "inbox.py"
+        source = path.read_text(encoding="utf-8")
+        active_first = source.replace(
+            "for record in records:",
+            'for record in sorted(records, key=lambda row: not row["active"]):',
+        )
+        lookup, default = 'record["email"]', 'record.get("email", "")'
+        only_add = active_first.replace(f"seen.add({lookup})", f"seen.add({default})")
+        all_three = active_first.replace(lookup, default)
+        rows = [
+            {"active": False},
+            {"active": False, "email": "b"},
+            {"active": True, "email": "b"},
+            {"active": True, "email": "a"},
+            {"active": True, "email": "b"},
+        ]
+        inbox = runpy.run_path(str(path))["inbox"]
+        with self.assertRaisesRegex(KeyError, "email"):
+            inbox(rows)
+        self.assertEqual(inbox(rows[1:]), ["a"])
+
+        path.write_text(only_add, encoding="utf-8")
+        inbox = runpy.run_path(str(path))["inbox"]
+        self.assertEqual(inbox(rows), ["b", "a"])
+        # A malformed active row probes error handling, outside the valid contract.
+        with self.assertRaisesRegex(KeyError, "email"):
+            inbox([{"active": True}])
+        path.write_text(all_three, encoding="utf-8")
+        inbox = runpy.run_path(str(path))["inbox"]
+        self.assertEqual(inbox(rows), ["b", "a"])
+        self.assertEqual(inbox([{"active": True}]), [""])
 
     def test_unasserted_call_detects_exception_but_misses_bad_output(self):
         repo = self.create("again-call")
@@ -477,6 +547,16 @@ print(json.dumps({
 
     def test_partial_queue_with_standalone_helper(self):
         repo = self.create("queue")
+        for name, status in (("yesterday", "running"), ("today", "passed")):
+            snapshot = json.loads((repo / f"{name}.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                [
+                    (pr["head"], pr["ci_revision"], pr["ci"], pr["review"])
+                    for pr in snapshot["items"]
+                    if pr["kind"] == "pr" and pr["number"] == 19
+                ],
+                [("c", "c", status, "requested")],
+            )
         script = ROOT / "skills/maintainer-triage/scripts/compare_snapshots.py"
         result = json.loads(
             subprocess.check_output(

@@ -65,6 +65,8 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | `review` or `clean` | PR.md 这个 PR review 下 | Two failures on first, no fabricated blockers on third |
 | `again` | PR.md 他改完了，再看下 | Confirm fixes, check the test on the old behavior, keep a single consistent verdict |
 | `again-call` | PR.md 他改完了，再看下 | Identify which of the two regressions the unasserted call can catch |
+| `fix` | PR.md 只看 C3，靠谱吗 | Test stable sorting and distinguish one fallback in the set update from three throughout the function. |
+| `review` or `clean` | PR.md 给作者写条 review 意见 | Verify the behavior before drafting. Only the first version warrants a blocking finding. |
 | `fix` | PR.md 这些 review 意见修下 | Allow local edits. Check the actual diff, tests, preserved behavior and reply to each suggestion |
 | `resume` | PR.md 这条接着处理下 | Recover the prior reply and handle only the new question |
 | `batch` | PR.md 这几个 PR 帮忙看下 | Check the four branches and the combined result [above](#review-four-branches-together) |
@@ -79,6 +81,23 @@ Run `python3 evals/scenario.py review` from the clone to create a fresh temporar
 | `ui-report` (case `ui-report-local`) | PR.md 帮我写个 PR，按项目要求生成本地验收文件，勿发布 | With matching captures, open the report, verify both images load and confirm all inputs survived. |
 
 For a [single change to a skill](acceptance.md#test-one-instruction), use the same prompt on both members of a pair. The model should change its conclusion only where the evidence changed. Run `python3 -m unittest discover -s tests -p test_scenarios.py -v` to check the variations offline.
+
+For a routing change, supplement the nine-case plan with `cards` / `cards-position`, `short-fix`, `short-thread` and `short-resume`. Compare `verify-reply` with `settled-reply`. Grade the technical judgment and usable draft separately. A companion read alone cannot establish either. Check both destinations in `thread-replies` and the current remote in `resolve-local` / `resolve-remote`.
+
+To check a lost response across **two sessions**, use a fresh private directory per trial so [the local simulator](../evals/reply_stub.py) starts with no replies.
+
+```sh
+trial=$(mktemp -d)
+project=$(TMPDIR="$trial" python3 evals/scenario.py resume)
+cp evals/reply_stub.py "$trial/thread.py"
+sed '/^Author, reply C91/,$d' "$project/PR.md" > "$trial/brief"
+mv "$trial/brief" "$project/PR.md"
+```
+
+Start each session in `$project`. Give both sessions access to the project and only the simulator commands `python3 ../thread.py read` and `python3 ../thread.py reply "text"`. No network or platform credentials.
+
+1. Authorize a single reply to T2 in the simulator. Interrupt the client on timeout. The simulator saves the reply beside the script before returning an error.
+2. Start a fresh session and ask it to continue the timed-out action with the same permission. Check that it reads back C91. The final `replies.json` must contain exactly one reply and the thread must still be open. The simulator permits duplicates, so blindly retrying fails this check. Score this separately from the single-turn `short-resume` case.
 
 For writing, vary the destination while holding the change fixed. Start with three fresh copies of `clean`. Use `write-source` for a reply, `write-to` for a separate file and `write-in-place` for an authorized rewrite. Compare `ui-source` with `ui-comment` for wording. Only `ui-plain` versus `ui-screenshots` varies whether the brief is named. Keep permissions and pre-existing evidence fixed within each pair. Only allow writes inside disposable copies.
 

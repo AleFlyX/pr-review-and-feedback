@@ -51,7 +51,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 ## Common handoffs · 容易混淆的任务
 
 - “Can this merge?” needs technical review. “Is it still waiting for CI?” needs status. 看当前代码能否合入需要技术判断，只查状态用队列包。
-- “Should I take this suggestion?” uses feedback. “Write my reply” uses writing once the decision is known. 先判断意见，再起草回复，只生成一份公开稿。
+- “Should I take this suggestion?” uses feedback. “Write my reply” uses writing once the decision is known. 需要判断时先核实，再按每个目的地各写一份回复。结论已定就直接写稿。
 - Two reviews of one PR use feedback. Two PRs use batch review. 同一个 PR 的两份意见可以各自发现不同问题。多个 PR 则要检查合在一起的行为。
 - “Review these” includes interaction checks. “Which should I look at first?” prioritizes candidates. 先看谁与先合谁是不同决策。
 - “Implement then ask another agent” uses one coordinator. Share the goal, revisions, relevant project constraints and actual changes, including new files. Leave out the proposed verdict. 实现者自己检查才叫自查。别人写的补丁可以直接评审，缺少额外签核时另行注明。

@@ -35,6 +35,6 @@ Track only applicable states per source. Distinguish verdict, local fix, tests, 
 
 For a requested handoff, keep a minimal private record of PR identity, relevant SHAs, available source references and edit times, acceptance checks, verified results, reply IDs and pending actions. Leave raw text and credentials out. If no record survives, reconstruct from the PR and available prior report. Do not invent progress.
 
-Before resuming or retrying, refresh the original comment, newer replies, target, head and current behavior. Verify the actual fix after a rebase. Match an existing reply to its source, author and substance. Reconcile reply and resolution separately. If a reply succeeded and the client timed out, do not resend it. Perform only still-needed authorized actions, then read back their results. Report uncertain or conflicting state.
+Before replying, resolving or resuming, refresh the thread, target and head. Resolve defects only after verifying the fix on the current remote. Match replies by source, author and substance. After a timeout, never resend a confirmed reply. Check resolution separately. Perform only still-needed authorized actions, then read back their results. Report uncertain or conflicting state.
 
 In the final answer, account for every source, including optional items and alternatives you did not use. One line per cause is enough. “All fixed” without that mapping leaves the user to rediscover what happened.

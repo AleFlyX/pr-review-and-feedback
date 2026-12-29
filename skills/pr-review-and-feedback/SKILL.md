@@ -15,9 +15,9 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 - “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it. No automatic delegation.
 - Multiple changes → [Batch review](references/batch-review.md). Always compare what each still adds, duplicate fixes, dependencies and combined behavior. Recommend an order or explain why ordering cannot prevent the failure.
 - “他改了，再看下” → [Re-review](references/re-review.md). Settle prior findings and changed severity. Say what a new regression test would do on the broken version and why.
-- “这条意见对吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). For each disputed claim, cite the project's exact rule and show the actual result of the reviewer's example. Check the remedy separately.
-- “这些意见修一下”, one discussion or resumed work → [Handle feedback](references/review-threads.md). Verify prior actions and group by cause before editing. Account for each source, including what a rejected remedy would break.
-- Draft findings for the author → [Review comments](references/review-comments.md). PR descriptions and author replies to settled findings belong to writing.
+- “这条建议靠谱吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). Cite the exact rule and replay each disputed example. Judge the remedy separately.
+- “这些意见修一下”, reconcile or resume discussions → [Handle feedback](references/review-threads.md). Verify prior actions. Group by cause, account for each source and explain remedy risks or costs.
+- Draft findings → [Review comments](references/review-comments.md). Review first if facts are unsettled. Use writing for PR text and settled author replies.
 - Requested implementation with review or a self-check → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
 - Independent check or separate reviewer requested → [Independent review](references/independent-review.md). Complete any requested implementation first. Disclose who reviewed what and any limits on isolation. A delegated reviewer never delegates again.
 
