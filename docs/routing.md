@@ -23,7 +23,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 | Does this belong here? · 要不要拆 PR | [Scope](../skills/pr-review-and-feedback/references/scope.md) — agreed delivery scope and the cost of reuse |
 | What breaks? · 兼容性和边界呢 | [Code quality](../skills/pr-review-and-feedback/references/code-quality.md) — failure paths and supported configurations |
 | Can we prove that? · 有证据吗 | [Evidence](../skills/pr-review-and-feedback/references/evidence.md) — baseline, counterexample and confidence |
-| Can we merge? · 可以合吗 | [Reporting](../skills/pr-review-and-feedback/references/reporting.md) — separate technical judgment, remaining value and merge gates |
+| Can we merge? Who needs to decide? · 能合吗，哪里需要拍板 | [Reporting](../skills/pr-review-and-feedback/references/reporting.md) — separate impact, replies, verified changes, owner decisions and merge conditions |
 
 ## Write and show evidence · 投稿和验收
 
