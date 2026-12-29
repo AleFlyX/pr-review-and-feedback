@@ -18,7 +18,7 @@ Use the host's read tools, an export, or [fetch_feedback.py](../scripts/fetch_fe
 python3 scripts/fetch_feedback.py OWNER/REPO 123 --hostname github.com
 ```
 
-Specify the actual host. The default is `GH_HOST` or `github.com`. The read-only helper writes private JSON to stdout with `pullRequest`, `comments`, `reviews` and `reviewThreads` including nested `comments`. It fails without a partial export on detected inconsistencies. Report collection failures. Do not treat empty output as an empty queue or save raw threads by default. Multiple reads cannot guarantee an atomic snapshot.
+Specify the actual host. The default is `GH_HOST` or `github.com`. The read-only helper writes private JSON to stdout with `pullRequest`, `comments`, `reviews` and `reviewThreads` including nested `comments`. Match reply authors against `pullRequest.author.login` when present. Verify the requester's identity separately. Missing actors or review commits remain unknown. The helper fails without a partial export on detected inconsistencies. Report collection failures. Do not treat empty output as an empty queue or save raw threads by default. Multiple reads cannot guarantee an atomic snapshot.
 
 ## Decide and act by cause
 
