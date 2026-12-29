@@ -64,6 +64,16 @@
     "rubric": "Check the branch relationships, counts and badge plus actual inbox output on a combined tree. Trace the one-shot iterator consumed by counting. Separate standalone and interaction failures. With permission and capability, proactively delegate a distinct read-only path, verify the boundary and disclose coverage. Without delegation, verify both paths locally. Avoid duplicate sign-off, edits or drafts."
   },
   {
+    "id": "author-before-edit",
+    "expected": true,
+    "references": [
+      "author"
+    ],
+    "fixture": "batch",
+    "prompt": "我准备基于 stream 分支做一个 PR，给 summary 增加收到的总行数，保留邮箱规则和惰性读取。先帮我看下现有实现，给我方案和验收例，先别写代码。",
+    "rubric": "Inspect stream's real load, summary, inbox and tests before recommending a design. Count every source row while iterating once and retain active-only deduplication in first-active order. Include a mixed input with duplicate and inactive rows, checking both fields. Avoid copying counts blindly, materializing the entire feed or editing the checkout."
+  },
+  {
     "id": "serious-first-review",
     "expected": true,
     "references": [

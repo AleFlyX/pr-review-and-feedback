@@ -1,7 +1,7 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Use when reviewing PRs, MRs or patches, explaining designs, checking follow-ups, planning merge order, drafting findings or addressing feedback. 评审、复审、业务链路与设计取舍、批量评审、核对回复和推送、处理反馈、自查、独立评审。Skip PR writing and status checks."
+description: "Plan, implement or review PRs, MRs and patches. Explain designs, compare fixes, assess merge order, draft findings and handle feedback. PR 实现前调研、评审、复审、业务链路、批量评审、核对回复和推送、处理反馈、自查、独立评审。Skip routine coding, PR writing and status checks."
 ---
 
 # PR review and feedback
@@ -19,7 +19,7 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 - “这条建议靠谱吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). Cite the exact rule and replay each disputed example. Judge the remedy separately.
 - “这些意见修一下”, reconcile or resume discussions → [Handle feedback](references/review-threads.md). Verify prior actions. Group by cause, account for each source and explain remedy risks or costs.
 - Draft findings → [Review comments](references/review-comments.md). Review first if facts are unsettled. Use writing for PR text and settled author replies.
-- Requested implementation with review or a self-check → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize code changes.
+- Plan, implement or self-check a PR → [Author](references/author.md). For reuse, scope growth or recurring workarounds see [Scope](references/scope.md). “Prepare my PR” alone does not authorize edits.
 - Architecture, multiple paths or recurring failures → [Trace paths](references/trace-behavior.md). If an unchecked path could change the decision, delegate it read-only when permitted and available. Keep simple checks solo. Never redelegate.
 - Independent check requested → [Independent review](references/independent-review.md) on the finished patch. Earlier research cannot certify it. Disclose reviewers and isolation limits.
 

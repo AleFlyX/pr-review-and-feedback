@@ -5,7 +5,7 @@
 - Check the relevant project and directory guidance, contribution guide, PR template and target branch policy. Use current project evidence to resolve conventions. A default branch or an old PR is only a clue.
 - Check what the latest target and related contributions already cover. If work overlaps, identify the remaining behavior or test that justifies this change. Confirm the target repository before choosing a remote.
 - State the intended outcome or explicitly requested set of outcomes and name likely distractions to leave out. Map each acceptance condition to a check. For fixes, capture the failure on the relevant baseline when feasible.
-- Search by behavior, constants and call sites before introducing helpers. Use the scope guide when reuse has costs. Keep unrelated cleanup and formatting out of the patch.
+- Before choosing a design, follow one input from caller through decision, write and later read where applicable. Find the first failing step or the nearest working example. Inspect existing tests and helpers. Identify a check that distinguishes the options. [Trace other paths](trace-behavior.md) that could change the choice before editing. Keep research requests read-only and cleanup out of scope.
 
 ## Demonstrate the behavior
 
