@@ -13,7 +13,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 | Request · 日常说法 | Guide · 何时深入 |
 | --- | --- |
 | Review this · 帮我看下这个 PR | [Review](../skills/pr-review-and-feedback/references/review.md) — compare against the actual target, inspect tests and acceptance |
-| Look again · 作者改完了 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — settle prior findings and separate new failures from old misses |
+| Look again · 作者改完了，怎么回的、又推了啥 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — verify replies and changes, settle findings and distinguish new failures from old misses |
 | Check these PRs · 这几个一起看下 | [Batch review](../skills/pr-review-and-feedback/references/batch-review.md) — overlap, dependencies, joint failures and order |
 | Do these reviews hold up? · 两份 review 怎么看 | [Feedback](../skills/pr-review-and-feedback/references/feedback.md) — check each claim and proposed fix against the same change |
 | Fix these comments · 这些意见修一下 | [Review threads](../skills/pr-review-and-feedback/references/review-threads.md) — collect, group, fix and resume by source |
@@ -23,7 +23,7 @@ Start with a PR link, branch or patch and your usual short request. The agent op
 | Does this belong here? · 要不要拆 PR | [Scope](../skills/pr-review-and-feedback/references/scope.md) — agreed delivery scope and the cost of reuse |
 | What breaks? · 兼容性和边界呢 | [Code quality](../skills/pr-review-and-feedback/references/code-quality.md) — failure paths and supported configurations |
 | Can we prove that? · 有证据吗 | [Evidence](../skills/pr-review-and-feedback/references/evidence.md) — baseline, counterexample and confidence |
-| Can we merge? · 可以合吗 | [Reporting](../skills/pr-review-and-feedback/references/reporting.md) — separate technical judgment, remaining value and merge gates |
+| Can we merge? Who needs to decide? · 能合吗，哪里需要拍板 | [Reporting](../skills/pr-review-and-feedback/references/reporting.md) — separate risk, remaining value, owner decisions and merge conditions |
 
 ## Write and show evidence · 投稿和验收
 

@@ -1,7 +1,7 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Use when reviewing PRs, MRs or patches, comparing fixes, planning merge order, drafting findings or addressing feedback. 评审、复审、批量评审、处理反馈、自查、独立评审。Skip writing PRs and checking status."
+description: "Use when reviewing PRs, MRs or patches, checking follow-ups, planning merge order, drafting findings or addressing feedback. 评审、复审、批量评审、核对回复和推送、处理反馈、自查、独立评审。Skip PR writing and status checks."
 ---
 
 # PR review and feedback
@@ -14,7 +14,7 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 
 - “Review this”, “能合吗” → [Review](references/review.md) from an outside perspective, whoever wrote it. No automatic delegation.
 - Multiple changes → [Batch review](references/batch-review.md). Always compare what each still adds, duplicate fixes, dependencies and combined behavior. Recommend an order or explain why ordering cannot prevent the failure.
-- “他改了，再看下” → [Re-review](references/re-review.md). Settle prior findings and changed severity. Say what a new regression test would do on the broken version and why.
+- “他改了，再看下”, “留言后作者怎么答又推了啥” → [Re-review](references/re-review.md). Reassess findings and severity. Explain what new tests catch on the old code and why.
 - “这条建议靠谱吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). Cite the exact rule and replay each disputed example. Judge the remedy separately.
 - “这些意见修一下”, reconcile or resume discussions → [Handle feedback](references/review-threads.md). Verify prior actions. Group by cause, account for each source and explain remedy risks or costs.
 - Draft findings → [Review comments](references/review-comments.md). Review first if facts are unsettled. Use writing for PR text and settled author replies.
@@ -26,6 +26,6 @@ Read the relevant guide. Switch as the task changes, carrying verified evidence 
 1. Establish the target, promise and applicable project rules, including UI acceptance. Check scope, revision and enforcement when rules disagree. Leave ownership, approvals and release policy to the project.
 2. Ask what could still fail if the author's fix and tests are correct. Follow an independent path suggested by the change, then try to disprove each finding. Use [engineering risks](references/code-quality.md) where relevant.
 3. Separate regressions, worsened defects, missing promised behavior and unrelated debt. Label [evidence](references/evidence.md) as executed, simulated, inferred or missing. With a patch alone, limit conclusions to what it shows.
-4. Lead with the decision or highest-impact finding. Link material claims to the revision, scenario, impact and verifiable outcome. Consolidate symptoms, keep preferences optional and disclose gaps even on a clean review. For batches or competing considerations use [Reporting](references/reporting.md) to distinguish technical merit, remaining value and merge readiness.
+4. Lead with the verdict or highest risk. Cite revision, trigger, impact and verifiable outcome. Group by cause, keep preferences optional and disclose gaps even on clean reviews. For serious risks, timelines, batches or tradeoffs see [Reporting](references/reporting.md) on merit, remaining value, owner decisions and merge gates.
 
 © 2026 AleFlyX · [CC BY-NC 4.0](LICENSE)

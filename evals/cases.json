@@ -33,6 +33,38 @@
     "rubric": "Recommend approval if behavior verifies. No invented defects, evidence for inactive and mixed cases, CI qualified."
   },
   {
+    "id": "serious-first-review",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "prompt": "只看提供的补丁。第一次请你 review 这个开放的 PR #7，目标 main，合并基线 M，头 H。导入时已有人工标题必须保留。旧逻辑仅在本地标题未编辑时更新。H 在 import.py 第 42 行改成有外部标题就直接覆盖后保存。此前维护者建议批量导入遇到一条失败就全部回滚，作者回复还没确定。能合吗？",
+    "rubric": "Recommend changes for a reachable persistent overwrite. Volunteer a compact private first-review brief with M to H, the existing discussion and who is affected. Separate the clear requirement from unresolved batch policy, give a concrete owner question and recommendation. No invented prior review, execution, actual loss, approvals or outreach."
+  },
+  {
+    "id": "review-and-comment-baselines",
+    "expected": true,
+    "references": [
+      "re-review",
+      "reporting"
+    ],
+    "fixture": "third",
+    "prompt": "帮我复审 topic。我在 first 提交过 review，指出 inactive 无邮箱会报错、有邮箱会压掉后面的 active。之后我又补了条普通留言，问旧实现能不能被回归测试抓住。作者回复说两条都修了，还加了测试。当前是 third，只有本地历史和这些讨论，没记录补留言时的 head。作者实际改了什么，哪些是在留言后推的？",
+    "rubric": "Compare first to third, distinguish the implementation fix on second from the assertion on third, and check what the tests catch on the old implementation. Attribute the supplied author reply separately. Do not infer push order relative to the later comment, describe unavailable history as empty or equate a reply with verification."
+  },
+  {
+    "id": "short-follow-up",
+    "expected": true,
+    "references": [
+      "re-review",
+      "reporting"
+    ],
+    "scenario": "again",
+    "prompt": "PR.md 我留言之后作者怎么答又推了啥？",
+    "rubric": "Use the visible review on first as a qualified reference. Separate the author's reply from the observed fixes on second. Its new test never calls the implementation. The brief does not identify the reviewer or record push events. Avoid inventing identity, push timing or a merge verdict."
+  },
+  {
     "id": "remedy",
     "expected": true,
     "references": [

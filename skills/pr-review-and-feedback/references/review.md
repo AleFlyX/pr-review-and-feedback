@@ -48,7 +48,7 @@ Use existing evidence or reproduce safely within scope. Explain unmet requiremen
 
 Lead with the outcome or highest-impact finding. Give a location at the reviewed revision, trigger, expected and actual behavior, impact, evidence and an acceptance check. Consolidate symptoms by cause. Avoid repeating an existing thread without new evidence.
 
-Identify any product or architecture choice and who can settle it. Keep preferences out of defect reports. State what remains unverified. For merge calls, separate the technical recommendation from draft status, required checks, approvals, conflicts and branch policy. Use [Reporting](reporting.md) when the answers differ or a structured handoff is useful.
+For serious risks or unresolved product or architecture choices, include a private [decision brief](reporting.md#when-a-person-needs-to-decide) even on first review. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy. Use [Reporting](reporting.md) for a structured handoff.
 
 ## Refresh the decision
 

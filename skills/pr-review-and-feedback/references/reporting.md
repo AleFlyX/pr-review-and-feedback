@@ -11,7 +11,27 @@ Answer the requested question first. Use the project's format when available. A 
 | Who decides the direction? | Product or architecture choice, alternatives, tradeoffs and the responsible role if known. A preference alone is no defect. |
 | Can this merge now? | Applicable branch rules, draft state, conflicts, required checks and actual approvals for the current revisions. Identify unmet or unknown conditions. An agent's recommendation cannot supply a required approval. |
 
-For example, a change can pass its tests while the target already contains the same fix. If only a useful test remains, recommend keeping the test. If an owner must choose a new default, explain the tradeoff separately. Never invent a code blocker to justify deferring a merge.
+If the target already contains the fix, recommend retaining any valuable tests. Never invent a code blocker to justify deferring a merge.
+
+## When a person needs to decide
+
+Use the project's severity scale if available. Consider who can trigger the failure, who is affected, detectability and recovery. Treat reachable silent corruption, irreversible unintended actions or a broken core workflow without a workaround as serious even on first review. Visible, easily reversible local failures usually rank lower. Keep severity separate from [evidence strength](evidence.md), attribution and merge policy. For plausible serious harm with incomplete evidence, highlight the uncertainty and smallest decisive check.
+
+For serious risks or a material unresolved choice, volunteer a short private brief. Identify the PR, state, target and reviewed head where known.
+
+- On first review, explain the intent, design and changes since the merge base or supplied comparison. Include relevant prior discussion and author replies. On re-review, [trace the follow-up](#trace-a-follow-up).
+- Give the strongest example, affected users and paths, what still fails and your recommendation. Recommend changes for a confirmed material violation in scope without waiting for a separate policy decision. Continue authorized fixes and independent checks.
+- Check rules, discussion and code before asking about intent. For unresolved tradeoffs, rollout or recovery decisions, name who can decide and the effect of each option. If acceptance depends on it, propose one concrete question. Keep it private unless sending is authorized.
+
+Example private update
+
+> 上次评到 H1，作者回复说会跳过无效记录。H2 修了新建入口，但编辑时仍会用空值覆盖原记录。建议先修掉覆盖问题。另请负责人确认批量接口的验收标准。遇到一条无效记录时，其他有效记录应继续导入还是整批回滚？
+
+## Trace a follow-up
+
+- **Discussion.** Locate the user's requested review, comment or push, using the last relevant one by default. Link it where possible. Verify identities and summarize the request, the author's reply and any unanswered points. A reply alone cannot establish a fix.
+- **Code.** Compare the last reviewed revision to the current head. Cite commits and verified changes in behavior or tests. Account for [rewritten history and target movement](re-review.md). Also compare from a user-specified commit. Without a reliable baseline, bound the assessment to the current snapshot.
+- **Timing.** Use the head at comment time for the net change since that comment. Verify actual pushes and actors from push events, collected separately from the [discussion](review-threads.md#optional-github-reader). Commit dates, thread anchors, `updatedAt` and `HEAD~1` cannot establish push order. Disclose gaps in identity, replies or history. Missing records cannot prove inactivity.
 
 ## Write a useful handoff
 
