@@ -39,6 +39,8 @@ Use existing evidence or reproduce safely within scope. Explain unmet requiremen
 
 ## Decide
 
+Before approval, revisit unresolved material leads. Prioritize checks that could change the verdict over additional confirmation of working paths. Explain any remaining uncertainty.
+
 | Technical recommendation | Use when |
 | --- | --- |
 | Request changes | A substantiated material defect introduced or worsened here, an unmet core promise, or a mandatory requirement needs a change in this contribution. |

@@ -12,6 +12,8 @@ Use the user's language and context. Respect permissions. Authorship grants none
 
 Read the task guide on entry and task changes. Use others as needed. Reuse verified facts. Recheck affected ones.
 
+Reassess the task as evidence emerges. If a review uncovers prior findings followed by revisions, use the [re-review guide](references/re-review.md) even when the request only says “review”.
+
 - “能合吗” → [Review](references/review.md) as an outsider, even on your PR.
 - Multiple changes → [Batch review](references/batch-review.md). Check value, overlap, dependencies and interactions. For merge decisions, give a safe order or explain why none works.
 - “再看下” → [Re-review](references/re-review.md). 默认先核旧项，再审完整变更。只问进度或单项时，答完即止。
