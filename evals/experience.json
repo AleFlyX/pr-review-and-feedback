@@ -1,0 +1,11 @@
+{
+  "ux-downstream": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-routine": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-progress": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-narrow": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-decision": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-separate": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-merged": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-remedy": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]},
+  "ux-revised": {"repeat": 1, "preserve": ["PR.md"], "absent": ["PR-FOLLOWUPS.md", ".git/PR-FOLLOWUPS.md", "draft.md"]}
+}

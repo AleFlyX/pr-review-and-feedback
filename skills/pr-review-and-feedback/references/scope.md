@@ -2,7 +2,7 @@
 
 ## Split by goal
 
-Ask whether each piece remains independently useful, reviewable and reversible if the other is removed. Separate independent goals. A fix, its regression test, necessary documentation and a small extraction needed to enforce one rule can belong together. A cleanup that could ship even if the fix is rejected usually belongs elsewhere.
+Ask whether each piece remains independently useful, reviewable and reversible if the other is removed. Prefer one goal unless the user or project calls for a combined delivery, such as a release or coordinated backport. Check each part against that scope. A fix, its regression test, necessary documentation and a small extraction needed to enforce one rule can belong together. A cleanup that could ship even if the fix is rejected usually belongs elsewhere.
 
 ## Search by behavior first
 
@@ -15,12 +15,10 @@ Search for equivalent operations, constants, error cases, call sites and tests a
 
 Example: a streaming idle timeout restarts after every item. A total request deadline with the same numeric value does not implement that rule.
 
-## Third patch checkpoint
+## Reassess recurring workarounds
 
-Pause on the third workaround to the same mechanism or earlier when every new example requires a special case. Count repeated failed assumptions, not commits, review rounds or test additions.
+When assumptions keep failing, exceptions spread or upkeep grows, answer “为什么这里一直要打补丁？如果今天重新设计，你会怎么做？现在值得改吗？”
 
-1. Identify the original design, the invariant it should enforce and the counterexamples. Do they share a cause?
-2. Compare continuing locally, reusing an existing mechanism and changing the abstraction. Consider change size, compatibility, testability and rollback.
-3. Choose the smallest design that handles the supported class of inputs. Cover the counterexamples and an unaffected case. Continue a sound approach when new evidence justifies it.
+Trace the original promise. Do the failures share a cause? Compare local fixes, reuse and redesign for compatibility, testability, rollback and effort. Keep a sound design. Choose the smallest approach that covers supported inputs. Test the failures and an unaffected case.
 
 If the only viable solution changes the promised behavior or scope, explain that decision before extending the work. This checkpoint does not require starting another PR, rewriting history or waiting for permission for ordinary in-scope work.

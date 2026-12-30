@@ -1,52 +1,48 @@
 # PR 评审与反馈
 
-[English](../README.md) · [Skill 入口](../skills/pr-review-and-feedback/SKILL.md) · [CC BY-NC 4.0](../LICENSE)
+[English](../README.md) · [按任务找指南](routing.md) · [截图示例](ui-evidence.md) · [评测记录](pilot.md) · [设计决策](decisions.md) · [Skill 设计实践](skill-design.md) · [变更与复测](changes.md) · [CC BY-NC 4.0](../LICENSE)
 
-这个 Skill 帮助编程助手逐个或批量审查 PR、判断评审意见是否成立，并复审修复。可用于 Claude Code、Codex、DeepSeek Harness（DSH），也可以把 Markdown 指南交给其他能读取文本的助手。
+给 Agent 一个 PR 链接、分支或补丁，再像平时一样说一句话。三个 Skill 都能单独使用，按你常做的事情选装即可。
 
-**Reviewer 指出了真正的 bug，他建议的修法也可能有同样的问题。** 这个 Skill 要求助手分别验证问题和方案，用具体输入说明影响，再判断是否需要阻塞合并。
+| 你想做什么 | 建议安装 | 你会得到什么 |
+| --- | --- | --- |
+| “这个 PR 看下”“他改完了，再看看”“Review 意见修一下” | [pr-review-and-feedback](../skills/pr-review-and-feedback/SKILL.md) | 核对变更、判断反馈是否成立，追踪每条意见的处理结果 |
+| “帮我写个 PR”“这个怎么回”“补下截图” | [contribution-writing](../skills/contribution-writing/SKILL.md) | 按实际改动、项目模板和验收流程准备正文、Issue、回复与图片 |
+| “昨天那批呢”“今天先看哪个”“CI 怎么卡了” | [maintainer-triage](../skills/maintainer-triage/SKILL.md) | 说明队列变化、需要谁行动、哪些检查还没跑 |
+
+**Reviewer 可能找对了问题，但给错了解法。** 例如，禁用按钮可以防止重复点击，却挡不住网络重试。评审 Skill 会分别检验问题和建议方案。
 
 ## 快速开始
 
-在项目目录中运行 [skills CLI](https://github.com/vercel-labs/skills)，选择你的客户端。
+在需要使用 Skill 的项目里，通过 [skills CLI](https://github.com/vercel-labs/skills) 选择包和客户端。把下面的包名改为你需要的那个，或省略 `--skill` 交互选择。
 
 ```sh
-npx skills add AleFlyX/pr-review-and-feedback
+npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 ```
 
-也可以把[整个技能目录](../skills/pr-review-and-feedback)复制到下列任一项目路径，保留 `SKILL.md`、整个 `references/` 目录和许可文件。安装后打开新会话。
+也可以将命令中的 `AleFlyX/pr-review-and-feedback` 替换为本地克隆目录的路径。在克隆目录内执行 `npx skills add ./ --list` 可以查看所有包。已有同名私人版本时，先核对来源、安装位置和差异，避免覆盖。
 
-| 客户端 | 项目内的安装目录 | 显式调用 |
+想手动安装，直接将 [skills](../skills) 中选中的整个文件夹复制到下列项目目录，保留其中的指南、脚本和许可。新开会话即可。无需先浏览仓库里的每份文档。
+
+| 客户端 | 项目内放置各技能文件夹的目录 | 显式调用示例 |
 | --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/pr-review-and-feedback/` | `/pr-review-and-feedback` |
-| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/pr-review-and-feedback/` | `$pr-review-and-feedback` |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.zh.md) | `.agents/skills/pr-review-and-feedback/` 或 `.dsh/skills/pr-review-and-feedback/` | 支持技能菜单时使用 `/pr-review-and-feedback` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/pr-review-and-feedback 帮我 review` |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `$contribution-writing 帮我写个 PR` |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.zh.md) | `.agents/skills/` 或 `.dsh/skills/` | 支持技能菜单时用 `/maintainer-triage` |
 
-Claude Code 和 Codex 用户可以在安装命令末尾分别加上 `-a claude-code` 或 `-a codex`。DSH 可以和 Codex 共用项目目录。安装器没有列出你的客户端时，使用手动复制方式。
-
-**没有技能菜单也能用。** 把 [SKILL.md](../skills/pr-review-and-feedback/SKILL.md)、[相关指南](../skills/pr-review-and-feedback/references)、原始需求和补丁一起交给助手，要求按文档评审。文件读取、自动发现和子 Agent 委派能力取决于客户端。OpenAI 界面元数据可选。另见[项目级指引](routing.md)。
+安装器可用 `-a claude-code` 或 `-a codex` 指定客户端。没有技能菜单时，可以直接把对应的 `SKILL.md` 给助手，让它按任务读取关联指南。自动发现和工具权限由客户端决定。如果短句偶尔选错包，参考[路由与项目指引](routing.md)。
 
 ## 日常怎么说
 
-可以使用自然语言，也可以在下列请求前加上对应客户端的调用命令。
+- **“帮我 review 这几个 PR。”** 默认只读，即使是自己的 PR 也从外部评审者角度检查。批量评审会主动判断重复修复、依赖和组合回归。需要决定怎么合时再给顺序。
+- **“他改了，再看下。”** 优先核对原问题，分清这轮引入和上轮漏检。提高阻断等级需要新证据。不同轮次的问题暴露了更大的影响面时，完整复审会主动讲清设计和漏查原因。只问一项就聚焦这一项。
+- **“还有哪些 PR 遗留问题？”** [评审后续清单](../skills/pr-review-and-feedback/references/follow-ups.md)分开记录等作者修改的事项、独立问题和待定的设计。约定使用本地 `PR-FOLLOWUPS.md` 后，复审时按原例验证并更新。原 PR 合并后仍能查到独立事项。明确只读时只报告差异。
+- **“这个 PR 到底怎么走，为什么改了几轮还漏？”** 选方案前先[查清业务链路](../skills/pr-review-and-feedback/references/trace-behavior.md)。另一条未核实的路径可能改变结论时，环境允许就主动派只读子 Agent 核对。遇到严重风险或需要人拍板的取舍，主动说明设计边界、作者回复、代码实际变化和待决定事项。
+- **“把这些 Review 意见修一下。”** 把同一原因的反馈合并处理，保留每个出处和不同建议，按请求修复并验证。代码已改、已推送、已回复、已关闭分别确认。
+- **“落地这个 PR，然后派一个子 Agent 独立评审。”** [独立评审者](../skills/pr-review-and-feedback/references/independent-review.md) 应拿到需求、适用规范、版本和实际改动，避免预设结论。实现者自己再看才叫自查。你写的补丁交给另一个 Agent，它可以直接做外部评审。
+- **“帮我写个 PR。”** 界面改动按仓库的 UI 验收或截图规范处理。确认没有相关规定且用户未限定纯文字时，主动准备[同场景前后图](ui-evidence.md)，正文或评论稿任选一处。写草稿时不会自动上传或发布。
 
-**审查 PR**
-
-> 帮我 review 这个 PR。对照目标分支说明每个阻塞问题的触发条件和行为变化，只读，不发布评论。
-
-即使 PR 是你自己写的，助手也会按评审者视角检查。作者推送了更新，就进入[复审](../skills/pr-review-and-feedback/references/re-review.md)。问“这条建议该不该采纳”，就切换到[处理评审意见](../skills/pr-review-and-feedback/references/feedback.md)。
-
-**比较多个相关 PR**
-
-> 帮我批量 review 这四个 PR。对照最新目标分支，看哪些改动还有价值、哪些互相依赖。验证有风险的组合，建议合并顺序。只读，不认领、不评论、不合并。
-
-[批量评审](../skills/pr-review-and-feedback/references/batch-review.md)会单独记录每个 PR 审过的版本。[评审报告](../skills/pr-review-and-feedback/references/reporting.md)分开说明代码是否正确、上游还缺什么、哪些选择需要维护者决定，以及实际合并条件。例如，技术上通过的 PR 可能还缺负责人批准。
-
-**实现后派子 Agent 独立评审**
-
-> 落地这个 PR，补上回归测试。然后派一个全新上下文的子 Agent 独立 review，包含尚未提交的改动和新增文件。你先验证它的发现再修复，不要发布。
-
-[独立评审者](../skills/pr-review-and-feedback/references/independent-review.md)拿到原始需求和实际改动，自己读取 Skill 和相关指南，不预先接收作者对方案的评价。它只读检查并返回证据。无法委派时，助手会明确标注为自查。你也可以把同样的材料交给新会话独立评审。
+需要全量反馈时，可指定主机和目标仓库，使用[只读 GitHub 采集器](../skills/pr-review-and-feedback/references/review-threads.md)。要区分队列变化和看不到某个字段，可以使用[本地快照比较器](../skills/maintainer-triage/references/snapshot.md)。两个辅助脚本都可选，也可以直接给助手提供导出数据或补丁。
 
 ## 测试全绿，为什么还要要求修改？
 
@@ -70,32 +66,17 @@ Claude Code 和 Codex 用户可以在安装命令末尾分别加上 `-a claude-c
 | `stream` 和 `counts` | 合入两者前，需要在一次遍历中保留计数和有效邮箱。只换合并顺序仍会失败。 |
 | `badge` | 依赖 `counts` 提供的 `received` 字段。单独审查子分支新增的代码，再检查完整组合。 |
 
-## 还可以这样问
-
-| 场景 | 示例 |
-| --- | --- |
-| 引入依赖的新参数 | 帮我查一下[工程风险](../skills/pr-review-and-feedback/references/code-quality.md)。最低支持版本接受这个参数吗？ |
-| 处理评审意见 | Reviewer 建议把 `title` 换成 `display_title`，两个字段都来自导入数据。换完能保护本地编辑吗？ |
-| 修复后复审 | 在最新提交上重试上次的失败场景。新增测试能在旧实现上失败吗？ |
-| 发现历史问题 | 这次 PR 加重了问题、承诺修复却遗漏了它，还是完全没改变原有行为？ |
-| 提交前自查 | 同一段代码已打第三次补丁。这三种情况应该遵守哪条共同规则？ |
-
-可提供本地改动、助手有权访问的 PR 或补丁。只要求评审时保持只读。代码是否值得批准、CI 是否通过和是否满足合并条件分别判断。
-
 ## 复现与评测
 
-在本仓库的本地副本中运行以下命令，生成含三个版本的临时 Git 仓库。
+在本仓库根目录执行以下命令，会得到一个没有远端的临时 Git 仓库。示例不会自动安装技能。用 Agent 打开输出的目录，确认能访问评审包，直接说“PR.md 这个 PR review 下”。
 
 ```sh
-cd "$(sh evals/fixture.sh third)"
-git diff main...first
-git diff first..second
-git diff second..third
+python3 evals/scenario.py review
 ```
 
-示例仓库需要 Git 和 POSIX shell。使用 Skill 本身不需要 Python。要运行离线测试，请回到原仓库，在 Python 3.10 或以上版本执行 `python3 -m unittest discover -s tests -v`。
+将 `review` 换成 `again`、`fix`、`batch`、`ui-comment`、`ui-report` 或 `queue` 可以试其他情境。要保留原先的三版本演示，执行 `sh evals/fixture.sh third`。
 
-[39 条评测任务](../evals/cases.json) 包括应该触发和应该跳过的请求。在原仓库根目录运行 `sh evals/fixture.sh batch` 可生成四分支示例。[评测指南](evaluation.md) 分开检查技能选择、参考指南读取和回答质量。会话分析工具仅在主动运行时读取指定的本地日志。另见[小样本试验记录](pilot.md)。
+使用 Markdown 说明本身无需 Python。运行离线测试需要 Python 3.10 或以上、Git 和 POSIX shell，执行 `sh tools/check_skills.sh` 即可。[版本验收流程](acceptance.md) 介绍如何固定题目，分别跑无技能、旧版和候选版，盲评交付结果并检查误写文件。[评测指南](evaluation.md) 和[场景库](../evals/cases.json) 分开验证技能选择、指南读取和回答质量。仅在主动运行时读取你指定的本地日志。另见[小样本试验记录](pilot.md)。
 
 ## 许可
 

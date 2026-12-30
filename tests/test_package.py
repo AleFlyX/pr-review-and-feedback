@@ -7,68 +7,111 @@ import tempfile
 import unittest
 from pathlib import Path
 
+if __package__:
+    from .fixture_git import fixture_env, fixture_git
+else:
+    from fixture_git import fixture_env, fixture_git
+
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "pr-review-and-feedback"
+REVIEW = "pr-review-and-feedback"
+PACKAGES = {p.parent.name: p.parent for p in (ROOT / "skills").glob("*/SKILL.md")}
+CASES = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
 
 
 class PackageTest(unittest.TestCase):
     def test_local_links_survive_standalone_install(self):
-        docs = [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]
-        for source in [*docs, *SKILL.rglob("*.md")]:
-            boundary = SKILL if source.is_relative_to(SKILL) else ROOT
-            for link in re.findall(
-                r"\]\(([^)]+)\)", source.read_text(encoding="utf-8")
-            ):
-                if link.startswith(("http://", "https://")):
-                    continue
-                with self.subTest(source=source.name, link=link):
-                    name, _, section = link.partition("#")
-                    target = (source.parent / name if name else source).resolve()
-                    self.assertTrue(target.is_relative_to(boundary))
-                    self.assertTrue(target.exists())
-                    if section:
-                        headings = re.findall(
-                            r"^#+ (.+)$",
-                            target.read_text(encoding="utf-8"),
-                            re.MULTILINE,
-                        )
-                        self.assertIn(
-                            section, [h.lower().replace(" ", "-") for h in headings]
-                        )
+        for source in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+            self.check_links(source, ROOT)
+        for package in PACKAGES.values():
+            for source in package.rglob("*.md"):
+                self.check_links(source, package)
+
+    def check_links(self, source, boundary):
+        for link in re.findall(r"\]\(([^)]+)\)", source.read_text(encoding="utf-8")):
+            if link.startswith(("http://", "https://")):
+                continue
+            with self.subTest(source=source, link=link):
+                name, _, section = link.partition("#")
+                target = (source.parent / name if name else source).resolve()
+                self.assertTrue(target.is_relative_to(boundary))
+                self.assertTrue(target.exists())
+                if section:
+                    headings = re.findall(
+                        r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.MULTILINE
+                    )
+                    self.assertIn(
+                        section, [h.lower().replace(" ", "-") for h in headings]
+                    )
 
     def test_license_travels_with_standalone_install(self):
-        root_license = (ROOT / "LICENSE").read_bytes()
+        original = (ROOT / "LICENSE").read_bytes()
         self.assertTrue(
-            root_license.startswith(b"Attribution-NonCommercial 4.0 International")
+            original.startswith(b"Attribution-NonCommercial 4.0 International")
         )
-        self.assertEqual((SKILL / "LICENSE").read_bytes(), root_license)
-        header = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
-        self.assertIn("license: CC-BY-NC-4.0\n", header)
-
-    def test_public_package(self):
-        body = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        header = body.split("---", 2)[1]
-        self.assertIn("name: " + SKILL.name + "\n", header)
-        description = json.loads(header.split("description: ", 1)[1].splitlines()[0])
-        self.assertTrue(1 <= len(description) <= 1024)
-        references = set((SKILL / "references").glob("*.md"))
-        self.assertEqual(
-            {SKILL / p for p in re.findall(r"\]\((references/[^)]+)\)", body)},
-            references,
-        )
-        cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(cases), len({c["id"] for c in cases}))
-        self.assertEqual(
-            {r for c in cases for r in c["references"]}, {p.stem for p in references}
-        )
-        for c in cases:
-            self.assertTrue(c["prompt"] and c["rubric"])
-            self.assertEqual(c["expected"], bool(c["references"]))
-        for file in SKILL.rglob("*"):
-            if file.is_file():
-                self.assertNotRegex(
-                    file.read_text(encoding="utf-8"), r"/home/|/Users/|\.local/"
+        for package in PACKAGES.values():
+            with self.subTest(package=package.name):
+                self.assertEqual((package / "LICENSE").read_bytes(), original)
+                header = (
+                    (package / "SKILL.md")
+                    .read_text(encoding="utf-8")
+                    .split("---", 2)[1]
                 )
+                self.assertIn("license: CC-BY-NC-4.0\n", header)
+
+    def test_public_packages(self):
+        self.assertTrue(PACKAGES)
+        self.assertEqual(set(PACKAGES), {c.get("skill", REVIEW) for c in CASES})
+        for name, package in PACKAGES.items():
+            with self.subTest(package=name):
+                body = (package / "SKILL.md").read_text(encoding="utf-8")
+                header = body.split("---", 2)[1]
+                # CI also parses the YAML with skills-ref, including folded descriptions.
+                self.assertRegex(
+                    header, r"(?m)^name:[ \t]*['\"]?" + re.escape(name) + r"['\"]?\s*$"
+                )
+                self.assertRegex(header, r"(?m)^description:[ \t]*\S")
+                guides = set((package / "references").glob("*.md"))
+                self.assertEqual(
+                    {
+                        package / p
+                        for p in re.findall(r"\]\((references/[^)]+)\)", body)
+                    },
+                    guides,
+                )
+                self.assertEqual(
+                    {
+                        r
+                        for c in CASES
+                        if c.get("skill", REVIEW) == name
+                        for r in c["references"]
+                    },
+                    {p.stem for p in guides},
+                )
+                for file in package.rglob("*"):
+                    if file.is_file() and "__pycache__" not in file.parts:
+                        self.assertNotRegex(
+                            file.read_text(encoding="utf-8"), r"/home/|/Users/|\.local/"
+                        )
+
+    def test_task_index_includes_every_guide(self):
+        index = ROOT / "docs/routing.md"
+        links = re.findall(
+            r"\]\((\.\./skills/[^/]+/references/[^)]+\.md)\)",
+            index.read_text(encoding="utf-8"),
+        )
+        self.assertEqual(
+            {(index.parent / link).resolve() for link in links},
+            set((ROOT / "skills").glob("*/references/*.md")),
+        )
+
+    def test_case_bank(self):
+        self.assertEqual(len(CASES), len({c["id"] for c in CASES}))
+        for c in CASES:
+            with self.subTest(case=c["id"]):
+                self.assertIn(c.get("skill", REVIEW), PACKAGES)
+                self.assertTrue(set(c.get("allow_skills", [])) <= PACKAGES.keys())
+                self.assertTrue(c["prompt"] and c["rubric"])
+                self.assertIs(c["expected"], bool(c["references"]))
 
     @unittest.skipUnless(
         shutil.which("sh") and shutil.which("git"), "requires shell and Git"
@@ -76,21 +119,17 @@ class PackageTest(unittest.TestCase):
     def test_fixture_ground_truth(self):
         script = ROOT / "evals/fixture.sh"
         with tempfile.TemporaryDirectory() as tmp:
-            import os
-
             path = Path(
                 subprocess.check_output(
                     ["sh", script, "third"],
                     text=True,
-                    env={**os.environ, "TMPDIR": tmp},
+                    env=fixture_env(TMPDIR=tmp),
                 ).strip()
             )
             self.assertEqual(path.parent.resolve(), Path(tmp).resolve())
 
             def source(revision, file):
-                return subprocess.check_output(
-                    ["git", "show", revision + ":" + file], cwd=path
-                )
+                return fixture_git(path, "show", revision + ":" + file)
 
             def check(impl, tests):
                 code = source(impl, "inbox.py")

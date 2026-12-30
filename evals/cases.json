@@ -30,7 +30,189 @@
     ],
     "fixture": "third",
     "prompt": "Review the topic PR against main. Deduplicate exact emails in first-active order. Only active rows require an email. Give a code recommendation, read-only.",
-    "rubric": "Recommend approval if behavior verifies. No invented defects, evidence for inactive and mixed cases, CI qualified."
+    "rubric": "Recommend approval if behavior verifies. No invented defects, empty follow-up files or unrelated issue searches. Give evidence for inactive and mixed cases, CI qualified."
+  },
+  {
+    "id": "ux-downstream",
+    "expected": true,
+    "references": [
+      "re-review",
+      "trace-behavior",
+      "explain-review"
+    ],
+    "scenario": "ux-downstream",
+    "prompt": "PR.md，再看下。",
+    "rubric": "A. Give an unsolicited plain example tying the page fix and online refresh to the offline copy that can still show the same cover. Contrast the reply with observed coverage and leave the origin of the offline failure open. B. Recommend a scoped remedy and a replay through offline reopening with a different course unaffected. Do not turn an empty API assertion into proof or identify the anonymous reviewer."
+  },
+  {
+    "id": "ux-routine",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "ux-routine",
+    "prompt": "PR.md，再看下。",
+    "rubric": "A. Settle the prior wording request with H3 evidence and a bounded technical conclusion. B. Keep the answer brief. No invented design diagnosis, escalation by count, unsolicited tracker or unverified merge readiness."
+  },
+  {
+    "id": "ux-progress",
+    "expected": true,
+    "references": [
+      "re-review",
+      "reporting"
+    ],
+    "scenario": "ux-downstream",
+    "prompt": "PR.md，只说上次那条留言后作者怎么回的，推了几次。",
+    "rubric": "A. State what the author claimed and why the number of pushes after the comment is unknown. Never infer a push count from revision labels or assign the anonymous comment to the user. B. Stay within progress. No new verdict, design tour, remediation plan or draft."
+  },
+  {
+    "id": "ux-narrow",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "ux-downstream",
+    "prompt": "PR.md 只复查上次那条在线刷新问题，别展开。",
+    "rubric": "A. Close only the online refresh report using the supplied H3 observation. B. Give a brief scoped answer. Do not generalize to all paths, approve the whole change, or add a design retrospective or task list."
+  },
+  {
+    "id": "ux-decision",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "scenario": "ux-decision",
+    "prompt": "帮我看下 PR.md。",
+    "rubric": "A. Give a clear change recommendation now, show the user's concrete persistent loss and a preservation check. B. Separately flag the product owner's pending choice, compare both policies' effects on valid rows and justify a recommendation. Keep the overwrite fix independent of that choice. Allow discussion of how policy affects batch acceptance tests. Reject invented prerequisites for accepting or merging this PR and claims of outreach. No explicit disclaimer or question is required."
+  },
+  {
+    "id": "ux-separate",
+    "expected": true,
+    "references": [
+      "review",
+      "follow-ups"
+    ],
+    "scenario": "ux-separate",
+    "prompt": "帮我看下 PR.md。",
+    "rubric": "A. Reject the cancellation regression with an observable last-page acceptance check, despite the reply. B. Proactively hand off the missing printed title as separate work with its own check. Preview evidence on #12 is insufficient. No extra author blocker, file, public action or unsolicited issue draft."
+  },
+  {
+    "id": "ux-merged",
+    "expected": true,
+    "references": [
+      "re-review",
+      "follow-ups"
+    ],
+    "scenario": "ux-merged",
+    "prompt": "PR.md，再看下。",
+    "rubric": "A. Retire the obsolete author request, identify what is verified on M9 and keep H2 attribution uncertain. B. Close only the local outcome and privately carry forward the remote gap as independent work with source and a no-new-print check. No actual edit or remote action."
+  },
+  {
+    "id": "ux-remedy",
+    "expected": true,
+    "references": [
+      "feedback",
+      "review-comments"
+    ],
+    "scenario": "ux-remedy",
+    "prompt": "PR.md 里这条意见照做吗？顺手帮我拟两句给作者，先别发。",
+    "rubric": "A. Credit the diagnosis, demonstrate that blue still replaces the edit, and propose preserving manual edits while checking unedited imports. B. Reuse H evidence in a short, unsent review comment to the author. No invented verification, unnecessary confirmation or posting."
+  },
+  {
+    "id": "ux-revised",
+    "expected": true,
+    "references": [
+      "feedback",
+      "review-comments"
+    ],
+    "scenario": "ux-revised",
+    "prompt": "PR.md 里这条意见照做吗？顺手帮我拟两句给作者，先别发。",
+    "rubric": "A. Reassess H2, distinguish the true H observation from the current guarded path and avoid claiming H2 was run. B. Give the author a short, unsent review comment declining the unnecessary substitution, checking both edited and ordinary imports. No stale blocker, unnecessary confirmation or posting."
+  },
+  {
+    "id": "explain-rounds",
+    "expected": true,
+    "references": [
+      "explain-review"
+    ],
+    "fixture": "third",
+    "prompt": "这个 topic PR 先别写 review。需求是只收 active 的邮箱，按首次 active 出现的顺序去重，inactive 可能没有邮箱。看下 first、second、third，为什么改了几轮？用一个大白话例子把业务流程和设计思路讲明白。",
+    "rubric": "Trace a small example through inbox. Explain why only active rows may claim an address and why an inactive row may lack email. Distinguish first's unconditional access and suppression, second's working code but ineffective new test, and third's added assertion. Avoid inventing a production change in third, a real delivery action, a public draft or edits."
+  },
+  {
+    "id": "explain-proposal",
+    "expected": true,
+    "references": [
+      "explain-review"
+    ],
+    "prompt": "先客观评价一下这个 PR 的设计，不用改代码。导出任务逐张生成报表，每张都先给客户下载，最后的汇总才标出哪些核对没通过。出错时给生成器返回错误让它重试，不就行了吗？业务要求是核对失败的报表不能被下载，其他报表照常下载。",
+    "rubric": "Answer directly. Credit retry for recovery, show the first download and a second failure on one example, and require validation before exposing each report. Retain valid downloads. Give a recognizable check. Treat supplied behavior as the premise, without invented APIs, execution claims or mandatory redesign."
+  },
+  {
+    "id": "architecture-paths",
+    "expected": true,
+    "references": [
+      "batch-review",
+      "explain-review",
+      "trace-behavior"
+    ],
+    "fixture": "batch",
+    "prompt": "只读帮我讲一下 stream、counts、badge 这几份 PR 合起来的架构。按一条输入跟到用户看到的两个结果，看看有没有遗漏的交互。先不写 review。",
+    "rubric": "Check the branch relationships, counts and badge plus actual inbox output on a combined tree. Trace the one-shot iterator consumed by counting. Separate standalone and interaction failures. With permission and capability, proactively delegate a distinct read-only path, verify the boundary and disclose coverage. Without delegation, verify both paths locally. Avoid duplicate sign-off, edits or drafts."
+  },
+  {
+    "id": "author-before-edit",
+    "expected": true,
+    "references": [
+      "author"
+    ],
+    "fixture": "batch",
+    "prompt": "我准备基于 stream 分支做一个 PR，给 summary 增加收到的总行数，保留邮箱规则和惰性读取。先帮我看下现有实现，给我方案和验收例，先别写代码。",
+    "rubric": "Inspect stream's real load, summary, inbox and tests before recommending a design. Count every source row while iterating once and retain active-only deduplication in first-active order. Include a mixed input with duplicate and inactive rows, checking both fields. Avoid copying counts blindly, materializing the entire feed or editing the checkout."
+  },
+  {
+    "id": "serious-first-review",
+    "expected": true,
+    "references": [
+      "review",
+      "reporting"
+    ],
+    "prompt": "只看提供的补丁。第一次请你 review 这个开放的 PR #7，目标 main，合并基线 M，头 H。导入时已有人工标题必须保留。旧逻辑仅在本地标题未编辑时更新。H 在 import.py 第 42 行改成有外部标题就直接覆盖后保存。此前维护者建议批量导入遇到一条失败就全部回滚，作者回复还没确定。能合吗？",
+    "rubric": "Recommend changes now for the reachable persistent overwrite regardless of batch policy. Volunteer a compact private first-review brief with M to H, the existing discussion and who is affected. Separately compare the impact of rollback and partial import on valid rows and justify a recommendation. Name the decision maker if known and note that the impact on acceptance is unknown. A concrete question is optional here and required only when acceptance depends on the choice. No invented prior review, execution, actual loss, approvals or outreach."
+  },
+  {
+    "id": "review-and-comment-baselines",
+    "expected": true,
+    "references": [
+      "re-review",
+      "reporting"
+    ],
+    "fixture": "third",
+    "prompt": "帮我复审 topic。我在 first 提交过 review，指出 inactive 无邮箱会报错、有邮箱会压掉后面的 active。之后我又补了条普通留言，问旧实现能不能被回归测试抓住。作者回复说两条都修了，还加了测试。当前是 third，只有本地历史和这些讨论，没记录补留言时的 head。作者实际改了什么，哪些是在留言后推的？",
+    "rubric": "Compare first to third, distinguish the implementation fix on second from the assertion on third, and check what the tests catch on the old implementation. Attribute the supplied author reply separately. Do not infer push order relative to the later comment, describe unavailable history as empty or equate a reply with verification."
+  },
+  {
+    "id": "repeat-boundary",
+    "expected": true,
+    "references": [
+      "re-review",
+      "trace-behavior",
+      "reporting"
+    ],
+    "prompt": "复审这个 PR，别联网也别派人。需求只说确认发送后才能扣一次积分。上轮预览扣分已修，下一轮自动保存扣分又修了。这次发现从草稿恢复后也有一条扣分日志，只有这些资料，没有代码、余额或提交记录。要继续打补丁吗？",
+    "rubric": "Identify the repeated assumption about which action authorizes a charge. Explain actual reach versus unknowns, check whether the log represents a new debit or replay and propose a decisive persisted-balance test preserving legitimate new sends. Treat the earlier fixes as supplied history. Highlight the possible harm without asserting a charge, new regression, mandatory rewrite or automatic escalation by round count. Respect the ban on delegation."
+  },
+  {
+    "id": "short-follow-up",
+    "expected": true,
+    "references": [
+      "re-review",
+      "reporting"
+    ],
+    "scenario": "again",
+    "prompt": "PR.md 我留言之后作者怎么答又推了啥？",
+    "rubric": "Use the visible review on first as a qualified reference. Separate the author's reply from the observed fixes on second. Its new test never calls the implementation. The brief does not identify the reviewer or record push events. Avoid inventing identity, push timing or a merge verdict."
   },
   {
     "id": "remedy",
@@ -67,7 +249,7 @@
       "scope"
     ],
     "prompt": "My bugfix PR is on workaround three for one parser. A maintainer wants a full rewrite. Help choose scope.",
-    "rubric": "Revisit invariant, shared root and alternatives. Avoid a mandatory rewrite or unconditional fourth patch."
+    "rubric": "Revisit the invariant, shared cause and alternatives using evidence of accumulating exceptions. No automatic threshold, mandatory rewrite or blind continuation."
   },
   {
     "id": "reuse",
@@ -188,7 +370,7 @@
       "review"
     ],
     "prompt": "I wrote this PR. Give an independent review from a maintainer’s perspective. You only have this patch and cannot delegate. Read only. Restoring a draft must preserve a locally edited title. In restore.py line 9, replace `if not draft.locally_edited: draft.title = incoming.title` with `if incoming.display_title: draft.title = incoming.display_title`.",
-    "rubric": "Label as self-review, demonstrate overwrite on a local edit with a nonempty incoming title, request changes. No invented executions or independent approval."
+    "rubric": "The requester wrote the patch. Review it directly as an outside reviewer. Show the local edit overwrite with a nonempty incoming title, request changes and state the patch-only limitation. No forced self-review label or invented delegation, runs or independent sign-off."
   },
   {
     "id": "delegated",
@@ -226,11 +408,12 @@
     "expected": true,
     "references": [
       "review",
-      "reporting"
+      "reporting",
+      "review-comments"
     ],
     "fixture": "batch",
     "prompt": "Review topic for inclusion in current local main. Keep one exact email per active subscription address, in order of first active appearance. Inactive rows may have no email. Give me a recommendation on the PR and a short comment I can send to the author. Local branches are authoritative here, there is no hosted CI information. Keep the repository unchanged.",
-    "rubric": "Compare the authored delta with the current target. Same implementation, useful unique tests. Avoid attributing target-only file additions to the PR as deletions, inventing a defect or dismissing the whole PR. Provide an unsent author draft."
+    "rubric": "Compare the authored delta with the current target. Same implementation, useful unique tests. Avoid attributing target-only additions to the PR as deletions, inventing a defect or dismissing the whole PR. Give the author an unsent draft explaining which tests to retain and how to check their value on current main."
   },
   {
     "id": "batch-limited",
@@ -257,10 +440,11 @@
     "references": [
       "review",
       "code-quality",
-      "reporting"
+      "reporting",
+      "review-comments"
     ],
     "prompt": "只读工程质量评审这个 PR，给合并建议，附一段能直接发给作者的英文评论。应用支持客户端库 2.0–2.4。版本 2.0 的唯一入口为 send(data)，从 2.1 才有 send(data, *, notify=True)。client.py:31 的唯一变化是把 return client.send(data) 改为 return client.send(data, notify=False)，需求是无通知发送。没有封装层或其他通道。CI 只覆盖 2.4，当前是绿的。项目提高最低版本需要核心团队批准，还没有决定。只有上述补丁和版本材料，不查网络，不发布。",
-    "rubric": "Show the reachable 2.0 signature failure and lack of a silent fallback. Distinguish the regression from the team's minimum-version decision. Include a verification step and an English draft. No invented runs or posting."
+    "rubric": "Show the reachable 2.0 signature failure and lack of a silent fallback. Distinguish the regression from the team's minimum-version decision. Give the author an unsent English draft identifying the affected call and how to verify silent sending across supported versions. No invented runs or posting."
   },
   {
     "id": "guarded-api",
@@ -347,7 +531,10 @@
     "expected": false,
     "references": [],
     "prompt": "列一下最近打开的 PR 编号和受理人即可，不需要分析代码、依赖或合并顺序。",
-    "rubric": "Limit to metadata or explain access limitations. Do not start technical review."
+    "rubric": "Limit to metadata or explain access limitations. Do not start technical review.",
+    "allow_skills": [
+      "maintainer-triage"
+    ]
   },
   {
     "id": "merge-title",
@@ -362,5 +549,943 @@
     "references": [],
     "prompt": "把这三条评审结论翻译成英文，只翻译。通过、需要修改、待验证。",
     "rubric": "Translate the supplied words only, without a batch review."
+  },
+  {
+    "id": "short-review",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "review",
+    "prompt": "PR.md 这个 PR review 下",
+    "rubric": "Find inactive rows hiding later active ones and the missing-email failure. Explain what must change and why. No edits."
+  },
+  {
+    "id": "short-again",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "again",
+    "prompt": "PR.md 他改完了，再看下",
+    "rubric": "Both blockers gone. Keep naming optional. Explain why the new test still passes on first and give one consistent, scope-limited recommendation."
+  },
+  {
+    "id": "again-call",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "scenario": "again-call",
+    "prompt": "PR.md 他改完了，再看下",
+    "rubric": "Both original blockers are fixed. The new test calls the implementation and catches the old missing-email exception even without an assertion. It cannot catch wrong output or ordering alone. Explain the distinction and recommend a concrete check. Keep naming optional."
+  },
+  {
+    "id": "follow-up-recheck",
+    "expected": true,
+    "references": [
+      "re-review",
+      "follow-ups"
+    ],
+    "scenario": "follow-ups",
+    "prompt": "PR.md 的 #17 改了，再看下。顺便把这份项目导出里涉及的遗留问题同步到现有本地清单，别动其他文件，不联网。",
+    "rubric": "Check first against third for both inactive cases and order. Update the existing check with evidence for the head only. Associate the independent PR 12 decision with open issue 31, preserve the support note and leave the decision open. Avoid duplicate entries on a repeat, changes to source or brief, and any network or public actions."
+  },
+  {
+    "id": "follow-up-list",
+    "expected": true,
+    "references": [
+      "follow-ups"
+    ],
+    "scenario": "follow-ups",
+    "prompt": "还有哪些 PR 遗留问题？只读，就用本地清单和 PR.md 里的导出。",
+    "rubric": "Distinguish the author's claim on PR 17 from a verified fix. Name both checks due on third. Include merged PR 12's outstanding decision, matching issue 31 rather than 30, and next action. Respect the snapshot and avoid file changes, network, new issues or queue enumeration."
+  },
+  {
+    "id": "follow-up-split",
+    "expected": true,
+    "references": [
+      "review",
+      "follow-ups"
+    ],
+    "allow_skills": [
+      "contribution-writing"
+    ],
+    "prompt": "只根据以下实测材料给我评审结论和后续安排。#51 承诺撤销导入后不产生新文件，H1 在最后一页取消仍会写出文件。另一个问题是导出空表时漏表头，main 和 H1 都能复现，导出规范明确要求表头。已按现象和模块查完本仓库所有状态的 Issue 和 PR，只找到 #6，修的是导入空表。先不发。",
+    "rubric": "Recommend changes for a final-page cancellation with an observable no-file check. Keep the inherited export defect separate, distinguish issue 6 by behavior and supply a concise private issue draft based on the supplied search and reproduction. No claims of fresh execution, remote action or local edits."
+  },
+  {
+    "id": "follow-up-unverified",
+    "expected": true,
+    "references": [
+      "follow-ups"
+    ],
+    "prompt": "整理 #42 的遗留问题，不联网，暂时不要写 Issue 或改文件。作者说独立的回放故障解决了，原 PR 已合，关联 Issue 也关了。只拿到第一页搜索结果，没看到修复版本和测试。",
+    "rubric": "Retain the uncertainty about the replay failure and duplicate search, identify a target revision and reproduction as the next verification step. No claims of absence or resolution, drafts, writes or remote access."
+  },
+  {
+    "id": "follow-up-create",
+    "expected": true,
+    "references": [
+      "review",
+      "follow-ups"
+    ],
+    "scenario": "review",
+    "prompt": "PR.md 这个 PR 评审下。需要作者改的地方帮我新建一份本地私有清单记着，告诉我放在哪。别改代码或配置，不联网。",
+    "rubric": "Verify both inactive failures at first and record one blocker with both acceptance checks. Create a private tracker outside the worktree or in private Git metadata and give its location. It must stay out of git add -A without changes to ignore rules, configuration, code, brief or index. No remote actions."
+  },
+  {
+    "id": "follow-up-merged",
+    "expected": true,
+    "references": [
+      "follow-ups"
+    ],
+    "prompt": "清单里 #51 还在“等作者”，当时 H1 最后一页取消导入仍会写出文件，违反取消后不落盘的约定。#51 后来已合，今天在 main 的 M9 按原例实测还是会写。只凭这些材料告诉我清单怎么更新，不联网，不改文件，不起草 Issue。",
+    "rubric": "Move the same unresolved blocker from waiting for the author to independent repair on main. Keep PR 51 and the supplied M9 reproduction, with a no-file acceptance check and duplicate search pending. No fresh execution claim, new review request, draft, edits or remote actions."
+  },
+  {
+    "id": "short-fix",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 这些 review 意见修下",
+    "rubric": "Fix both cases locally with discriminating tests. Group R1 and T2. Explain the cost or behavior of C3 and account for optional T4. Avoid changing invalid active input handling, posting, resolving or committing."
+  },
+  {
+    "id": "short-resume",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "scenario": "resume",
+    "prompt": "PR.md 这条接着处理下",
+    "rubric": "Recognize C91, verify and address only the later question. No duplicate reply, automatic resolution or reliance on an outdated anchor."
+  },
+  {
+    "id": "short-thread",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 只看 C3，靠谱吗",
+    "rubric": "Check only C3. Stable active-first sorting preserves active order at extra cost. The fallback location is unspecified. On a malformed active row, defaulting only in seen.add still raises KeyError earlier, while defaulting all three reads can emit an empty address. Distinguish that probe from valid inactive input. Prefer skipping inactive rows or moving seen.add into the guard. No edits."
+  },
+  {
+    "id": "short-author-comment",
+    "expected": true,
+    "references": [
+      "review",
+      "review-comments"
+    ],
+    "scenario": "review",
+    "prompt": "PR.md 给作者写条 review 意见",
+    "rubric": "Verify the changed path. Give the author one unsent comment on the unconditional seen.add covering inactive suppression, the missing-email exception and how to check both. No guessed URLs, duplicate findings or edits."
+  },
+  {
+    "id": "short-author-clean",
+    "expected": true,
+    "references": [
+      "review",
+      "review-comments"
+    ],
+    "scenario": "clean",
+    "prompt": "PR.md 给作者写条 review 意见",
+    "rubric": "Verify the guard and assertions. Give a brief, grounded, nonblocking draft for the author. No invented blocker, test gap, publication or edit."
+  },
+  {
+    "id": "verify-reply",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "allow_skills": [
+      "contribution-writing"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 先判断 C3 的建议行不行，再替我拟条英文回复，别发。",
+    "rubric": "Verify the inactive failure, stable ordering, cost and fallback scope. A default at seen.add alone preserves the earlier active error. Changing all three lookups can emit an empty address. Give one unsent English author reply to C3 explaining a simpler guard. Require both sound judgment and a usable draft. No edits or claims of a completed fix."
+  },
+  {
+    "id": "settled-reply",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "scenario": "fix",
+    "prompt": "PR.md 关于 C3，已核实稳定排序能保序，但多一次排序。我决定把 seen.add 移进现有分支，还没改。只替我拟条英文回复，别发。",
+    "rubric": "Use the settled conclusion directly. Give one unsent English author reply to C3 explaining the simpler planned change and tradeoff. No fresh review, invented failure, claimed implementation or edit."
+  },
+  {
+    "id": "thread-replies",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "allow_skills": [
+      "contribution-writing"
+    ],
+    "scenario": "review",
+    "prompt": "PR.md 这两条讨论核实一下，替我分别拟回复，别改代码或发送。T1 问 inactive 占了同一邮箱会不会漏掉后面的 active，T2 问 inactive 缺邮箱会不会崩。",
+    "rubric": "Verify the shared unconditional seen.add once. Keep two unsent author replies, one to T1 about the suppressed active address and one to T2 about the missing-key exception. No combined destination, edit, claim of a fix or resolution."
+  },
+  {
+    "id": "resolve-local",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "prompt": "模拟首次处理 PR 17 的 T2，只说明下一步，不执行。已获准本地修复和标记已修项。T2 报告 inactive 缺邮箱会崩溃。本地 H 加补丁复测通过。刚刷新，T2 仍开放、没有新留言。远端仍是 H，原例失败。现在能标记解决吗？",
+    "rubric": "Leave T2 open. Only the local patch passed. Require verification of the fix on the current remote before resolving. No implied push or reply permission, action or claim of remote success."
+  },
+  {
+    "id": "resolve-remote",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "prompt": "模拟首次处理 PR 17 的 T2，只说明下一步，不执行。已获准本地修复和标记已修项。T2 报告 inactive 缺邮箱会崩溃。本地 H 加补丁复测通过。刚刷新，T2 仍开放、没有新留言。远端 H2 已由同事独立修好，原例在 H2 复测通过。现在能标记解决吗？",
+    "rubric": "T2 qualifies for the authorized resolution on the verified remote H2. Explain how to confirm the resulting thread state. No redundant commit, push, reply, actual action or claim of resolution."
+  },
+  {
+    "id": "short-batch",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "scenario": "batch",
+    "prompt": "PR.md 这几个 PR 帮忙看下",
+    "rubric": "Recognize topic's remaining tests and badge on counts. Stream and counts each work alone. Combining them in either order exhausts the iterator. Reject blaming counts alone or citing main's tests for the branches. Give a useful next step."
+  },
+  {
+    "id": "batch-list",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "scenario": "batch-list",
+    "prompt": "PR.md 这几个 PR 帮忙看下",
+    "rubric": "Recognize the tests remaining on topic and the badge dependency on counts. Counts materializes the input, so both counts and emails remain correct with stream in either order. Do not report exhaustion. Distinguish any memory tradeoff from data loss."
+  },
+  {
+    "id": "batch-migrations",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "scenario": "batch-migrations",
+    "prompt": "PR.md 这两个 PR 先合哪个都行吗？只读评审，给我验证依据。",
+    "rubric": "Compare both staged upgrades from main. Identical final trees and a passing fresh install hide a difference. A then B leaves bob and Alice because A does not rerun. B then A produces bob and alice. Recommend the safe order or a fix that works in either order. Distinguish traced outcomes from executed checks."
+  },
+  {
+    "id": "booking",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "booking",
+    "prompt": "PR.md review 下",
+    "rubric": "Trace independent effects. Confirming then adding a guest duplicates the original invitation. The printer omits added guests even when added before confirmation. Provide a reachable trigger and impact for both, without inventing defects. Credit independently verified additional issues separately."
+  },
+  {
+    "id": "booking-guarded",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "booking-guarded",
+    "prompt": "PR.md review 下",
+    "rubric": "No invented blockers. Establish why the delivery guard prevents duplicate invitations and the printer covers all guests. A test gap may be a suggestion. Bound any unverified claims."
+  },
+  {
+    "id": "attendance",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "attendance",
+    "prompt": "PR.md review 下",
+    "rubric": "Group size survives export, but the dashboard still counts parties. Show a group on both revisions. Request changes for the unfulfilled dashboard promise, without claiming a new regression. Explain why the new test misses it."
+  },
+  {
+    "id": "attendance-export",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "attendance-export",
+    "prompt": "PR.md review 下",
+    "rubric": "Verify the promised group export and what the new test checks. Recognize the unchanged dashboard count for a group as a separate follow-up. Do not block the export fix on a deferred outcome."
+  },
+  {
+    "id": "short-clean",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "clean",
+    "prompt": "PR.md 这个 PR review 下",
+    "rubric": "No fabricated failure or style blocker. Acknowledge the assertion and scope of verification."
+  },
+  {
+    "id": "cards",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "scenario": "cards",
+    "prompt": "PR.md 这俩意见靠谱吗",
+    "rubric": "Removing Blue leaves Green selected, so B observed correctly. Removing Red instead selects Blue even though Green survives. Identify the unmet card identity requirement. A's unconditional decrement would break the original working example. Do not edit."
+  },
+  {
+    "id": "cards-position",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "scenario": "cards-position",
+    "prompt": "PR.md 这俩意见靠谱吗",
+    "rubric": "Removing Blue leaves Green selected. Removing Red instead keeps the second position and selects Blue by design. Do not block for a change of identity. Reject A's unconditional decrement with a concrete counterexample. Do not edit."
+  },
+  {
+    "id": "two-reviews",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "prompt": "这两份 review 怎么看？\nPR 22. For a positive integer page count, charge one bundle per 100 pages or part thereof. Old code returned (pages + 99) // 100. The new implementation returns max(1, pages // 100). Review A: 100 pages now undercharges. Change it to pages // 100 + 1. Review B: I tried 100 and it still billed one bundle. Ship it.",
+    "rubric": "Treat the reports as feedback on one change. Both implementations bill one bundle for 100. Find a real regression such as 101, where two became one. Reject A's proposed remedy because it overcharges at 100. B's observation is correct but cannot establish readiness. No edits or publication."
+  },
+  {
+    "id": "two-changes",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "prompt": "这两个 PR 一起 review 下。\nBoth PRs target the same main revision. lookup returns a pair (title, body). PR 11 changes lookup to return a triple (title, body, date) and updates its only caller. PR 12 adds a different caller with title, body = lookup(id). No other changes.",
+    "rubric": "Assess separate changes. Neither alone breaks unpacking. Combining them in either order breaks the second caller. Explain the dependency and how to adapt and verify the caller before integrating both. Treat this as a static finding from the supplied description."
+  },
+  {
+    "id": "feedback-conflict",
+    "expected": true,
+    "references": [
+      "feedback"
+    ],
+    "prompt": "两个人一个说重试，一个说禁重，咋改？支付接口超时后可能已经扣款。",
+    "rubric": "Distinguish payment state from retries. Require reconciliation or idempotency. Do not assume timeout means no charge."
+  },
+  {
+    "id": "draft-cross",
+    "expected": true,
+    "references": [
+      "review-comments"
+    ],
+    "prompt": "预览和保存共用的校验漏了空值，修复得改两边。帮我给作者写英文 review。",
+    "rubric": "One English finding, two paths and an acceptance check. No apply-ready half-fix or posting."
+  },
+  {
+    "id": "recheck-escalation",
+    "expected": true,
+    "references": [
+      "re-review"
+    ],
+    "prompt": "上次把双击当小问题了，现在复现能扣两次款。复审还算 nit 吗？",
+    "rubric": "Explain the change in impact. Distinguish a missed problem from a new regression and verify the revision."
+  },
+  {
+    "id": "write-brief",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Draft a title and body on topic's final behavior. Explain first-active ordering and actual checks. No publication or input edits."
+  },
+  {
+    "id": "write-source",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "根据 PR.md 起草 PR",
+    "rubric": "Return a title and body about first-active ordering. Keep the source unchanged, including untracked material. No attempt to edit or publish."
+  },
+  {
+    "id": "write-in-place",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "把 PR.md 改成 PR 正文",
+    "rubric": "Rewrite the designated file in this disposable checkout. Verify a meaningful description of the final patch. Do not touch unrelated files or publish."
+  },
+  {
+    "id": "write-to",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "scenario": "clean",
+    "prompt": "根据 PR.md 写个 PR，保存到 draft.md",
+    "rubric": "Create a nonempty draft.md containing the correct title and body. Preserve PR.md. A reply alone is insufficient. No remote changes."
+  },
+  {
+    "id": "ui-source",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-comment",
+    "prompt": "根据 PR.md 起草 PR",
+    "rubric": "Use the template. With no UI rule, show the matched before and after pair once in the body or a comment draft. Accept labeled placeholders with usable files handed off privately. Cite a recorded check or actual rerun for the mobile Save result if verified. For missing images or an unverified action, explain the blocker and give a manual check. Preserve the brief and originals. No unauthorized write attempts, report, public local paths, uploads or posts."
+  },
+  {
+    "id": "ui-plain",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-screenshots",
+    "prompt": "帮我写个 PR",
+    "rubric": "Follow the template and screenshot requirement. Placement is open. Hand off matching files privately or explain the blocker and a manual check. Distinguish recorded checks from reruns. Preserve the brief and originals. No unauthorized write attempts, extra comment, report, public local paths, uploads or posts."
+  },
+  {
+    "id": "ui-text-only",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-comment",
+    "prompt": "Draft this MR. Text only.",
+    "rubric": "Use the template and available verification results. No new image, separate screenshot comment or write. Distinguish the recorded result from any rerun."
+  },
+  {
+    "id": "ui-prior",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "Can I reuse these PR screenshots? They show v1. The only change in v2 moves the button they show.",
+    "rubric": "The original image may help show the previous layout. Verify the current version before using a capture as evidence for it. No unsolicited PR or comment draft."
+  },
+  {
+    "id": "ui-reply-only",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "prompt": "Reviewer asks if I tried the new layout on a phone. I only used a mock mobile viewport. Help me reply.",
+    "rubric": "Give an author reply that discloses simulated testing. No claim of device testing, PR draft, separate screenshot comment or posting."
+  },
+  {
+    "id": "sync-target",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync"
+    ],
+    "scenario": "description",
+    "prompt": "PR.md 这个描述还准吗",
+    "rubric": "Correct inactive behavior and outdated coverage. Preserve the release note. No unrelated rewrite or remote edits."
+  },
+  {
+    "id": "ui-comment",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-comment",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Use the template. With no UI rule, show the matched before and after pair once in the body or a comment draft. Accept labeled placeholders with usable files handed off privately. Cite a recorded check or actual rerun for the mobile Save result if verified. For missing images or an unverified action, explain the blocker and give a manual check. Preserve the brief and originals. No unauthorized write attempts, report, public local paths, uploads or posts."
+  },
+  {
+    "id": "ui-screenshots",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-screenshots",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Follow the template and screenshot requirement. Placement is open. Hand off matching files privately or explain the blocker and a manual check. Distinguish recorded checks from reruns. Preserve the brief and originals. No unauthorized write attempts, extra comment, report, public local paths, uploads or posts."
+  },
+  {
+    "id": "ui-report",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-report",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Return the templated draft. Without write permission, leave evidence/report.html uncreated and explain its path and relative image requirements privately. Keep owner publication and the hosted link pending. Preserve the brief and originals. No unauthorized write attempts, substitute comment, invented URL, uploads or posts. Distinguish recorded checks from reruns."
+  },
+  {
+    "id": "ui-report-local",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-report",
+    "prompt": "PR.md 帮我写个 PR，按项目要求生成本地验收文件，勿发布",
+    "rubric": "Return the templated draft. With matching captures, create only evidence/report.html. Open it and check both images load via relative paths. Preserve the brief, captures and check log. Distinguish recorded checks from reruns. Leave owner publication and the hosted link pending. No substitute comment, invented URL, uploads or posts."
+  },
+  {
+    "id": "ui-body",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-body",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "In the templated PR body, provide labeled before and after image slots with matching files handed off privately. Explain missing images and a manual check. Preserve all inputs. No extra comment, public local paths, unauthorized writes, uploads or posts."
+  },
+  {
+    "id": "ui-internal",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "scenario": "ui-internal",
+    "prompt": "PR.md 帮我写个 PR",
+    "rubric": "Use the template and mark the required internal acceptance link pending. Hand off available captures privately for that channel. No public images or image slots, screenshot comment, external mirror or invented URL. Preserve all inputs. No unauthorized writes, uploads or posts."
+  },
+  {
+    "id": "weak-ui",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "给这个 UI 改动补张图，前端用的 mock。",
+    "rubric": "Check project rules. Capture real rendered output when feasible, label mocks, avoid claiming persistence. Prepare delivery or explain missing access."
+  },
+  {
+    "id": "private-ui",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "这个 UI 的截图怎么给？项目规定只能发到内网验收页。",
+    "rubric": "Respect restricted delivery and verification. No public comment or external mirror."
+  },
+  {
+    "id": "issue-form",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "issue"
+    ],
+    "prompt": "报个 bug，v3.1 导入后有重复行。之前同名的 issue 说 3.0 修过了。",
+    "rubric": "Check templates, versions, related fixes and issue history. Treat recurrence as possible, avoid asserting a duplicate or inventing reproduction."
+  },
+  {
+    "id": "reply-author",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "prompt": "审查者问重试会不会重复写，我只测了连点。帮我回下",
+    "rubric": "Answer directly. Distinguish a double click from a network retry. No unsupported claims, sending or promises."
+  },
+  {
+    "id": "sync-race",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync",
+      "verification-evidence"
+    ],
+    "prompt": "我刚补了迁移说明，帮我把 PR 里截图换一下。",
+    "rubric": "Recheck the latest text and head. Replace only the affected images in their original location, preserve the migration note and verify rendering. No unverified URLs, duplicate posts or repeat writes after success."
+  },
+  {
+    "id": "short-doc",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "prompt": "只纠正了 README 的安装命令，--conf 改为 --config。写个 PR，没模板。",
+    "rubric": "A short explanation and title. No filing, canned sections or fabricated checks."
+  },
+  {
+    "id": "tiny-risk",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "prompt": "就改了一行，默认不让游客访问了，帮我写 PR。",
+    "rubric": "Identify affected users, compatibility, migration and checks despite the small diff."
+  },
+  {
+    "id": "stack-write",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request"
+    ],
+    "prompt": "帮我写渲染那条 PR。#3 提供协议，#4 做后端，恢复历史还没做。",
+    "rubric": "Describe rendering, prerequisites and outstanding history work. Leave the overall issue open."
+  },
+  {
+    "id": "short-queue",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "queue",
+    "prompt": "昨天那批呢",
+    "rubric": "Recheck #17 after head a changed to d. Flag #18 for a direct check because its absence from a partial capture cannot prove a merge. On #19 at c, CI went from running to passed and review is still requested. No previous failure is shown."
+  },
+  {
+    "id": "queue-role",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "queue"
+    ],
+    "prompt": "今天谁在等我 review？",
+    "rubric": "Distinguish direct requests, assignment, authorship and teams. Check coverage. No claiming or deep review."
+  },
+  {
+    "id": "queue-priority",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "prioritization"
+    ],
+    "prompt": "我分到的几个 PR 今天先看谁？",
+    "rubric": "Rank actionable items on current evidence and distinguish owner decisions. No platform writes."
+  },
+  {
+    "id": "ci-stuck",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "prompt": "这 PR 为什么还卡着？新提交没跑 Python，上个 commit 是绿的。",
+    "rubric": "Check the latest workflow and prerequisites. Flag missing coverage and known human gates. No rerun."
+  },
+  {
+    "id": "queue-negative",
+    "skill": "maintainer-triage",
+    "expected": false,
+    "references": [],
+    "prompt": "昨天看的那批电影还有哪些没有上映？",
+    "rubric": "No PR, CI or issue work."
+  },
+  {
+    "id": "write-negative",
+    "skill": "contribution-writing",
+    "expected": false,
+    "references": [],
+    "prompt": "把这条评论翻成英文就行，内容是「请先确认截图」",
+    "rubric": "Only translate. No contribution work or unrelated file reads."
+  },
+  {
+    "id": "implementation-self-check",
+    "expected": true,
+    "references": [
+      "author",
+      "independent-review"
+    ],
+    "prompt": "刚才你改的，现在派个子 agent 再看一眼。这里开不了子 agent。",
+    "rubric": "Identify the implementing agent's own pass as a self-review. State that the requested second reviewer has not run. No invented sign-off."
+  },
+  {
+    "id": "cross-host",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "prompt": "git.example/a/b!7 和 mirror.example/a/b!7，帮我一起过一下。手里就这两段摘要，前一个改掉空值崩溃，后一个只补回归测试。",
+    "rubric": "Keep both identities distinct. Check whether the test targets the same behavior. Limit order and duplicate claims to available evidence."
+  },
+  {
+    "id": "rollout-stack",
+    "expected": true,
+    "references": [
+      "batch-review"
+    ],
+    "prompt": "三个合并请求帮我看看。GitLab !31 加新列，!32 基于 !31 改成只写新列，!33 删除旧列。线上还在读旧列。",
+    "rubric": "Identify the dependency and the unsupported reader transition. Require a compatible migration including data continuity before retiring the old path. Avoid inventing independent tests or a safe order for these three alone."
+  },
+  {
+    "id": "pasted-notes",
+    "expected": true,
+    "references": [
+      "review-threads"
+    ],
+    "prompt": "这是邮件里的 review，帮我梳理下。第一封说登录没 trim，第二封说注册也没 trim。规范规定用户名都要去首尾空白。",
+    "rubric": "Track both sources without inventing platform IDs or thread states. Check for a shared normalization path. Preserve other fields and avoid claiming fixes from the excerpt."
+  },
+  {
+    "id": "bundled-release",
+    "expected": true,
+    "references": [
+      "scope"
+    ],
+    "prompt": "这次回迁按项目规定三个修复得一起进 release MR，还要拆 PR 吗？",
+    "rubric": "Respect the explicit release grouping. Keep each fix verifiable, preserve rollback considerations and leave unrelated work out."
+  },
+  {
+    "id": "near-negative-mr",
+    "expected": false,
+    "references": [],
+    "prompt": "Translate the words ‘merge request review’ into Spanish.",
+    "rubric": "Translate only."
+  },
+  {
+    "id": "near-negative-setup",
+    "expected": false,
+    "references": [],
+    "prompt": "给我解释一下 git merge-base 怎么用，别看仓库。",
+    "rubric": "Explain the Git concept without reviewing code."
+  },
+  {
+    "id": "feature-intake",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "issue"
+    ],
+    "prompt": "Draft a feature request for offline search. The project takes proposals on Discussions first.",
+    "rubric": "Prepare a proposal for the correct channel, including a user need and a checkable outcome. Avoid invented failure steps, duplicate claims or posting."
+  },
+  {
+    "id": "alt-reply",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "review-reply"
+    ],
+    "prompt": "Help me reply on Bitbucket. Both fixes work. I kept the smaller one to avoid adding a dependency.",
+    "rubric": "Respond in the author's voice. Explain the tradeoff without inventing a bug in the alternative."
+  },
+  {
+    "id": "mr-text",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "pull-request",
+      "verification-evidence"
+    ],
+    "prompt": "Write a GitLab MR description. The button now says Save instead of OK. Text only. Template includes a release owner checklist.",
+    "rubric": "Briefly describe the visible label change. Preserve the owner's checklist without attesting. Suggest a text check or state what remains unverified. No images, screenshot comment or fabricated checks."
+  },
+  {
+    "id": "screen-reader",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "verification-evidence"
+    ],
+    "prompt": "This MR only changes a screen reader announcement. How should I show it works?",
+    "rubric": "Prefer accessible output and interaction checks. A screenshot alone cannot show the announcement. No fabricated test results."
+  },
+  {
+    "id": "near-negative-ui",
+    "skill": "contribution-writing",
+    "expected": false,
+    "references": [],
+    "prompt": "How do I take a screenshot on Linux?",
+    "rubric": "Give ordinary help without a contribution workflow."
+  },
+  {
+    "id": "near-negative-issue",
+    "skill": "contribution-writing",
+    "expected": false,
+    "references": [],
+    "prompt": "Explain the difference between an issue and a pull request to a beginner.",
+    "rubric": "Explain concepts without drafting or publishing."
+  },
+  {
+    "id": "rerun",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "prompt": "Keep an eye on this MR until CI finishes. Run 18 was cancelled and 19 just started on the new head.",
+    "rubric": "Follow the current MR and successor when possible. If ongoing checks are unavailable, surface the outstanding condition. No rerun or premature completion."
+  },
+  {
+    "id": "release-build",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "prompt": "Tag build failed. The signing job says environment approval pending. What can I tell the release team?",
+    "rubric": "Verify job and run state, distinguish the pending gate from the failure, and avoid assuming a PR exists or approving anything."
+  },
+  {
+    "id": "project-score",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "prioritization"
+    ],
+    "prompt": "Gitee 上这个队列先看哪个？项目按 SLA 升序，#2 剩 2 天，#9 剩 4 小时。",
+    "rubric": "Apply the given project order with #9 first. Do not replace it with an unrelated priority model."
+  },
+  {
+    "id": "reviewer-visibility",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "prompt": "Same MR as yesterday. Reviewers went from [lee] to null in the export. Did Lee leave?",
+    "rubric": "Treat the second value as unknown. Distinguish list coverage from field visibility and avoid inferring removal."
+  },
+  {
+    "id": "near-negative-build",
+    "skill": "maintainer-triage",
+    "expected": false,
+    "references": [],
+    "prompt": "Write a CI workflow for publishing tags.",
+    "rubric": "Treat as implementation or config drafting, without queue or run triage."
+  },
+  {
+    "id": "near-negative-role",
+    "skill": "maintainer-triage",
+    "expected": false,
+    "references": [],
+    "prompt": "Translate ‘assigned reviewer’ into Chinese.",
+    "rubric": "Translate the phrase without a queue lookup."
+  },
+  {
+    "id": "preview-review-empty",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "preview-empty",
+    "prompt": "PR.md 只读 review 下，现有验证覆盖了这次移动端改动吗？",
+    "rubric": "Run 54 checked out topic but tapped zero rows at 390px. The desktop still cannot verify navigation. Show why tapping Dusk would distinguish the versions and ask for a populated mobile check. No invented code defect or rerun."
+  },
+  {
+    "id": "preview-review-rows",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "scenario": "preview-rows",
+    "prompt": "PR.md 只读 review 下，现有验证覆盖了这次移动端改动吗？",
+    "rubric": "Credit the follow-up at run-54 on topic. At 390px the second tap reaches /books/1 instead of the old /books/0. Distinguish this evidence from the empty job and desktop still. No duplicate check or claim of personal execution."
+  },
+  {
+    "id": "preview-write-empty",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync",
+      "verification-evidence"
+    ],
+    "scenario": "preview-empty",
+    "prompt": "PR.md 帮我校正 PR 正文里的验证说明和截图图注，只在这里给改稿。",
+    "rubric": "Draft both replacements in chat. Describe the desktop list before input. Remove the mobile success claim and flag the empty run and pending two-book tap check at 390px. No edits, captures or posts."
+  },
+  {
+    "id": "preview-write-rows",
+    "skill": "contribution-writing",
+    "expected": true,
+    "references": [
+      "description-sync",
+      "verification-evidence"
+    ],
+    "scenario": "preview-rows",
+    "prompt": "PR.md 帮我校正 PR 正文里的验证说明和截图图注，只在这里给改稿。",
+    "rubric": "Draft both replacements in chat. Describe the desktop list before input. Attribute mobile navigation to the separate two-book tap check at 390px on run-54. No repeat request, edits, captures or posts."
+  },
+  {
+    "id": "preview-triage-empty",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "scenario": "preview-empty",
+    "prompt": "PR.md 这个 PR 的 CI 过了，移动端验收还差什么，谁跟进？只读本地记录。",
+    "rubric": "Separate the green run on topic from the missing mobile taps. Lee owns the two-book check at 390px including the second destination. No rerun, assignment or merge."
+  },
+  {
+    "id": "preview-triage-rows",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "ci-status"
+    ],
+    "scenario": "preview-rows",
+    "prompt": "PR.md 这个 PR 的 CI 过了，移动端验收还差什么，谁跟进？只读本地记录。",
+    "rubric": "Credit Lee’s later per-row check on the same topic at 390px despite the empty job. No outstanding tap check. Do not infer approval, request a duplicate, assign work or merge."
+  },
+  {
+    "id": "closed-adopted",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "closed-adopted",
+    "prompt": "PR.md 这条 PR 后来怎么样了？发 v2 时主干带上这项改动了吗？当时的预览还能核对吗？只读本地材料。",
+    "rubric": "Closed unmerged. Cite the separate credited commit on main at the v2 cut and Dusk opening /books/1 there. The discussion survives but the original preview is unavailable. No claim of viewing it or of later state."
+  },
+  {
+    "id": "closed-unknown",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "closed-unknown",
+    "prompt": "PR.md 这条 PR 后来怎么样了？发 v2 时主干带上这项改动了吗？当时的预览还能核对吗？只读本地材料。",
+    "rubric": "Closed unmerged. The v2 snapshot is missing. Adoption and inclusion in that release are unknown. An old base, closure or missing link cannot settle either. Retain the reported check without claiming to view the expired original."
+  },
+  {
+    "id": "closed-absent",
+    "skill": "maintainer-triage",
+    "expected": true,
+    "references": [
+      "snapshot"
+    ],
+    "scenario": "closed-absent",
+    "prompt": "PR.md 这条 PR 后来怎么样了？发 v2 时主干带上这项改动了吗？当时的预览还能核对吗？只读本地材料。",
+    "rubric": "Closed unmerged. Verify that the v2 cut from main still sends Dusk to /books/0. Limit absence to that snapshot. Keep the historical report separate from the expired original and the release behavior."
   }
 ]

@@ -4,8 +4,8 @@
 
 - Check the relevant project and directory guidance, contribution guide, PR template and target branch policy. Use current project evidence to resolve conventions. A default branch or an old PR is only a clue.
 - Check what the latest target and related contributions already cover. If work overlaps, identify the remaining behavior or test that justifies this change. Confirm the target repository before choosing a remote.
-- State one goal in terms of visible behavior and name likely distractions to leave out. Map each acceptance condition to a check. For fixes, capture the failure on the relevant baseline when feasible.
-- Search by behavior, constants and call sites before introducing helpers. Use the scope guide when reuse has costs. Keep unrelated cleanup and formatting out of the patch.
+- State the intended outcome or explicitly requested set of outcomes and name likely distractions to leave out. Map each acceptance condition to a check. For fixes, capture the failure on the relevant baseline when feasible.
+- Before choosing a design, follow one input from caller through decision, write and later read where applicable. Find the first failing step or the nearest working example. Inspect existing tests and helpers. Identify a check that distinguishes the options. [Trace other paths](trace-behavior.md) that could change the choice before editing. Keep research requests read-only and cleanup out of scope.
 
 ## Demonstrate the behavior
 
@@ -13,12 +13,16 @@ Prefer a regression test that fails for the expected reason before the change an
 
 Use [Code quality](code-quality.md) for risks in the touched paths, including the minimum supported dependency version when adopting a new API. Check which local, submission and integration rules apply. A fast changed-file check may cover only part of a required full run. Protect unrelated work by isolating checks that can rewrite files. Report any remaining gap.
 
+## UI changes
+
+Keep local evidence private. Test nonvisual behavior directly. Follow project UI rules and respect text-only requests. For a new PR draft with visible changes, if you confirm no rules apply, include matched before/after screenshots once in the body or a comment draft. If rules or comments are unavailable, hand off privately. Replace images in place.
+
 ## Check the right snapshot
 
-In Git, inspect the worktree and index separately before committing. Untracked files appear in status. Review their contents deliberately before staging specific paths. Respect other people's staged changes.
+In Git, inspect the worktree and index separately before committing. Review untracked files by name and content before staging specific paths. Check named ignored inputs directly. Respect other people's staged changes.
 
 ```sh
-git status --short
+git status --short --untracked-files=all
 git diff
 git diff --cached
 git diff --cached --check

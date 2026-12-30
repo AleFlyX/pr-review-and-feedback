@@ -1,53 +1,49 @@
 # PR Review and Feedback
 
-[![Check skill](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml)
-[中文说明](docs/zh-CN.md) · [Skill instructions](skills/pr-review-and-feedback/SKILL.md) · [CC BY-NC 4.0](LICENSE)
+[![Check skills](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml)
+[中文说明](docs/zh-CN.md) · [Task guide](docs/routing.md) · [Screenshot example](docs/ui-evidence.md) · [Evaluation](docs/evaluation.md) · [Design decisions](docs/decisions.md) · [Skill design notes (中文)](docs/skill-design.md) · [Change log](docs/changes.md) · [CC BY-NC 4.0](LICENSE)
 
-An [Agent Skill](https://agentskills.io/) for reviewing pull requests individually or in batches, evaluating feedback and verifying fixes. Use it with Claude Code, Codex, DeepSeek Harness (DSH), or another agent that can read Markdown.
+Three independent [Agent Skills](https://agentskills.io/) for people who review, submit and maintain pull requests. Paste a PR link, point to a branch or share a patch. Start with the one you need.
 
-**A reviewer can be right about the bug and wrong about the fix.** Ask your agent to test both claims against the code, show a concrete example and explain what should block the PR.
+| You say | Install | What to expect |
+| --- | --- | --- |
+| “Review these PRs.” “They pushed a fix.” “Fix the review comments.” | [pr-review-and-feedback](skills/pr-review-and-feedback/SKILL.md) | Check concrete failures, related changes and fixes. Track each reviewer's request. |
+| “Write the PR.” “How should I reply?” “Add screenshots.” | [contribution-writing](skills/contribution-writing/SKILL.md) | Draft from the final change, follow the project template and prepare evidence for the right destination. |
+| “What's changed since yesterday?” “Why is CI stuck?” | [maintainer-triage](skills/maintainer-triage/SKILL.md) | Explain who needs to act, which revisions changed and what remains unknown. |
+
+**A reviewer can be right about the bug and wrong about the fix.** For example, disabling a button can stop a second click while a network retry still writes a duplicate. The review skill checks both claims against the code.
 
 ## Quick start
 
-From your project directory, use the [skills CLI](https://github.com/vercel-labs/skills) and select your client.
+From your project, use the [skills CLI](https://github.com/vercel-labs/skills) to select a skill and client. Replace the name for writing or triage. Omit `--skill` to choose interactively.
 
 ```sh
-npx skills add AleFlyX/pr-review-and-feedback
+npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 ```
 
-Alternatively, copy the [whole skill directory](skills/pr-review-and-feedback) into one of the project locations below. Keep the `references/` directory and license alongside `SKILL.md`. Start a fresh session after installation.
+For a local checkout, replace `AleFlyX/pr-review-and-feedback` with the path to the clone. Run `npx skills add ./ --list` inside the clone to inspect its packages. Check for an existing same-name installation before replacing anything.
 
-| Client | Project directory | Explicit invocation |
+Alternatively, copy just the desired folder from [skills](skills), including its license, references and any scripts, into a client directory below. Start a fresh session. You can use each skill alone. You do not need to install the entire repository or read the guides yourself.
+
+| Client | Project directory for the skill folders | Explicit example |
 | --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/pr-review-and-feedback/` | `/pr-review-and-feedback` |
-| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/pr-review-and-feedback/` | `$pr-review-and-feedback` |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md) | `.agents/skills/pr-review-and-feedback/` or `.dsh/skills/pr-review-and-feedback/` | `/pr-review-and-feedback` in clients with the skills menu |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/pr-review-and-feedback review this PR` |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `$contribution-writing draft the PR` |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/skills.md) | `.agents/skills/` or `.dsh/skills/` | `/maintainer-triage` in clients with a skills menu |
 
-For Claude Code or Codex, append `-a claude-code` or `-a codex` to the install command. DSH can share Codex's project directory. Use the manual path if your client is missing from the installer.
-
-**No skill menu?** Give the agent [SKILL.md](skills/pr-review-and-feedback/SKILL.md), the relevant files from [references](skills/pr-review-and-feedback/references), the original requirements and a patch. Ask it to follow those instructions. File access, automatic discovery and delegation depend on the client. The OpenAI UI metadata is optional. See [routing tips](docs/routing.md).
+For the installer, `-a claude-code` and `-a codex` select those clients. If your agent has no skill menu, provide the chosen `SKILL.md` and let it open the linked guides. Discovery and tool access depend on the host. See [routing tips](docs/routing.md) if short requests miss.
 
 ## Everyday requests
 
-Use these prompts directly or prefix them with the invocation for your client.
+- **“Review this PR.”** Get an outside, read-only assessment, even for your own PR. A batch checks duplicate fixes, dependencies and joint regressions. For merge decisions, it also suggests a safe order or explains what blocks it.
+- **“They pushed a fix. Look again.”** Recheck the original failure, separate regressions from earlier misses and explain changed severity. If distinct findings reveal a wider impact, a full re-review explains the design through one user journey. Focused checks stay focused.
+- **“What's still open from past reviews?”** [Review follow-ups](skills/pr-review-and-feedback/references/follow-ups.md) separate author checks from independent issues and decisions. Opt in to a private `PR-FOLLOWUPS.md` to carry these across reviews. A merged PR can still have unresolved follow-ups.
+- **“How does this PR work? Why does the bug keep coming back?”** [Trace the behavior](skills/pr-review-and-feedback/references/trace-behavior.md) before choosing a fix. Where the host permits it, a read-only subagent checks a separate path that could change the conclusion. Serious risks come with a brief on author replies, verified changes and remaining decisions.
+- **“Fix the review feedback.”** Group related requests, check each remedy, fix locally and show what happened to each item. A draft, a code change, a reply and a resolved thread are separate outcomes.
+- **“Implement this, then ask another agent to review.”** The [independent reviewer](skills/pr-review-and-feedback/references/independent-review.md) receives the goal and actual snapshot without the author's verdict. If delegation is unavailable, an implementing agent labels its own check as a self-review. A different agent can directly review your patch.
+- **“Write the PR.”** Follow the repository's UI verification and screenshot rules. For visible changes without applicable rules, include [matching before and after images](docs/ui-evidence.md) once in the body or a comment draft, unless asked for text only. Drafting leaves uploads and publication pending.
 
-**Review a PR**
-
-> Review this PR against its target branch. For each blocker, show the trigger and what changed. Keep the checkout read-only and don't post anything.
-
-The agent takes the reviewer's perspective even if you wrote the PR. An updated PR calls for a [re-review](skills/pr-review-and-feedback/references/re-review.md). Asking whether to accept a suggestion switches to [evaluating feedback](skills/pr-review-and-feedback/references/feedback.md).
-
-**Compare related PRs**
-
-> Review these four PRs against the current target. Which fixes still add value? Which changes depend on each other? Test risky combinations and suggest a merge order. Don't claim, post or merge anything.
-
-A [batch review](skills/pr-review-and-feedback/references/batch-review.md) tracks each revision separately. The [report](skills/pr-review-and-feedback/references/reporting.md) distinguishes code quality, what the target still needs, decisions for maintainers and outstanding merge requirements. A technically sound change can still need an owner's approval.
-
-**Implement a change, then get an independent review**
-
-> Implement the linked issue and add regression tests. Then ask a separate agent with a fresh context to review the complete change, including new files. Verify its findings before fixing anything. Don't publish.
-
-The [independent reviewer](skills/pr-review-and-feedback/references/independent-review.md) gets the requirements and actual snapshot without the author's verdict. It reads the skill itself, checks the evidence and reports back without editing. If delegation is unavailable, the agent labels its own pass as a self-review. You can hand the same inputs to a fresh session for a separate assessment.
+The optional [GitHub feedback reader](skills/pr-review-and-feedback/references/review-threads.md) binds paginated threads and replies to the selected host and base repository. The [snapshot helper](skills/maintainer-triage/references/snapshot.md) distinguishes changes from gaps in exported data. Both have non-script alternatives. Project workflow and existing permissions still apply.
 
 ## A green test suite can miss a regression
 
@@ -71,32 +67,17 @@ In the [batch example](docs/evaluation.md#review-four-branches-together), one br
 | `stream` and `counts` | Preserve both results in one pass before combining. Changing merge order alone leaves the failure intact. |
 | `badge` | Needs the `received` field from `counts`. Review the child's own change separately from the stack. |
 
-## Prompts for authors and reviewers
+## Try it locally
 
-| When | Ask your agent |
-| --- | --- |
-| You changed a dependency call | “Check the [engineering risks](skills/pr-review-and-feedback/references/code-quality.md). Does the lowest supported version accept the new argument?” |
-| You received feedback | “The reviewer suggests switching from `title` to `display_title`. Both come from the import. Could either overwrite a local edit?” |
-| A fix just landed on the branch | “Recheck the previous finding on the new head. Would the new test fail on the old implementation?” |
-| You found an older bug | “Does this PR make the bug worse, promise to fix it, or leave it unchanged?” |
-| You're preparing a PR | “This is the third workaround in the same function. What rule should all three cases follow?” |
-
-You can supply a local diff, a PR your agent can access, or a patch. A review request alone stays read-only. The skill separates the code recommendation from outstanding CI checks and merge requirements.
-
-## Try the sample locally
-
-From a clone of this repository, create a disposable Git repository with all three revisions.
+From a clone, create a disposable PR with a brief and local branches. It has no remote or bundled skills. Open the printed directory with the review skill available to your agent and ask “Review PR.md”.
 
 ```sh
-cd "$(sh evals/fixture.sh third)"
-git diff main...first
-git diff first..second
-git diff second..third
+python3 evals/scenario.py review
 ```
 
-The fixture uses Git and a POSIX shell. The skill itself needs no Python runtime. To run the offline tests from the original clone, use `python3 -m unittest discover -s tests -v` with Python 3.10+.
+Try `again`, `fix`, `batch`, `ui-comment`, `ui-report` or `queue` instead. For the original three revisions, run `sh evals/fixture.sh third`. See [evaluation instructions](docs/evaluation.md) for the short prompts, optional browser checks and comparison runs.
 
-The [39 evaluation cases](evals/cases.json) cover both positive and negative prompts. For the four-branch example run `sh evals/fixture.sh batch` from the clone root. The [evaluation guide](docs/evaluation.md) explains how to check skill selection, guide reads, and answer quality separately. [Pilot notes in Chinese](docs/pilot.md) document the small trials and their limits. Session analysis is opt-in and runs locally.
+The Markdown skills need no Python. With Python 3.10+, Git and a POSIX shell, run `sh tools/check_skills.sh` for the offline tests. To compare versions, follow the [acceptance workflow](docs/acceptance.md). The [case bank](evals/cases.json) and [small trials in Chinese](docs/pilot.md) separate selection, guide reads and outcome quality. Session analysis only reads the local files you select.
 
 ## License
 

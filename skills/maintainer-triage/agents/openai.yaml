@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maintainer Triage"
+  short_description: "Sort review queues, track changes and diagnose CI"
+  default_prompt: "Use $maintainer-triage to show which items need my attention and why."
