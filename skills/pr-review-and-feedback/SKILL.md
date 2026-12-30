@@ -10,11 +10,11 @@ Use the user's language and context. Respect permissions. Authorship grants none
 
 ## Choose the task
 
-Switch guides with tasks. Reuse verified facts. Recheck changes. Read extra guides only for gaps.
+Read the task guide on entry and task changes. Use others as needed. Reuse verified facts. Recheck affected ones.
 
 - “能合吗” → [Review](references/review.md) as an outsider, even on your PR.
 - Multiple changes → [Batch review](references/batch-review.md). Check value, overlap, dependencies and interactions. For merge decisions, give a safe order or explain why none works.
-- “再看下” → [Re-review](references/re-review.md). Recheck findings, severity and tests on old code. 只问回复或推送？ Answer briefly and stop.
+- “再看下” → [Re-review](references/re-review.md). 默认先核旧项，再审完整变更。只问进度或单项时，答完即止。
 - “遗留问题”, “后续安排” → [Follow-ups](references/follow-ups.md). Track privately by agreement. No posting rights implied.
 - “讲讲这个 PR”, “设计行吗” → [Explain](references/explain-review.md) in the user's terms.
 - “建议靠谱吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). Test disputed examples against the rule. Judge fixes separately.
