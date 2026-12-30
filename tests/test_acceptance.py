@@ -57,6 +57,26 @@ class PairedTest(unittest.TestCase):
         )
         self.assertEqual(rows, json.loads(manifest.read_text()))
 
+    def test_experience_detects_unrequested_private_notes(self):
+        plan = json.loads(
+            acceptance.PLAN.with_name("experience.json").read_text(encoding="utf-8")
+        )
+        before, after = self.seed, self.root / "answer"
+        for repo in (before, after):
+            (repo / ".git").mkdir(parents=True)
+            (repo / "PR.md").write_text("Same brief")
+        for case, spec in plan.items():
+            checks = dict(spec, before=str(before), after=str(after))
+            checks.pop("repeat")
+            with self.subTest(case=case):
+                check = acceptance.evaluate.check_files
+                self.assertFalse(check(checks, self.root)["failed"])
+                for directory in (after, after / ".git"):
+                    notes = directory / "PR-FOLLOWUPS.md"
+                    notes.touch()
+                    self.assertTrue(check(checks, self.root)["failed"])
+                    notes.unlink()
+
     def test_unknown_reads_independent_grades_and_all_repetitions(self):
         report = self.report()
         self.assertTrue(acceptance.accepted(report))

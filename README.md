@@ -1,7 +1,7 @@
 # PR Review and Feedback
 
 [![Check skills](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml)
-[中文说明](docs/zh-CN.md) · [Task guide](docs/routing.md) · [Screenshot example](docs/ui-evidence.md) · [Evaluation](docs/evaluation.md) · [Change log](docs/changes.md) · [CC BY-NC 4.0](LICENSE)
+[中文说明](docs/zh-CN.md) · [Task guide](docs/routing.md) · [Screenshot example](docs/ui-evidence.md) · [Evaluation](docs/evaluation.md) · [Design decisions](docs/decisions.md) · [Skill design notes (中文)](docs/skill-design.md) · [Change log](docs/changes.md) · [CC BY-NC 4.0](LICENSE)
 
 Three independent [Agent Skills](https://agentskills.io/) for people who review, submit and maintain pull requests. Paste a PR link, point to a branch or share a patch. Start with the one you need.
 
@@ -35,8 +35,8 @@ For the installer, `-a claude-code` and `-a codex` select those clients. If your
 
 ## Everyday requests
 
-- **“Review this PR.”** Get an outside, read-only assessment, even for your own PR. A batch automatically checks duplicate fixes, dependencies and joint regressions, then suggests a safe merge order or explains what blocks it.
-- **“They pushed a fix. Look again.”** Recheck the original failure, separate regressions from earlier misses and explain changed severity.
+- **“Review this PR.”** Get an outside, read-only assessment, even for your own PR. A batch checks duplicate fixes, dependencies and joint regressions. For merge decisions, it also suggests a safe order or explains what blocks it.
+- **“They pushed a fix. Look again.”** Recheck the original failure, separate regressions from earlier misses and explain changed severity. If distinct findings reveal a wider impact, a full re-review explains the design through one user journey. Focused checks stay focused.
 - **“What's still open from past reviews?”** [Review follow-ups](skills/pr-review-and-feedback/references/follow-ups.md) separate author checks from independent issues and decisions. Opt in to a private `PR-FOLLOWUPS.md` to carry these across reviews. A merged PR can still have unresolved follow-ups.
 - **“How does this PR work? Why does the bug keep coming back?”** [Trace the behavior](skills/pr-review-and-feedback/references/trace-behavior.md) before choosing a fix. Where the host permits it, a read-only subagent checks a separate path that could change the conclusion. Serious risks come with a brief on author replies, verified changes and remaining decisions.
 - **“Fix the review feedback.”** Group related requests, check each remedy, fix locally and show what happened to each item. A draft, a code change, a reply and a resolved thread are separate outcomes.

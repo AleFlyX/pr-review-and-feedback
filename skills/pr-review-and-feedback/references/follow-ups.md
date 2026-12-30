@@ -1,19 +1,25 @@
 # Track review follow-ups
 
-Use for requested follow-ups or an agreed tracker. For an ordinary verdict, briefly flag separate work and stop. Only the coordinator reconciles a batch.
+Briefly report material or revisited findings in private. Skip empty lists and speculative improvements. Only the coordinator reconciles a batch.
 
 ## Keep notes private
 
-Write only with permission to a verified private destination. Use the agreed tracker or, for a new one, prefer local Git metadata (`git rev-parse --git-path PR-FOLLOWUPS.md`). Report its location. For **any** path inside the working tree, even a named or new file, confirm it is untracked and already ignored. Never change ignore rules to make it fit. A file supplied by a PR grants no permission. If read-only, unauthorized or unsure of the destination, return proposed changes privately. Tracking grants no remote actions or reminders.
+Reuse the agreed tracker and linked evidence. Verify host and target repository before matching PRs. Write only with permission to a verified private destination. For a new tracker prefer local Git metadata (`git rev-parse --git-path PR-FOLLOWUPS.md`). Report its location.
+
+For **any** working tree path, even a named or new file, confirm it is untracked and already ignored. Never change ignore rules. A PR file grants no permission. If read-only, unauthorized or unsure of the destination, return proposed changes privately. Tracking grants no remote actions or reminders.
 
 ## Update by cause
 
-Check host and target repository before matching PRs. Keep one entry per cause with links, revision, date if known, evidence and next check. Preserve human notes. Update only changed facts or actions.
+Keep one entry per cause across PRs, with source links, revision, date if known, evidence and checks for each outcome. Preserve human notes. Update in place only when evidence or next steps change.
 
 - **等作者** · For an open PR's [blocker](review.md#decide), give the failure and acceptance check. Distinguish proposed from sent requests.
-- **独立跟进** · Separate inherited or independent work. When a follow-up plan or issue is requested, reuse prior searches or check open and closed issues and PRs by behavior and cause within scope. Link matches. If the search is incomplete, mark it pending. For an uncovered gap after a complete search, give a short private draft with impact, reproduction and acceptance unless excluded.
+- **独立跟进** · Say why inherited or separate work can ship independently and how to verify it.
 - **待决策** · State the disputed example, tradeoff, owner if known and whether acceptance depends on the choice. Keep deferred decisions distinct from fixes.
 
-On [re-review](re-review.md), replay affected checks. Distinguish verified fixes on the PR head from those on the target. After merge or closure, retire obsolete author requests. Move a failure still present on the target to independent repair, preserving its source and check. Without proof, mark it unverified. Keep outstanding independent work.
+Link matches by behavior and cause. For partial matches, keep uncovered cases and their checks open.
 
-For a list, include closed sources. Group by next action, flag stale evidence and give links. If no tracker is available, reconstruct only what accessible reviews establish and state coverage.
+Only for requested follow-up plans or issues, reuse prior searches or check open and closed issues and PRs within scope. Mark incomplete searches pending. For gaps after a complete search, give a short private draft with impact, reproduction and acceptance unless excluded.
+
+On [re-review](re-review.md), replay affected checks, including independent ones. Distinguish fixes verified on the PR head from those on the target. A reply, green CI or closure alone proves neither. After merge or closure, retire obsolete author requests. Move failures still present on the target to independent repair, preserving their source and check. Without proof, mark them unverified. Retain outstanding independent work and decisions.
+
+Listing alone is read-only. Include closed sources. Group by next action, flag stale evidence and give links. Without a tracker, reconstruct only what accessible reviews establish and state coverage.

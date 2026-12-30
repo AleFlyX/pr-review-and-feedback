@@ -2,21 +2,25 @@
 
 [English](../README.md) · [中文首页](zh-CN.md) · [UI evidence / 截图示例](ui-evidence.md) · [Testing / 评测](evaluation.md)
 
-Start with a PR link, branch or patch and your usual short request. The agent opens the relevant guides. You only need the file links below when checking what a workflow covers or troubleshooting a missed route.
+Start with a PR link, branch or patch and your usual short request. The agent reads the task guide and consults others as needed. When you switch tasks, it carries forward verified evidence and rechecks affected facts if the revision changes. Each action stays within its existing permissions.
 
-给出 PR 链接、分支或补丁，直接说你要做什么。日常只需选入口，下面的链接用于了解判断依据和排查漏读。三个包可以单装，切换任务时传递已有证据，避免重复分析。
+给出 PR 链接、分支或补丁，直接说你要做什么。三个包可以单装，指南按需查阅。切换任务时沿用已核实的证据，版本变化后重查受影响的部分。每一步都遵守已有授权。
 
 ## Review and fix · 技术评审与修复
 
 [pr-review-and-feedback](../skills/pr-review-and-feedback/SKILL.md) · Use the reviewer's perspective even for your own PR. 评审本身只读，明确要求修复时在范围内改代码。
 
+Routine verdicts stay short. In a full review, recurring misses, underestimated scope or a decisive design choice call for an explanation through a concrete user journey. A narrow check stays on the requested issue. If material work remains, the reviewer privately separates author checks, independent work and decisions. An agreement to maintain private notes covers only those notes.
+
+普通评审简短给结论。完整评审中，反复漏查、低估影响面或设计取舍影响结论时，评审者会主动沿一次业务过程说明原因。只问一项时简短回答该项。有实质待办时，评审者会私下说明哪些等作者修改、哪些可独立跟进、哪些需要拍板。只有约定跟踪后才维护私有清单，发评论、提 Issue 等操作另按已有授权处理。
+
 | Request · 日常说法 | Guide · 何时深入 |
 | --- | --- |
 | Review this · 帮我看下这个 PR | [Review](../skills/pr-review-and-feedback/references/review.md) — compare against the actual target, inspect tests and acceptance |
-| Look again · 作者改完了，怎么回的、又推了啥 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — verify replies and changes, settle findings and distinguish new failures from old misses |
+| Look again · 作者改了，再看下 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — recheck prior findings, then the full change. Respect narrower requests. For progress alone, give the update and stop |
 | What's left from past reviews? · 还有哪些 PR 遗留问题 | [Review follow-ups](../skills/pr-review-and-feedback/references/follow-ups.md) — recover checks, separate issues and decisions even after the source PR closes |
 | Explain this PR · 大白话讲业务流程、为什么反复改、方案行不行 | [Explain a review](../skills/pr-review-and-feedback/references/explain-review.md) — follow one example to the user outcome and compare design choices under the same failure |
-| Check these PRs · 这几个一起看下 | [Batch review](../skills/pr-review-and-feedback/references/batch-review.md) — overlap, dependencies, joint failures and order |
+| Check these PRs · 这几个一起看下 | [Batch review](../skills/pr-review-and-feedback/references/batch-review.md) — overlap, dependencies and joint failures, plus order for merge decisions |
 | Do these reviews hold up? · 两份 review 怎么看 | [Feedback](../skills/pr-review-and-feedback/references/feedback.md) — check each claim and proposed fix against the same change |
 | Fix these comments · 这些意见修一下 | [Review threads](../skills/pr-review-and-feedback/references/review-threads.md) — collect, group, fix and resume by source |
 | Write to the author · 给作者写条 Review | [Review comments](../skills/pr-review-and-feedback/references/review-comments.md) — one actionable finding per cause |
@@ -88,7 +92,7 @@ If a client repeatedly edits the brief, try this writing-specific instruction in
 | Need · 用途 | Where to start |
 | --- | --- |
 | GitHub 全量反馈 · read-only collection | [fetch_feedback.py](../skills/pr-review-and-feedback/scripts/fetch_feedback.py) uses Python 3.10+ and authenticated `gh`. Bind `--hostname` and the base repository. Output includes private text. |
-| 比较合并顺序 · local merge comparison | [compare_merges.py](../skills/pr-review-and-feedback/scripts/compare_merges.py) compares two revisions on the same target in temporary Git storage. [Example and limits](evaluation.md#compare-local-merge-results). |
+| 比较合并顺序（仅仓库） · local merge comparison | From a repository clone, [compare_merges.py](../tools/compare_merges.py) checks both orders against one target in temporary Git storage. [Example and limits](evaluation.md#compare-local-merge-results). |
 | 本地快照 · compare two exports | [compare_snapshots.py](../skills/maintainer-triage/scripts/compare_snapshots.py) uses only Python 3.10+. See [input format](../skills/maintainer-triage/references/snapshot.md). |
 | 真实短句 · disposable PRs | [Scenario generator](../evals/scenario.py) and [evaluation instructions](evaluation.md). Never give the model the answer key. |
 | 验证读取与效果 · opt-in analysis | [Session auditor](../tools/audit_sessions.py), [labelled results](../tools/evaluate.py) and [pilot observations](pilot.md). |

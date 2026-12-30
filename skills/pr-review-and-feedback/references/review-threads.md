@@ -37,4 +37,4 @@ For a requested handoff, keep a minimal private record of PR identity, relevant 
 
 Before replying, resolving or resuming, refresh the thread, target and head. Recheck affected behavior after changes. Verify the remote fix before resolving a defect. Match replies by source, author and substance. After a timeout, never resend a confirmed reply. Check resolution separately. Perform only still-needed authorized actions, then read back their results. Report uncertain or conflicting state.
 
-In the final answer, account for every source, including optional items and alternatives you did not use. One line per cause is enough. “All fixed” without that mapping leaves the user to rediscover what happened.
+Cover every source in scope. For a handoff, answer “哪些是真问题，哪些只是偏好？实际改了什么？哪些建议没采纳，为什么？还有什么需要我处理？” Distinguish proposals from completed work.

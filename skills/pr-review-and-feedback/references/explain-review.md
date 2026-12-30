@@ -1,9 +1,11 @@
 # Explain a review in plain language
 
-Answer the question first. Keep a deferred review draft unwritten. For code, [trace the actual paths](trace-behavior.md) before explaining them. For a hypothetical or excerpt, stay within the supplied facts.
+Answer first. Leave deferred drafts unwritten. [Trace the code](trace-behavior.md) before explaining it. For hypotheticals or excerpts, stay within the supplied facts.
 
-- **Follow one example.** Start with the user's goal and a small input. Show where the normal outcome and actual behavior diverge, who can act on it first and what persists. Pin the decisive step to code or observed evidence. Put plain words before function names.
-- **Explain repeated changes.** Compare revisions against the same rule. Separate a fix, an earlier miss and a new failure. Name any path you missed and what changed your view. Avoid guessing at intent.
-- **Test the proposal.** Credit what it solves. Compare it with the smallest viable alternative on the same success, failure and failed retry. Who sees the error, who retries and who can still release the result? Compare costs, distinguishing measurements from estimates. Finish with a check the reader can recognize.
+For a design walkthrough, answer “带着完整的业务场景，用大白话讲讲这个 PR。以前怎么用，现在发生了什么，为什么要这样改？” Follow one person from their goal to what they see, can act on and find later. Explain how the design produces that outcome. Anchor surprises in evidence and label inferred reasons.
 
-Suppose only verified contacts may appear on a shared list. One passes and another times out. A retry might verify the second, but a final warning cannot undo earlier exposure. Check each contact before listing it. If both attempts time out, only the first should ever appear, even after refresh.
+Replay that case across revisions. What changed? What did tests cover or miss? Attribute reviews only with evidence. Connect only related gaps. Separate new regressions and flag uncertain causes.
+
+Say what to keep or change and why when judging a design. Compare real options on the same case, including costs, who can still act after failure or a failed retry, and who can release the result. Label estimates. Give the smallest sufficient remedy, if any, and a check for failure and normal use.
+
+Only verified contacts may appear. Ana passes and Bo times out. One fix hid Bo on refresh, another in search. Earlier checks covered saved results but missed the live list showing Bo during retries. Check each contact before showing it live. Waiting for both would delay Ana. Fail Bo's retry and confirm only Ana appears live, in search and after refresh.

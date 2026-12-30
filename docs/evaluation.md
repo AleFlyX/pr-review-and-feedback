@@ -40,10 +40,10 @@ Run `python3 -m unittest discover -s tests -p test_batch.py -v` from the origina
 
 ### Compare local merge results
 
-For a local, optional cross-check, use Python 3.10+ and Git supporting both `--attr-source` and `merge-tree --write-tree`. From this clone, try the [comparison script](../skills/pr-review-and-feedback/scripts/compare_merges.py) on the four-branch example.
+The [comparison script](../tools/compare_merges.py) is available in a repository clone only. It needs Python 3.10+, full local history and Git supporting both `--attr-source` and `merge-tree --write-tree`. Run the four-branch example from the root of this clone.
 
 ```sh
-script="$PWD/skills/pr-review-and-feedback/scripts/compare_merges.py"
+script="$PWD/tools/compare_merges.py"
 example=$(sh evals/fixture.sh batch)
 (cd "$example" && python3 "$script" main topic counts)
 (cd "$example" && python3 "$script" main stream counts --patch source.py summary.py)

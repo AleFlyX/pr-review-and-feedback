@@ -12,4 +12,8 @@ Verify the handoff yourself, including identifiers, ordering, defaults and failu
 
 ## When fixes keep moving
 
-Check prior findings even on a first review. If several callers patch the same rule or tests stop before the effect, [explain the common assumption](explain-review.md), verified coverage and the smallest fix. Separate unrelated findings. Round count alone proves little. Stop once the evidence settles the question or identifies a specific missing fact.
+Check prior findings and fixes even on first review. Look for one rule patched across callers, downstream failures or tests that keep missing the outcome. Even if each fix works, which assumption about scope could explain the different misses?
+
+Separate unrelated findings. Round count or planned stages alone warrant no escalation. Distinguish verified safeguards, failures and unknowns. Test the gap most likely to change the decision. For related gaps in a full review, [explain them proactively](explain-review.md).
+
+Stop when evidence settles the scoped question or a missing fact blocks the decision. Name that fact.

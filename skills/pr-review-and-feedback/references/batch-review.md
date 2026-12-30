@@ -33,8 +33,8 @@ Trace a discriminating input across the states users can reach. Include unchange
 - For a stack, check the parent and successive additions. For multiple services, versions or migrations, include relevant partial rollouts, higher-order interactions and rollback limits. Avoid assuming every subset is deployable.
 - Explain which order was checked, whether it changes the final outcome and where evidence is missing. A clean merge establishes only a tree. If neither order is safe, identify the prerequisite or coordination needed.
 
-Optional [tree comparison](../scripts/compare_merges.py) needs full history and Git with `--attr-source` and `merge-tree --write-tree`. Otherwise trace both orders manually.
+Start both orders from the same target. Honor the first merge's `.gitattributes` in the second. If trial merges are unavailable, trace both orders manually.
 
 ## Return decisions
 
-Use [Review](review.md) for each full assessment. Lead with the safe order, prerequisites and combinations to hold. For each item give its remaining value on the current target (including unique tests), supporting evidence and next action. Mark scan-only items. Use [Reporting](reporting.md) for a table or separate drafts. Refresh affected conclusions whenever a change lands or moves.
+For merge decisions, lead with the answer to “先合哪个，为什么？合完以后其余的还需要吗？” State prerequisites and unsafe combinations. Give evidence, remaining value (including unique tests) and next action per item. Mark scans. Use [Review](review.md) for full assessments and [Reporting](reporting.md) for handoffs. Refresh when changes land or move.

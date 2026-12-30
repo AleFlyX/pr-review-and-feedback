@@ -13,7 +13,7 @@ Assess the requested snapshot from a maintainer's perspective, whoever wrote it.
 
 For fixes and merge decisions, trace the same behavior on the latest target. Look for equivalent changes by caller, inputs and outcome, including relevant linked work. A shared issue, similar title or open alternative alone cannot establish duplication.
 
-- If the target already covers the scenario, check for remaining value such as a missing platform, migration or regression test. Explain what can be retained or dropped. A redundant fix can be technically sound.
+- For covered cases, look for remaining value such as platform support, migrations or tests. For open PRs, answer “今天还值得合吗？哪些值得单独留下？” A redundant fix can be sound.
 - If the target covers only part of the promise, identify the exact gap and verify the proposed change against it. If the target is unavailable, bound the conclusion to the inspected inputs.
 - Attribute regressions against the merge base. Check integration with the latest target separately, especially if it changed the same contract. See [Evidence](evidence.md) for ambiguous cases.
 
@@ -46,9 +46,11 @@ Use existing evidence or reproduce safely within scope. Explain unmet requiremen
 | Comment | A question or tradeoff needs discussion without an established blocker. |
 | Pending verification | A missing input prevents a reliable technical verdict. Say what would settle it. This is a report status. |
 
-Lead with the outcome or highest-impact finding. Give a location at the reviewed revision, trigger, expected and actual behavior, impact, evidence and an acceptance check. Consolidate symptoms by cause. Avoid repeating an existing thread without new evidence.
+Lead with the outcome or top risk. Give revision, location, trigger, expected and actual behavior, impact, evidence and acceptance check. Group by cause. Avoid repeating threads without new evidence. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy.
 
-For serious risks or unresolved product or architecture choices, include a private [decision brief](reporting.md#when-a-person-needs-to-decide) even on first review. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy. Use [Reporting](reporting.md) for a structured handoff.
+For material work or revisited findings, reconcile [agreed follow-ups](follow-ups.md) privately. Separate author fixes, decisions and independent nonblocking tasks. Give each an action and observable outcome.
+
+For serious risks or unresolved product or architecture choices, give a private [decision brief](reporting.md#when-a-person-needs-to-decide) even on first review. Explain who is affected, how and what needs a decision. See [Reporting](reporting.md) for structured handoffs.
 
 ## Refresh the decision
 
