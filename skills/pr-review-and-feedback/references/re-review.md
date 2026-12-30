@@ -6,7 +6,7 @@ Recover the last actually reviewed head, findings and acceptance checks, includi
 - When the target was merged into the PR, inspect commits and merge parents. Separate incoming changes, author fixes and conflict resolutions. Verify what survived in the final tree.
 - Re-run or trace each original scenario, then test an adjacent variant and risks created by the remedy. A resolved thread, green job or deleted line alone cannot establish a fix.
 - Hold each new test fixed and swap the implementation. Does it reach the changed behavior? A call without an assertion can expose a crash yet miss a wrong result. Report what happens **on the old implementation and on the new one**, why, and whether you ran or traced it.
-- Mark each prior issue **resolved**, **partially resolved**, **still open**, **superseded** or **needs verification** with a short reason. Superseded means the earlier path no longer applies. Check the replacement before clearing the underlying concern.
+- Justify each finding's status (**resolved**, **partially resolved**, **still open**, **superseded**, **needs verification**). Check replacements before clearing. After merge or closure, retire stale author requests. Privately flag proven target failures as separate work with source and check.
 - For a full verdict, [review the entire current change](review.md) against the original goal. Look beyond the old thread for another caller or sequence that could break the promise. Reassess value if the target gained a related fix. Keep narrow rechecks brief and limited to the requested findings.
 - Before claiming readiness or publishing an authorized verdict, [refresh the decision](review.md#refresh-the-decision). Even with an unchanged head, a moving target can change the integration result. Never transfer an approval to unreviewed code.
 
@@ -14,7 +14,7 @@ Recover the last actually reviewed head, findings and acceptance checks, includi
 
 Even on “再看下”, settle prior blockers first. Contrast known author replies with verified changes and remaining checks. Never assume an unnamed reviewer is the user. Comparing versions needs no push history.
 
-When fixes cluster around one rule, a failure moves downstream or tests repeatedly miss the outcome, [trace the rule](trace-behavior.md) before another patch. Volunteer [one short example](explain-review.md) showing the design, what changed or was missed and how to verify the smallest remedy. Skip the recap for unrelated rounds or narrow checks.
+When fixes revisit a rule, failures shift downstream or tests miss repeatedly, [trace the rule](trace-behavior.md). Offer [one plain example](explain-review.md) of the design, why fixes fell short, the smallest remedy if needed and how to test it. Skip the example for narrow checks or unrelated rounds.
 
 Check maintainer requests against replies and code. A verified explanation can settle a concern. Separate pending process requirements from code defects.
 

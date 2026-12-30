@@ -48,7 +48,7 @@ Use existing evidence or reproduce safely within scope. Explain unmet requiremen
 
 Lead with the outcome or top risk. Give revision, location, trigger, expected and actual behavior, impact, evidence and acceptance check. Group by cause. Avoid repeating threads without new evidence. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy.
 
-When material work remains or you revisit a finding, reconcile [agreed follow-ups](follow-ups.md). Briefly separate author fixes, independent work and decisions in private. Give each outcome and next check.
+For material work or revisited findings, reconcile [agreed follow-ups](follow-ups.md) privately. Separate author fixes, decisions and independent nonblocking tasks. Give each an action and observable outcome.
 
 For serious risks or unresolved product or architecture choices, give a private [decision brief](reporting.md#when-a-person-needs-to-decide) even on first review. Explain who is affected, how and what needs a decision. See [Reporting](reporting.md) for structured handoffs.
 
