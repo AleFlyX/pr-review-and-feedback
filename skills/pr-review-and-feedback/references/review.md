@@ -13,7 +13,7 @@ Assess the requested snapshot from a maintainer's perspective, whoever wrote it.
 
 For fixes and merge decisions, trace the same behavior on the latest target. Look for equivalent changes by caller, inputs and outcome, including relevant linked work. A shared issue, similar title or open alternative alone cannot establish duplication.
 
-- If the target already covers the scenario, check for remaining value such as a missing platform, migration or regression test. Explain what can be retained or dropped. A redundant fix can be technically sound.
+- For covered cases, look for remaining value such as platform support, migrations or tests. For open PRs, answer “今天还值得合吗？哪些值得单独留下？” A redundant fix can be sound.
 - If the target covers only part of the promise, identify the exact gap and verify the proposed change against it. If the target is unavailable, bound the conclusion to the inspected inputs.
 - Attribute regressions against the merge base. Check integration with the latest target separately, especially if it changed the same contract. See [Evidence](evidence.md) for ambiguous cases.
 

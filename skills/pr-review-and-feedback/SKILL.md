@@ -16,7 +16,7 @@ Switch guides with tasks. Reuse verified facts. Recheck changes. Read extra guid
 - Multiple changes → [Batch review](references/batch-review.md). Check value, overlap, dependencies and interactions. Give a safe order or explain why none works.
 - “再看下” → [Re-review](references/re-review.md). Recheck findings, severity and tests on old code. 只问回复或推送？ Answer briefly and stop.
 - “遗留问题”, “后续安排” → [Follow-ups](references/follow-ups.md). Track privately by agreement. No posting rights implied.
-- “讲讲这个 PR”, “设计行吗” → [Explain](references/explain-review.md) with one example.
+- “讲讲这个 PR”, “设计行吗” → [Explain](references/explain-review.md) in the user's terms.
 - “建议靠谱吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). Test disputed examples against the rule. Judge fixes separately.
 - “修下这些意见”, resume threads → [Handle feedback](references/review-threads.md). Verify prior actions. Group by cause, cover each source and explain remedy costs.
 - Draft findings → [Review comments](references/review-comments.md). Verify disputed facts. Use writing for PRs and settled replies.
@@ -30,6 +30,6 @@ Switch guides with tasks. Reuse verified facts. Recheck changes. Read extra guid
 2. What could still fail if the fix and tests are correct? Trace an independent path, check [risks](references/code-quality.md) and try to disprove findings.
 3. Separate regressions, worsened defects, unmet promises and unrelated debt. Label [evidence](references/evidence.md) executed, simulated, inferred or missing. Respect patch limits.
 4. Lead with verdict or top risk. Group by cause. Give revision, trigger, impact, expectation and gaps. Keep preferences optional. See [Reporting](references/reporting.md) for serious risks, timelines, batches or tradeoffs.
-5. Keep routine verdicts short. In full reviews volunteer a brief example for recurring gaps, underestimated scope or decisive design choices. Privately separate author fixes, independent work and decisions as needed.
+5. Keep routine verdicts short. In full reviews, proactively explain recurring gaps, underestimated scope or decisive design choices. Privately separate author fixes, independent work and decisions as needed.
 
 © 2026 AleFlyX · [CC BY-NC 4.0](LICENSE)

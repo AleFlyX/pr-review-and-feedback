@@ -17,10 +17,8 @@ Example: a streaming idle timeout restarts after every item. A total request dea
 
 ## Reassess recurring workarounds
 
-Revisit the design when the same assumption fails repeatedly, exceptions spread or maintenance costs grow. Use the evidence, regardless of how many patches have landed.
+When assumptions keep failing, exceptions spread or upkeep grows, answer “为什么这里一直要打补丁？如果今天重新设计，你会怎么做？现在值得改吗？”
 
-1. Identify the original design, the invariant it should enforce and the counterexamples. Do they share a cause?
-2. Compare continuing locally, reusing an existing mechanism and changing the abstraction. Consider change size, compatibility, testability and rollback.
-3. Choose the smallest design that handles the supported class of inputs. Cover the counterexamples and an unaffected case. Continue a sound approach when new evidence justifies it.
+Trace the original promise. Do the failures share a cause? Compare local fixes, reuse and redesign for compatibility, testability, rollback and effort. Keep a sound design. Choose the smallest approach that covers supported inputs. Test the failures and an unaffected case.
 
 If the only viable solution changes the promised behavior or scope, explain that decision before extending the work. This checkpoint does not require starting another PR, rewriting history or waiting for permission for ordinary in-scope work.

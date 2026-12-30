@@ -37,4 +37,4 @@ Start both orders from the same target. Honor the first merge's `.gitattributes`
 
 ## Return decisions
 
-Use [Review](review.md) for each full assessment. Lead with the safe order, prerequisites and combinations to hold. For each item give its remaining value on the current target (including unique tests), supporting evidence and next action. Mark scan-only items. Use [Reporting](reporting.md) for a table or separate drafts. Refresh affected conclusions whenever a change lands or moves.
+For merge decisions, lead with the answer to “先合哪个，为什么？合完以后其余的还需要吗？” State prerequisites and unsafe combinations. Give evidence, remaining value (including unique tests) and next action per item. Mark scans. Use [Review](review.md) for full assessments and [Reporting](reporting.md) for handoffs. Refresh when changes land or move.

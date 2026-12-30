@@ -17,11 +17,11 @@ If the target already contains the fix, recommend retaining any valuable tests. 
 
 Use the project's severity scale if available. Consider who can trigger the failure, who is affected, detectability and recovery. Treat reachable silent corruption, irreversible unintended actions or a broken core workflow without a workaround as serious even on first review. Visible, easily reversible local failures usually rank lower. Keep severity separate from [evidence strength](evidence.md), attribution and merge policy. For plausible serious harm with incomplete evidence, highlight the uncertainty and smallest decisive check.
 
-For serious risks or a material unresolved choice, volunteer a short private brief.
+For serious risks or material unresolved choices, explain privately. If a decision remains, answer “为什么需要我来定？不同选法对用户有什么影响？你建议怎么选，为什么？”
 
 - Identify the PR, state, target and reviewed head where known. On first review, explain intent, design and changes since the merge base or supplied comparison. Include relevant discussion and author replies. On re-review, compare replies with verified changes. [Trace timing](#trace-a-follow-up) when it matters.
-- Show who is affected, what changes for them and what still fails on one concrete path. Give your recommendation. For confirmed material violations in scope, recommend changes now. Continue independent checks and authorized fixes while decisions are pending.
-- Check rules, discussion and code first. For unresolved tradeoffs, rollout or recovery, say who can decide if known, how each option affects users and whether acceptance depends on it. If so, propose one concrete question. Keep it private unless sending is authorized.
+- Show who is affected and how on one concrete path. Recommend changes now for confirmed material violations in scope. Continue independent checks and authorized fixes.
+- Check rules, discussion and code first. For unresolved tradeoffs, rollout or recovery, identify the decision maker if known. Say whether acceptance depends on the choice. If so, propose one concrete question. Send only when authorized.
 
 Example private update
 
