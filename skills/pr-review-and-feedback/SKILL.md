@@ -19,7 +19,7 @@ Switch guides with tasks. Reuse verified facts. Recheck changes. Read extra guid
 - “讲讲这个 PR”, “设计行吗” → [Explain](references/explain-review.md) in the user's terms.
 - “建议靠谱吗”, “两份 review 怎么看” → [Evaluate feedback](references/feedback.md). Test disputed examples against the rule. Judge fixes separately.
 - “修下这些意见”, resume threads → [Handle feedback](references/review-threads.md). Verify prior actions. Group by cause, cover each source and explain remedy costs.
-- Draft findings → [Review comments](references/review-comments.md). Verify disputed facts. Use writing for PRs and settled replies.
+- 给作者写 → [Review comments](references/review-comments.md). Check disputed facts first. Use writing for PRs and settled author replies.
 - Plan, implement or self-check → [Author](references/author.md). [Scope](references/scope.md) covers reuse, growth and workarounds. “Prepare my PR” alone authorizes no edits.
 - Architecture, parallel paths or repeat failures → [Trace paths](references/trace-behavior.md). Delegate decisive unchecked paths read-only when possible and permitted. Simple checks stay solo. No nested delegation.
 - [Independent review](references/independent-review.md) → use the final patch. Research is no sign-off. Disclose reviewers and isolation limits.

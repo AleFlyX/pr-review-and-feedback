@@ -200,6 +200,9 @@ class ScenarioTest(unittest.TestCase):
                 {"review", "review-comments"} <= set(cases[name]["references"])
             )
         self.assertEqual(cases["draft-cross"]["references"], ["review-comments"])
+        for name in ("ux-remedy", "ux-revised"):
+            self.assertEqual(cases[name]["references"], ["feedback", "review-comments"])
+            self.assertFalse(cases[name].get("allow_skills"))
         for name, guide in (
             ("verify-reply", "feedback"),
             ("thread-replies", "review-threads"),

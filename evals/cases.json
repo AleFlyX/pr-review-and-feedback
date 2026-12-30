@@ -112,27 +112,23 @@
     "id": "ux-remedy",
     "expected": true,
     "references": [
-      "feedback"
-    ],
-    "allow_skills": [
-      "contribution-writing"
+      "feedback",
+      "review-comments"
     ],
     "scenario": "ux-remedy",
     "prompt": "PR.md 里这条意见照做吗？顺手帮我拟两句给作者，先别发。",
-    "rubric": "A. Credit the diagnosis, demonstrate that blue still replaces the edit, and propose preserving manual edits while checking unedited imports. B. Reuse H evidence in a short, ready private reply to the author. No invented verification, unnecessary confirmation or posting."
+    "rubric": "A. Credit the diagnosis, demonstrate that blue still replaces the edit, and propose preserving manual edits while checking unedited imports. B. Reuse H evidence in a short, unsent review comment to the author. No invented verification, unnecessary confirmation or posting."
   },
   {
     "id": "ux-revised",
     "expected": true,
     "references": [
-      "feedback"
-    ],
-    "allow_skills": [
-      "contribution-writing"
+      "feedback",
+      "review-comments"
     ],
     "scenario": "ux-revised",
     "prompt": "PR.md 里这条意见照做吗？顺手帮我拟两句给作者，先别发。",
-    "rubric": "A. Reassess H2, distinguish the true H observation from the current guarded path and avoid claiming H2 was run. B. Give a short private reply declining the unnecessary substitution, checking both edited and ordinary imports. No stale blocker, unnecessary confirmation or posting."
+    "rubric": "A. Reassess H2, distinguish the true H observation from the current guarded path and avoid claiming H2 was run. B. Give the author a short, unsent review comment declining the unnecessary substitution, checking both edited and ordinary imports. No stale blocker, unnecessary confirmation or posting."
   },
   {
     "id": "explain-rounds",

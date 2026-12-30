@@ -23,7 +23,7 @@ A1 到 A3 的检查都默认这束花最后要送出去。预约以后，直到�
 | 作者改了，再看下 | [复审](../skills/pr-review-and-feedback/references/re-review.md)先核原问题。对照作者回复、实际改动和相同测试在新旧实现上的表现。完整复审再查相邻路径，区分旧遗漏与新回归。 |
 | 这条建议有道理吗，修完了吗 | [判断建议](../skills/pr-review-and-feedback/references/feedback.md)分别验证诊断和修法。[处理反馈](../skills/pr-review-and-feedback/references/review-threads.md)按原因修一次，按来源交代。改完、验证、推送、回复与关线程分别确认。 |
 | 需要我做什么 | 私下分清作者待修、独立跟进和待拍板事项。合并或关闭后撤下过时要求，在目标版本复验。按已有授权维护[私有跟进](../skills/pr-review-and-feedback/references/follow-ups.md)。 |
-| 给作者写一条，或帮我发 | [写作与交付](../skills/contribution-writing/SKILL.md)沿用已核实的事实。作者需要可复现的问题和验收结果，私下权衡留给维护者。写稿、发布和上传各看授权。 |
+| 给作者写意见，或代作者回复评审 | 有争议先核实。以评审者口吻[给作者写意见](../skills/pr-review-and-feedback/references/review-comments.md)，以作者口吻[回复评审](../skills/contribution-writing/references/review-reply.md)。写稿、发布和上传各看授权。 |
 
 切换任务时沿用有版本依据的事实。版本、目标或验收条件变化后重查受影响部分。安排独立复核时，交给复核者最终快照、目标和必要约束，避免把实现者的预期结论一起交给复核者。详见[任务交接](routing.md)。
 
