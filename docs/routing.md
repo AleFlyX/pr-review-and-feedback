@@ -92,7 +92,7 @@ If a client repeatedly edits the brief, try this writing-specific instruction in
 | Need · 用途 | Where to start |
 | --- | --- |
 | GitHub 全量反馈 · read-only collection | [fetch_feedback.py](../skills/pr-review-and-feedback/scripts/fetch_feedback.py) uses Python 3.10+ and authenticated `gh`. Bind `--hostname` and the base repository. Output includes private text. |
-| 比较合并顺序 · local merge comparison | [compare_merges.py](../skills/pr-review-and-feedback/scripts/compare_merges.py) compares two revisions on the same target in temporary Git storage. [Example and limits](evaluation.md#compare-local-merge-results). |
+| 比较合并顺序（仅仓库） · local merge comparison | From a repository clone, [compare_merges.py](../tools/compare_merges.py) checks both orders against one target in temporary Git storage. [Example and limits](evaluation.md#compare-local-merge-results). |
 | 本地快照 · compare two exports | [compare_snapshots.py](../skills/maintainer-triage/scripts/compare_snapshots.py) uses only Python 3.10+. See [input format](../skills/maintainer-triage/references/snapshot.md). |
 | 真实短句 · disposable PRs | [Scenario generator](../evals/scenario.py) and [evaluation instructions](evaluation.md). Never give the model the answer key. |
 | 验证读取与效果 · opt-in analysis | [Session auditor](../tools/audit_sessions.py), [labelled results](../tools/evaluate.py) and [pilot observations](pilot.md). |

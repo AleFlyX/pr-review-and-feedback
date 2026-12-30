@@ -1,6 +1,6 @@
 # PR 评审与反馈
 
-[English](../README.md) · [按任务找指南](routing.md) · [截图示例](ui-evidence.md) · [评测记录](pilot.md) · [变更与复测](changes.md) · [CC BY-NC 4.0](../LICENSE)
+[English](../README.md) · [按任务找指南](routing.md) · [截图示例](ui-evidence.md) · [评测记录](pilot.md) · [设计决策](decisions.md) · [变更与复测](changes.md) · [CC BY-NC 4.0](../LICENSE)
 
 给 Agent 一个 PR 链接、分支或补丁，再像平时一样说一句话。三个 Skill 都能单独使用，按你常做的事情选装即可。
 

@@ -33,7 +33,7 @@ Trace a discriminating input across the states users can reach. Include unchange
 - For a stack, check the parent and successive additions. For multiple services, versions or migrations, include relevant partial rollouts, higher-order interactions and rollback limits. Avoid assuming every subset is deployable.
 - Explain which order was checked, whether it changes the final outcome and where evidence is missing. A clean merge establishes only a tree. If neither order is safe, identify the prerequisite or coordination needed.
 
-Optional [tree comparison](../scripts/compare_merges.py) needs full history and Git with `--attr-source` and `merge-tree --write-tree`. Otherwise trace both orders manually.
+Start both orders from the same target. Honor the first merge's `.gitattributes` in the second. If trial merges are unavailable, trace both orders manually.
 
 ## Return decisions
 

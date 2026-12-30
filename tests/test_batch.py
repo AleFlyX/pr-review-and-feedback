@@ -16,7 +16,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "evals" / "fixture.sh"
-COMPARE = ROOT / "skills/pr-review-and-feedback/scripts/compare_merges.py"
+COMPARE = ROOT / "tools/compare_merges.py"
 
 
 @unittest.skipUnless(
