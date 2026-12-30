@@ -1,6 +1,6 @@
 # PR 评审与反馈
 
-[English](../README.md) · [按任务找指南](routing.md) · [截图示例](ui-evidence.md) · [评测记录](pilot.md) · [设计决策](decisions.md) · [变更与复测](changes.md) · [CC BY-NC 4.0](../LICENSE)
+[English](../README.md) · [按任务找指南](routing.md) · [截图示例](ui-evidence.md) · [评测记录](pilot.md) · [设计决策](decisions.md) · [Skill 设计实践](skill-design.md) · [变更与复测](changes.md) · [CC BY-NC 4.0](../LICENSE)
 
 给 Agent 一个 PR 链接、分支或补丁，再像平时一样说一句话。三个 Skill 都能单独使用，按你常做的事情选装即可。
 
@@ -34,8 +34,8 @@ npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 
 ## 日常怎么说
 
-- **“帮我 review 这几个 PR。”** 默认只读，即使是自己的 PR 也从外部评审者角度检查。批量评审会主动判断重复修复、依赖、组合回归和合并顺序。
-- **“他改了，再看下。”** 优先核对原问题，分清这轮引入和上轮漏检。提高阻断等级需要新证据。
+- **“帮我 review 这几个 PR。”** 默认只读，即使是自己的 PR 也从外部评审者角度检查。批量评审会主动判断重复修复、依赖和组合回归。需要决定怎么合时再给顺序。
+- **“他改了，再看下。”** 优先核对原问题，分清这轮引入和上轮漏检。提高阻断等级需要新证据。不同轮次的问题暴露了更大的影响面时，完整复审会主动讲清设计和漏查原因。只问一项就聚焦这一项。
 - **“还有哪些 PR 遗留问题？”** [评审后续清单](../skills/pr-review-and-feedback/references/follow-ups.md)分开记录等作者修改的事项、独立问题和待定的设计。约定使用本地 `PR-FOLLOWUPS.md` 后，复审时按原例验证并更新。原 PR 合并后仍能查到独立事项。明确只读时只报告差异。
 - **“这个 PR 到底怎么走，为什么改了几轮还漏？”** 选方案前先[查清业务链路](../skills/pr-review-and-feedback/references/trace-behavior.md)。另一条未核实的路径可能改变结论时，环境允许就主动派只读子 Agent 核对。遇到严重风险或需要人拍板的取舍，主动说明设计边界、作者回复、代码实际变化和待决定事项。
 - **“把这些 Review 意见修一下。”** 把同一原因的反馈合并处理，保留每个出处和不同建议，按请求修复并验证。代码已改、已推送、已回复、已关闭分别确认。

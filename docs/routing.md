@@ -10,9 +10,9 @@ Start with a PR link, branch or patch and your usual short request. The agent re
 
 [pr-review-and-feedback](../skills/pr-review-and-feedback/SKILL.md) · Use the reviewer's perspective even for your own PR. 评审本身只读，明确要求修复时在范围内改代码。
 
-Routine verdicts stay short. When related fixes keep missing a case or a design choice changes the verdict, expect a brief example even if you only asked for a review. If material work remains, the reviewer privately separates author checks, independent work and decisions. An agreement to maintain private notes covers only those notes.
+Routine verdicts stay short. In a full review, recurring misses, underestimated scope or a decisive design choice call for an explanation through a concrete user journey. A narrow check stays on the requested issue. If material work remains, the reviewer privately separates author checks, independent work and decisions. An agreement to maintain private notes covers only those notes.
 
-普通评审简短给结论。反复修补仍有遗漏，或设计取舍影响结论时，只说“再看下”也会收到一个简短的业务例子。有实质待办时，评审者会私下说明哪些等作者修改、哪些可独立跟进、哪些需要拍板。只有约定跟踪后才维护私有清单，发评论、提 Issue 等操作另按已有授权处理。
+普通评审简短给结论。完整评审中，反复漏查、低估影响面或设计取舍影响结论时，评审者会主动沿一次业务过程说明原因。只问一项时简短回答该项。有实质待办时，评审者会私下说明哪些等作者修改、哪些可独立跟进、哪些需要拍板。只有约定跟踪后才维护私有清单，发评论、提 Issue 等操作另按已有授权处理。
 
 | Request · 日常说法 | Guide · 何时深入 |
 | --- | --- |
@@ -20,7 +20,7 @@ Routine verdicts stay short. When related fixes keep missing a case or a design 
 | Look again · 作者改完了，怎么回的、又推了啥 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — verify replies and changes, settle findings and distinguish new failures from old misses |
 | What's left from past reviews? · 还有哪些 PR 遗留问题 | [Review follow-ups](../skills/pr-review-and-feedback/references/follow-ups.md) — recover checks, separate issues and decisions even after the source PR closes |
 | Explain this PR · 大白话讲业务流程、为什么反复改、方案行不行 | [Explain a review](../skills/pr-review-and-feedback/references/explain-review.md) — follow one example to the user outcome and compare design choices under the same failure |
-| Check these PRs · 这几个一起看下 | [Batch review](../skills/pr-review-and-feedback/references/batch-review.md) — overlap, dependencies, joint failures and order |
+| Check these PRs · 这几个一起看下 | [Batch review](../skills/pr-review-and-feedback/references/batch-review.md) — overlap, dependencies and joint failures, plus order for merge decisions |
 | Do these reviews hold up? · 两份 review 怎么看 | [Feedback](../skills/pr-review-and-feedback/references/feedback.md) — check each claim and proposed fix against the same change |
 | Fix these comments · 这些意见修一下 | [Review threads](../skills/pr-review-and-feedback/references/review-threads.md) — collect, group, fix and resume by source |
 | Write to the author · 给作者写条 Review | [Review comments](../skills/pr-review-and-feedback/references/review-comments.md) — one actionable finding per cause |
