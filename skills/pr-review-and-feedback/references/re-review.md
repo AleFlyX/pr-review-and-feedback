@@ -7,14 +7,14 @@ Recover the last actually reviewed head, findings and acceptance checks, includi
 - Re-run or trace each original scenario, then test an adjacent variant and risks created by the remedy. A resolved thread, green job or deleted line alone cannot establish a fix.
 - Hold each new test fixed and swap the implementation. Does it reach the changed behavior? A call without an assertion can expose a crash yet miss a wrong result. Report what happens **on the old implementation and on the new one**, why, and whether you ran or traced it.
 - Justify each finding's status (**resolved**, **partially resolved**, **still open**, **superseded**, **needs verification**). Check replacements before clearing. After merge or closure, retire stale author requests. Privately flag proven target failures as separate work with source and check.
-- For a full verdict, [review the entire current change](review.md) against the original goal. Look beyond the old thread for another caller or sequence that could break the promise. Reassess value if the target gained a related fix. Keep narrow rechecks brief and limited to the requested findings.
+- Keep narrow rechecks brief and limited to the requested findings and essential caveats.
+- For a full verdict, [review the entire current change](review.md) against the original goal. Check other callers or sequences that could break the promise. Reassess value if the target gained a related fix.
+- Before a full verdict, did different findings across rounds reveal underestimated scope? If so, or if fixes revisit a rule, failures shift downstream or tests repeatedly miss the outcome, [trace the paths](trace-behavior.md). Volunteer [one plain example](explain-review.md). Show which assumption the PR changed and how that explains related misses across rounds. Say why checks fell short, whether local fixes suffice and how to verify them.
 - Before claiming readiness or publishing an authorized verdict, [refresh the decision](review.md#refresh-the-decision). Even with an unchanged head, a moving target can change the integration result. Never transfer an approval to unreviewed code.
 
 ## Keep the acceptance criteria stable
 
 Even on “再看下”, settle prior blockers first. Contrast known author replies with verified changes and remaining checks. Never assume an unnamed reviewer is the user. Comparing versions needs no push history.
-
-When fixes revisit a rule, failures shift downstream or tests miss repeatedly, [trace the rule](trace-behavior.md). Offer [one plain example](explain-review.md) of the design, why fixes fell short, the smallest remedy if needed and how to test it. Skip the example for narrow checks or unrelated rounds.
 
 Check maintainer requests against replies and code. A verified explanation can settle a concern. Separate pending process requirements from code defects.
 

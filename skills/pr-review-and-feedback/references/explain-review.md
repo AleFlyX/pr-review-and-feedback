@@ -1,11 +1,11 @@
 # Explain a review in plain language
 
-Answer the question first. Keep a deferred review draft unwritten. For code, [trace the actual paths](trace-behavior.md) before explaining them. For a hypothetical or excerpt, stay within the supplied facts.
+Answer first. Leave deferred drafts unwritten. [Trace the code](trace-behavior.md) before explaining it. For hypotheticals or excerpts, stay within the supplied facts.
 
-- **Follow one example.** Start with the user's goal and a small input. Explain where the PR applies the rule and why, labeling inferred rationale. Show where expected and actual results diverge, who can act first and what persists. Anchor that step in code or observation. Use plain words before function names.
-- **Explain repeated changes.** Compare the same case across revisions. Distinguish fixes, earlier misses and regressions introduced by a patch or integration. Name any path you missed and what changed your view. Say when attribution is uncertain.
-- **Test a proposal.** Credit what it solves. Compare it with the smallest viable alternative on the same success, failure and failed retry. Who sees the error, who retries and who can still release the result? Compare costs, labeling estimates.
+- **Follow one case.** Start with the user's goal and a small input. Explain in plain words where the PR applies the rule and why, who can act first and what persists. Label inferred reasons. Anchor any divergence from expected behavior in code or observation.
+- **Revisit the scope.** Replay that case across revisions. Credit what each fix or test covered. If reviews missed a path, explain why and how it changes the verdict. Separate earlier misses from patch or integration regressions. Flag uncertain attribution.
+- **Judge the design.** Would a local fix cover the rule? Explain what to keep or change and why. If a viable alternative exists, compare costs and outcomes on success, failure and any failed retry. Who sees the error, retries or can still release the result? Label estimates.
 
-Give the smallest change needed, if any, and a concrete check covering both the failure and normal use.
+Recommend the smallest sufficient change, if any, and a concrete check for failure and normal use.
 
-Suppose only verified contacts may appear on a shared list. Ana passes and Bo's check times out. Filtering saved rows fixed the list after refresh. We missed the live view, which shows Bo during retries in both versions. Retrying might verify Bo, but a warning cannot undo exposure. Verify each contact before listing it. If Bo's retry fails, only Ana should ever appear, even after refresh.
+Only verified contacts may appear. Ana passes and Bo times out. One fix hid Bo on refresh, another in search. We checked only saved results, missing the live list that shows Bo during retries. Check each contact before showing it live. Waiting for both would delay Ana. Fail Bo's retry and confirm only Ana appears live, in search and after refresh.

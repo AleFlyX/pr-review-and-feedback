@@ -11,7 +11,7 @@
 | 问题 | 当前选择 | 依据 |
 | --- | --- | --- |
 | 哪些工具随包分发？ | 评审包保留 [GitHub 反馈采集](../skills/pr-review-and-feedback/scripts/fetch_feedback.py)。双向试合工具移至 [tools/compare_merges.py](../tools/compare_merges.py)。维护者包继续提供[快照比较](../skills/maintainer-triage/references/snapshot.md)，区分数据变化和可见性变化。 | [ADR 0001](adr/0001-review-tools.md) |
-| 何时主动讲解？ | 完整复审发现同一业务规则反复失守、问题转移到下游或测试反复漏检时，用一个例子说明设计、漏因、修法和验收。单看提交次数不触发。只问进度时答完即停。 | [复审](../skills/pr-review-and-feedback/references/re-review.md) |
+| 何时主动讲解？ | 完整复审时，同一规则反复修补、故障移到下游、测试反复漏检，或不同问题暴露出之前低估了影响面，就用一个业务例子讲清设计、漏因、是否应继续局部修补和验证方法。有实际替代方案再比较代价。轮数和计划内分批本身不触发。单项复查只补必要限定，进度答完即停。 | [复审](../skills/pr-review-and-feedback/references/re-review.md) |
 | 合并之后谁来处理？ | 撤销已过时的作者请求，按目标分支逐项核验。仍失败的转独立跟进，缺证据的保持待验。产品取舍交给人。仅在已授权的私有位置更新记录。 | [跟进约定](../skills/pr-review-and-feedback/references/follow-ups.md) |
 | 指南怎么加载？ | 入口按任务指向附页，保留按需读取。上轮 Luna 的 45 份答卷都没有另取附页，强制预载的收益还需拆开验证。 | [上轮三组盲测](changes.md#三组离线盲测) |
 

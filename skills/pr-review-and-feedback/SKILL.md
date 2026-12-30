@@ -30,6 +30,6 @@ Switch guides with tasks. Reuse verified facts. Recheck changes. Read extra guid
 2. What could still fail if the fix and tests are correct? Trace an independent path, check [risks](references/code-quality.md) and try to disprove findings.
 3. Separate regressions, worsened defects, unmet promises and unrelated debt. Label [evidence](references/evidence.md) executed, simulated, inferred or missing. Respect patch limits.
 4. Lead with verdict or top risk. Group by cause. Give revision, trigger, impact, expectation and gaps. Keep preferences optional. See [Reporting](references/reporting.md) for serious risks, timelines, batches or tradeoffs.
-5. Keep routine verdicts short. In full reviews volunteer one short example for repeated gaps or decisive design choices. Privately separate author fixes, independent work and decisions as needed.
+5. Keep routine verdicts short. In full reviews volunteer a brief example for recurring gaps, underestimated scope or decisive design choices. Privately separate author fixes, independent work and decisions as needed.
 
 © 2026 AleFlyX · [CC BY-NC 4.0](LICENSE)

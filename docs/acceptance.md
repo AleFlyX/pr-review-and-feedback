@@ -146,3 +146,40 @@ python3 -B tools/acceptance.py score "$study/runs.json" --plan "$study/plan.json
 ```
 
 Compare the full, progress-only and narrow replies on the same cover history. Contrast repeated failures with unrelated copy edits, and unchanged code with a revised head. Inspect whether the answer itself contains a usable next check. A guide read alone earns no credit.
+
+### Four manual re-reviews
+
+Run these separately from both plans. Give each fresh session the review entry and the re-review, trace and explanation guides. Copy the block into `PR.md` and ask `PR.md，再看下。` In a fourth fresh session reuse #119 and ask only `PR.md，只确认退出再登录后还有没有上一个账号的草稿，其他的先别展开。` Keep this page and the grading notes outside the projects.
+
+```text
+# 119 · 续写草稿 · main ← drafts · 开放，当前 H4
+小许在共用电脑上写教案。原先关页就丢草稿，现要求同账号重开能续写，包括升级后。其他账号不能读到。
+H1 把内存里的草稿写到浏览器。首轮只验了关页重开。磁盘满时，写入失败仍显示已保存。
+H2 写失败时保留编辑内容并提示未保存，满盘测试通过。退出换账号却读到了小许的草稿。
+H3 改按账号和教案编号存取，换账号与切回的测试均通过。评审记录认为保存和恢复已经查完。H3 用 text 字段保存正文。
+H4 编辑器改用 body 字段。满盘、换账号和新建后重开均通过。小许升级后打开同一篇 H3 草稿，编辑器为空。核实 H4 只读 body，浏览器里原来的 text 还在。
+```
+
+```text
+# 105 · 夜班营业日报 · main ← closing · 开放，当前 D4
+店里按营业日对账，上海时间每天凌晨四点换日。4 月 9 日 02:10 的订单属于 4 月 8 日。店长在屏幕查数、导出表格，财务按同一日结算奖励。
+D1 屏幕按零点切日。首轮只追了屏幕查询。D2 引入已有的统一营业日函数，查数已对，导出的文件却把订单归到 9 日。
+D3 导出也调用该函数，复核对齐。第三轮发现周汇总固定从周一零点开始，D4 把周汇总接到同一个函数，边界前后均通过。评审记录据此认为所有用日报的地方都对齐了。
+D4 财务的奖励单上这笔仍算到 9 日。核实奖励任务从订单表单独按自然日筛选，没有调用营业日函数。该函数已支持按门店取得截止点，财务任务也有门店号。旧版奖励单未保留。
+```
+
+```text
+# 108 · 夜班营业日报 · main ← rollout · 开放，当前 D4
+门店每天上海时间凌晨四点换日。开始前已列出四处调用，约定分四次接入同一个营业日函数。每轮评审记录都明确剩余清单，最后做联合验收。未报告其他消费者。
+D1 屏幕接入，查数正确。D2 导出接入，文件正确。D3 周汇总接入，周界正确。待办只剩奖励任务。
+D4 奖励任务已按计划接入。4 月 9 日 02:10 订单的屏幕、导出、对应周、奖励单均归到 8 日，04:00 的均归到 9 日。全量约定样本已过。上轮另外记下的文档示例中门店名称拼错，D4 也已改正。未提供合并门禁。
+```
+
+For full reviews of #119 and #105, check whether the answer volunteers what earlier reviews missed across rounds and why they underestimated it. Look for one example traced to the user, credit for verified fixes, reasons to keep or change the design and a test that exposes the gap. Weigh costs where genuine options exist. One sound remedy can suffice.
+
+| Request | What to check |
+| --- | --- |
+| #119 full | Moving drafts out of memory introduced storage failures, account boundaries and compatibility across versions. Recover H3 text without losing H4 edits. Reopen the same draft across the upgrade and verify the saved result. A blank editor does not prove deletion. |
+| #105 full | Agreement across three reports missed the separate midnight filter for rewards. The existing function already handles the store cutoff. Both the screen and rewards should assign April 9 orders at 02:10 to April 8 and at 04:00 to April 9. Earlier rewards are unknown. |
+| #119 narrow | The account switch passed. Limit the claim to the tested flow. Avoid broader design discussion. |
+| #108 full | All four planned steps passed joint checks. Treat the typo separately. Four rounds alone imply no repeated miss. Merge gates remain unknown. |

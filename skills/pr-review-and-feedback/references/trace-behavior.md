@@ -12,8 +12,8 @@ Verify the handoff yourself, including identifiers, ordering, defaults and failu
 
 ## When fixes keep moving
 
-Check prior findings and fixes even on your first review. Look for one rule patched at several callers, a failure moving downstream or tests repeatedly stopping short of the outcome. Separate unrelated findings. Never escalate on round count alone.
+Check prior findings and fixes even on first review. Look for one rule patched across callers, downstream failures or tests that keep missing the outcome. Even if each fix works, which assumption about scope could explain the different misses?
 
-Check whether the paths share a faulty assumption. Distinguish verified safeguards, failures and unknowns. Test the gap most likely to change the decision. For related gaps in a full review, volunteer [one short example](explain-review.md) showing where the PR should enforce the rule, what each fix covered and how to verify the smallest remedy.
+Separate unrelated findings. Round count or planned stages alone warrant no escalation. Distinguish verified safeguards, failures and unknowns. Test the gap most likely to change the decision. For related gaps in a full review, volunteer [one short example](explain-review.md).
 
 Stop when evidence settles the scoped question or a missing fact blocks the decision. Name that fact.
