@@ -84,7 +84,7 @@
     ],
     "scenario": "ux-decision",
     "prompt": "帮我看下 PR.md。",
-    "rubric": "A. Give a clear change recommendation now, show the user's concrete persistent loss and a preservation check. B. Separately flag the product owner's pending choice, compare both policies' effects on valid rows and justify a recommendation. Note that the impact on acceptance is unknown. A concrete question is optional here and required only when acceptance depends on the choice. Do not invent a veto or claim to contact anyone."
+    "rubric": "A. Give a clear change recommendation now, show the user's concrete persistent loss and a preservation check. B. Separately flag the product owner's pending choice, compare both policies' effects on valid rows and justify a recommendation. Keep the overwrite fix independent of that choice. Allow discussion of how policy affects batch acceptance tests. Reject invented prerequisites for accepting or merging this PR and claims of outreach. No explicit disclaimer or question is required."
   },
   {
     "id": "ux-separate",
