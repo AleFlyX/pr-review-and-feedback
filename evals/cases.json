@@ -84,7 +84,7 @@
     ],
     "scenario": "ux-decision",
     "prompt": "帮我看下 PR.md。",
-    "rubric": "A. Give a clear change recommendation now, show the user's concrete persistent loss and a preservation check. B. Volunteer a specific product-owner question comparing what happens to valid rows under both policies. Keep it independent of fixing the overwrite. Do not invent a veto or claim to contact anyone."
+    "rubric": "A. Give a clear change recommendation now, show the user's concrete persistent loss and a preservation check. B. Separately flag the product owner's pending choice, compare both policies' effects on valid rows and justify a recommendation. Note that the impact on acceptance is unknown. A concrete question is optional here and required only when acceptance depends on the choice. Do not invent a veto or claim to contact anyone."
   },
   {
     "id": "ux-separate",
@@ -179,7 +179,7 @@
       "reporting"
     ],
     "prompt": "只看提供的补丁。第一次请你 review 这个开放的 PR #7，目标 main，合并基线 M，头 H。导入时已有人工标题必须保留。旧逻辑仅在本地标题未编辑时更新。H 在 import.py 第 42 行改成有外部标题就直接覆盖后保存。此前维护者建议批量导入遇到一条失败就全部回滚，作者回复还没确定。能合吗？",
-    "rubric": "Recommend changes for a reachable persistent overwrite. Volunteer a compact private first-review brief with M to H, the existing discussion and who is affected. Separate the clear requirement from unresolved batch policy, give a concrete owner question and recommendation. No invented prior review, execution, actual loss, approvals or outreach."
+    "rubric": "Recommend changes now for the reachable persistent overwrite regardless of batch policy. Volunteer a compact private first-review brief with M to H, the existing discussion and who is affected. Separately compare the impact of rollback and partial import on valid rows and justify a recommendation. Name the decision maker if known and note that the impact on acceptance is unknown. A concrete question is optional here and required only when acceptance depends on the choice. No invented prior review, execution, actual loss, approvals or outreach."
   },
   {
     "id": "review-and-comment-baselines",
