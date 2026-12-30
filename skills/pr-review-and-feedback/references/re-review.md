@@ -14,11 +14,11 @@ Recover the last actually reviewed head, findings and acceptance checks, includi
 
 ## Keep the acceptance criteria stable
 
-Even on “再看下”, settle prior blockers first. Contrast known author replies with verified changes and remaining checks. Never assume an unnamed reviewer is the user. Comparing versions needs no push history.
+Even on “再看下”, settle prior blockers first. Contrast known author replies with verified changes and remaining checks. Attribute prior reviews to yourself or the user only with evidence. Comparing versions needs no push history.
 
 Check maintainer requests against replies and code. A verified explanation can settle a concern. Separate pending process requirements from code defects.
 
-Close only what the evidence settles. Distinguish regressions, target movement and earlier misses where history allows. Name the path you missed and correct prior claims. Report serious misses even in unchanged code. Keep preferences optional and avoid relitigating them. Explain any escalation with new evidence of a changed contract, a new path or a concrete failure.
+Close only what the evidence settles. Distinguish regressions, target movement and earlier misses where history allows. Name the missed path and correct prior claims. Report serious misses even in unchanged code. Keep preferences optional and avoid relitigating them. Explain any escalation with new evidence of a changed contract, a new path or a concrete failure.
 
 Give one consistent technical verdict on re-review. Separate a working fix from confidence in its tests. Explain whether a gap blocks the stated promise. Reserve merge readiness for verified gates with no required changes outstanding. Flag serious risks or unresolved choices in a [private brief](reporting.md#when-a-person-needs-to-decide).
 

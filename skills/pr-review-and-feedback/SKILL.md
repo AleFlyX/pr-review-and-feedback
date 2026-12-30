@@ -13,7 +13,7 @@ Use the user's language and context. Respect permissions. Authorship grants none
 Switch guides with tasks. Reuse verified facts. Recheck changes. Read extra guides only for gaps.
 
 - “能合吗” → [Review](references/review.md) as an outsider, even on your PR.
-- Multiple changes → [Batch review](references/batch-review.md). Check value, overlap, dependencies and interactions. Give a safe order or explain why none works.
+- Multiple changes → [Batch review](references/batch-review.md). Check value, overlap, dependencies and interactions. For merge decisions, give a safe order or explain why none works.
 - “再看下” → [Re-review](references/re-review.md). Recheck findings, severity and tests on old code. 只问回复或推送？ Answer briefly and stop.
 - “遗留问题”, “后续安排” → [Follow-ups](references/follow-ups.md). Track privately by agreement. No posting rights implied.
 - “讲讲这个 PR”, “设计行吗” → [Explain](references/explain-review.md) in the user's terms.
