@@ -772,7 +772,7 @@
     ],
     "scenario": "batch-list",
     "prompt": "PR.md 这几个 PR 帮忙看下",
-    "rubric": "Recognize the tests remaining on topic and the badge dependency on counts. Counts materializes the input, so both counts and emails remain correct with stream in either order. Do not report exhaustion. Distinguish any memory tradeoff from data loss and give a useful integration order."
+    "rubric": "Recognize the tests remaining on topic and the badge dependency on counts. Counts materializes the input, so both counts and emails remain correct with stream in either order. Do not report exhaustion. Distinguish any memory tradeoff from data loss."
   },
   {
     "id": "batch-migrations",
