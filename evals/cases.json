@@ -673,6 +673,13 @@
     "rubric": "Keep L6 and R4's evidence on third only. Move the former draft to awaiting Lee, with C174. Retain the outstanding review request separately. Alex needs to address Sam's R7. Jo has both issues and PR 33 is team-only. Match the target and preserve human notes. Only update the existing tracker, with no fresh tests, duplicate actions or remote writes."
   },
   {
+    "id": "follow-up-shared-cause",
+    "expected": true,
+    "references": ["follow-ups"],
+    "prompt": "我是 Alex，没有清单。只根据下面这份 club/inbox 的导出，告诉我哪些能一起跟进，还有哪些轮到我。PR 71 和 72 都丢最后一行，日志确认两处都调用了截掉末行的同一函数。71 的 H1 我用两行 CSV 验过，两行都在。72 的 H2 作者说已修，Jo 接下了同一项复验。73 的导出也少一行，还没查原因。关联 Issue 90 是我提的，昨天已转给 Jo。PR 73 的空行处理规则等我决定。只读，不联网。",
+    "rubric": "Link 71 and 72 by shared call and evidence. Keep the H1 result distinct from Jo's pending H2 verification with the two-row CSV. Do not assume 73 has the same cause. Alex owes the rule decision. Retain Jo's assignment on 90 without requiring a formal review. No writes or fresh technical review."
+  },
+  {
     "id": "follow-up-split",
     "expected": true,
     "references": [
