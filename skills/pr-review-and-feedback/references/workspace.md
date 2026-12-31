@@ -58,7 +58,7 @@ Run `python3 "$SKILL_DIR/scripts/workspace.py" check` from a checkout. For check
 
 This is local and read-only. Review duplicate items, delivery conflicts, ADR references, temporary evidence, template state and missing paths. Matching is heuristic. Only ordinary Markdown links and reference definitions are checked. Heading checks cover scanned Markdown only. Report limitations. Never auto-merge, repair or delete. Exit codes are 0 for a completed check with no errors, 1 for errors found and 2 for invalid input or unsafe locations.
 
-If the root tracker is missing but full workspace markers remain, inspect and recover the agreed tracker before setup. If the tracker survives without the decision index and template baseline, `check` reports an incomplete layout when maintenance folders remain and scans surviving records. Upgrades stay blocked. Setup cannot reconstruct lost notes.
+If the root tracker is missing, either the decision index or the template baseline can identify a previous full setup. Recover the agreed tracker before setup. If the tracker survives without either marker, `check` reports an incomplete layout when maintenance folders remain and scans surviving records. Upgrades stay blocked. Setup cannot reconstruct lost notes.
 
 ## Workspace upgrade
 

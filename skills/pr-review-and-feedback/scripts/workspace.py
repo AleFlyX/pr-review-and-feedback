@@ -233,6 +233,11 @@ def adopt_workspace(args, clone, existing, home):
     print(f"Reused {root / TRACKER}. Existing records and instructions preserved.")
 
 
+def layout_markers(notes):
+    """Startup and inspection must recognize the same evidence of full setup."""
+    return notes / "decisions/README.md", notes / "templates" / MANIFEST
+
+
 def surviving_records(root):
     """Look for full workspace markers without following unrelated checkouts."""
     def local_directory(path):
@@ -242,9 +247,9 @@ def surviving_records(root):
     notes = root / "maintenance"
     if not local_directory(notes):
         return False
-    templates = notes / "templates"
-    return ((local_directory(templates) and present(templates / MANIFEST))
-            or all(local_directory(notes / name) for name in ("prs", "issues", "decisions")))
+    if any(local_directory(path.parent) and present(path) for path in layout_markers(notes)):
+        return True
+    return all(local_directory(notes / name) for name in ("prs", "issues", "decisions"))
 
 
 def start(args):
@@ -355,11 +360,11 @@ def inspect_workspace(args, clone, existing, home):
     if root == parent:
         verify_destinations(root, ("maintenance/templates", "maintenance/decisions"))
         notes = root / "maintenance"
-        index = notes / "decisions/README.md"
+        index, baseline = layout_markers(notes)
         guard(index)
         # Surviving archives warrant inspection even after a partial restore.
         # Directory names alone cannot authorize template writes.
-        if not present(index) and not present(folder / MANIFEST):
+        if not present(index) and not present(baseline):
             incomplete = any(present(notes / name) for name in (
                 "prs", "issues", "decisions", "reports", "topics", "templates"
             ))

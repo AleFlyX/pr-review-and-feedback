@@ -427,6 +427,29 @@ class ReviewWorkspaceTest(unittest.TestCase):
         self.assertIn("broken-link", {r["code"] for r in rows})
         self.assertFalse(self.notes.exists())
 
+    def test_partial_restore_with_only_decision_index_and_prs_blocks_setup(self):
+        self.run_helper(*self.adopt())
+        notes = self.root / "maintenance"
+        page = notes / "prs/71/README.md"
+        page.parent.mkdir()
+        page.write_text("Pending check at H2")
+        tracker = self.root / "PR-FOLLOWUPS.md"
+        tracker.rename(self.root / "saved-tracker")
+        for name in ("templates", "issues", "reports", "topics"):
+            (notes / name).rename(self.root / ("saved-" + name))
+        before = self.files()
+        self.run_helper(*INIT, cwd=self.linked, success=False)
+        self.assertIn(str(tracker), self.run_helper("startup", cwd=self.repo))
+        self.assertEqual(before, self.files())
+
+    def test_unrelated_decisions_checkout_is_not_a_workspace_marker(self):
+        other = self.root / "maintenance/decisions"
+        subprocess.run(["git", "init", "-q", other], env=fixture_env(), check=True)
+        (other / "README.md").write_text("Independent repository")
+        self.run_helper(*INIT, cwd=self.linked)
+        self.assertTrue(self.tracker.is_file())
+        self.assertEqual((other / "README.md").read_text(), "Independent repository")
+
     @unittest.skipUnless(os.name == "posix", "POSIX rename API")
     def test_unsupported_atomic_api_before_init_writes(self):
         root = self.root / "private"
