@@ -58,6 +58,8 @@ Run `python3 "$SKILL_DIR/scripts/workspace.py" check` from a checkout. For check
 
 This is local and read-only. Review duplicate items, delivery conflicts, ADR references, temporary evidence, template state and missing paths. Matching is heuristic. Only ordinary Markdown links and reference definitions are checked. Heading checks cover scanned Markdown only. Report limitations. Never auto-merge, repair or delete. Exit codes are 0 for a completed check with no errors, 1 for errors found and 2 for invalid input or unsafe locations.
 
+If the root tracker is missing but full workspace markers remain, inspect and recover the agreed tracker before setup. If the tracker survives without the decision index and template baseline, `check` reports an incomplete layout when maintenance folders remain and scans surviving records. Upgrades stay blocked. Setup cannot reconstruct lost notes.
+
 ## Workspace upgrade
 
 Run `python3 "$SKILL_DIR/scripts/workspace.py" upgrade --target github.com/org/project --user alex` with the verified target and maintainer to preview local diffs. Use `--only pr.md` (repeatable) to narrow the preview or materialize a built-in light template. Present relevant differences privately. With authorization, repeat the same command adding `--apply PREVIEW` with the returned token. The preview binds the tracker identity and template inputs. If identity changes, stop and verify the workspace before a new preview. JSON output is available with `--json`.

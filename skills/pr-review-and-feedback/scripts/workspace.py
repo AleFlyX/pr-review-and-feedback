@@ -11,7 +11,7 @@ import sys
 
 TRACKER = "PR-FOLLOWUPS.md"
 sys.dont_write_bytecode = True
-from workspace_templates import defaults, plan_upgrade, require_atomic_install, upgrade
+from workspace_templates import MANIFEST, defaults, plan_upgrade, require_atomic_install, upgrade
 from workspace_check import check
 FULL_DIRS = (
     "maintenance/prs", "maintenance/issues/drafts", "maintenance/topics",
@@ -233,11 +233,32 @@ def adopt_workspace(args, clone, existing, home):
     print(f"Reused {root / TRACKER}. Existing records and instructions preserved.")
 
 
+def surviving_records(root):
+    """Look for full workspace markers without following unrelated checkouts."""
+    def local_directory(path):
+        return (present(path) and not path.is_symlink() and path.is_dir()
+                and not present(path / ".git"))
+
+    notes = root / "maintenance"
+    if not local_directory(notes):
+        return False
+    templates = notes / "templates"
+    return ((local_directory(templates) and present(templates / MANIFEST))
+            or all(local_directory(notes / name) for name in ("prs", "issues", "decisions")))
+
+
 def start(args):
     home, skip, legacy = locations()
     clone = home.parent.parent
     tracker = home / TRACKER
     existing = [p for p in legacy if present(p)]
+    root_tracker = clone.parent / TRACKER
+    if root_tracker not in existing and surviving_records(clone.parent):
+        message = f"Check existing review records and recover missing {root_tracker} before setup"
+        if args.action in ("startup", "status"):
+            print(message)
+            return
+        raise ValueError(message)
     if present(home) and (home.is_symlink() or present(home / ".git")):
         raise ValueError(f"Check the private workspace outside Git checkouts: {home}")
     if args.action in ("init", "adopt", "check", "upgrade"):
@@ -329,11 +350,20 @@ def inspect_workspace(args, clone, existing, home):
     require_identity = args.action == "upgrade" or bool(args.target or args.user)
     identity = tracker_identity(root / TRACKER, args, required=require_identity, full=root == parent)
     folder = root / ("templates" if light else "maintenance/templates")
+    tracker_only = standalone
+    incomplete = False
     if root == parent:
         verify_destinations(root, ("maintenance/templates", "maintenance/decisions"))
-    tracker_only = standalone or not light and not (
-        folder.is_dir() or (root / "maintenance/decisions/README.md").is_file()
-    )
+        notes = root / "maintenance"
+        index = notes / "decisions/README.md"
+        guard(index)
+        # Surviving archives warrant inspection even after a partial restore.
+        # Directory names alone cannot authorize template writes.
+        if not present(index) and not present(folder / MANIFEST):
+            incomplete = any(present(notes / name) for name in (
+                "prs", "issues", "decisions", "reports", "topics", "templates"
+            ))
+            tracker_only = not incomplete
     directories = ("prs", "issues") if light else FULL_DIRS
     if tracker_only:
         directories = ()
@@ -344,6 +374,10 @@ def inspect_workspace(args, clone, existing, home):
         if tracker_only:
             results.append(dict(severity="info", code="tracker-only", path=TRACKER,
                                 line=0, message="Checking the standalone tracker only"))
+        if incomplete:
+            results.append(dict(severity="error", code="incomplete-layout", path="maintenance",
+                                line=0, message="Missing decision index and template baseline. "
+                                "Checking surviving records. Verify the layout before upgrading."))
         for name in directories:
             path = root / name
             if path.is_symlink() or path.resolve() != path or not path.is_dir():
@@ -381,6 +415,8 @@ def inspect_workspace(args, clone, existing, home):
 
     if tracker_only:
         raise ValueError("Tracker only. Use startup to agree a layout first.")
+    if incomplete:
+        raise ValueError("Unconfirmed layout. Check and verify existing records before upgrading.")
     plan = plan_upgrade(folder, only=args.only, light=light, identity=identity)
     preview = plan.token
     rows = plan.apply(args.apply) if args.apply is not None else plan.rows

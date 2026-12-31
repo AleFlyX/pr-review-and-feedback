@@ -384,6 +384,49 @@ class ReviewWorkspaceTest(unittest.TestCase):
         self.run_helper("upgrade", success=False)
         self.assertEqual(before, self.files())
 
+    def test_partial_restore_checks_surviving_archives_before_upgrade(self):
+        self.run_helper(*self.adopt())
+        notes = self.root / "maintenance"
+        page = notes / "prs/73/README.md"
+        page.parent.mkdir()
+        page.write_text("[prior review](reviews/01.md)")
+        (notes / "templates").rename(self.root / "saved-templates")
+        index = notes / "decisions/README.md"
+        index.rename(self.root / "saved-index")
+        before = self.files()
+        rows = json.loads(self.run_helper("check", "--json", cwd=self.linked, success=False))
+        self.assertIn("incomplete-layout", {r["code"] for r in rows})
+        self.assertIn(("broken-link", "maintenance/prs/73/README.md"),
+                      {(r["code"], r["path"]) for r in rows})
+        self.run_helper("upgrade", "--only", "pr.md", success=False)
+        self.assertEqual(before, self.files())
+        (self.root / "saved-index").rename(index)
+        draft = self.run_helper("upgrade", "--only", "pr.md", "--json")
+        self.assertEqual(json.loads(draft)["templates"][0]["status"], "missing")
+
+    def test_empty_template_folder_is_not_a_full_workspace(self):
+        self.adopt()
+        (self.root / "maintenance/templates").mkdir(parents=True)
+        before = self.files()
+        self.run_helper("upgrade", "--only", "pr.md", success=False)
+        self.assertEqual(before, self.files())
+
+    def test_missing_root_tracker_does_not_start_a_second_workspace(self):
+        self.run_helper(*self.adopt())
+        page = self.root / "maintenance/prs/73/README.md"
+        page.parent.mkdir()
+        page.write_text("[evidence](missing.md)")
+        tracker = self.root / "PR-FOLLOWUPS.md"
+        saved = tracker.rename(self.root / "saved-tracker")
+        before = self.files()
+        self.run_helper(*INIT, cwd=self.linked, success=False)
+        self.assertIn(str(tracker), self.run_helper("startup"))
+        self.assertEqual(before, self.files())
+        saved.rename(tracker)
+        rows = json.loads(self.run_helper("check", "--json", cwd=self.linked))
+        self.assertIn("broken-link", {r["code"] for r in rows})
+        self.assertFalse(self.notes.exists())
+
     @unittest.skipUnless(os.name == "posix", "POSIX rename API")
     def test_unsupported_atomic_api_before_init_writes(self):
         root = self.root / "private"
