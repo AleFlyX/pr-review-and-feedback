@@ -1,0 +1,389 @@
+import json
+import os
+import signal
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+if __package__:
+    from .fixture_git import fixture_env, fixture_git
+else:
+    from fixture_git import fixture_env, fixture_git
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/pr-review-and-feedback/scripts/workspace.py"
+INIT = ("init", "--target", "github.com/example/project", "--user", "alex")
+
+
+class ReviewWorkspaceTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.repo = self.root / "example project"
+        subprocess.run(["git", "init", "-q", self.repo], env=fixture_env(), check=True)
+        fixture_git(self.repo, "-c", "user.name=test", "-c", "user.email=test@example.org",
+                    "commit", "-qm", "start", "--allow-empty")
+        self.linked = self.root / "linked"
+        fixture_git(self.repo, "worktree", "add", "-q", "--detach", str(self.linked))
+        self.common = self.repo / ".git"
+        self.notes = self.common / "review-workspace"
+        self.tracker = self.notes / "PR-FOLLOWUPS.md"
+
+    def run_helper(self, *args, cwd=None, success=True, **env):
+        result = subprocess.run(
+            [sys.executable, "-B", SCRIPT, *args], cwd=cwd or self.repo,
+            capture_output=True, text=True, env=fixture_env(**env),
+        )
+        self.assertEqual(result.returncode == 0, success, result)
+        return result.stdout
+
+    def files(self):
+        return {p.relative_to(self.root): p.read_bytes() if p.is_file() else None
+                for p in self.root.rglob("*")}
+
+    def test_preview_does_not_write_and_mute_is_explicit(self):
+        before = self.files()
+        self.assertIn(str(self.tracker), self.run_helper("status", cwd=self.linked))
+        self.assertEqual(self.files(), before)
+        self.run_helper("mute", cwd=self.linked)
+        marker = self.common / "review-workspace.skip"
+        self.assertEqual(self.files(), {**before, marker.relative_to(self.root): b""})
+        self.assertIn(str(marker), self.run_helper("status"))
+        self.run_helper("mute")
+        self.assertFalse(self.notes.exists())
+        self.run_helper(*INIT)
+        self.assertIn(str(self.tracker), self.run_helper("status"))
+
+    def test_shared_across_worktrees_outlives_checkout_and_preserves_notes(self):
+        before = self.files()
+        self.run_helper(*INIT, cwd=self.linked, GIT_DIR=str(self.root / "other"))
+        self.assertEqual(set(self.files()) - set(before), {
+            p.relative_to(self.root) for p in
+            (self.notes, self.tracker, self.notes / "prs", self.notes / "issues")
+        })
+        self.assertIn("github.com/example/project", self.tracker.read_text())
+        self.assertIn("@alex", self.tracker.read_text())
+        self.tracker.write_text("human notes", encoding="utf-8")
+        fixture_git(self.repo, "worktree", "remove", str(self.linked))
+        before = self.files()
+        self.run_helper(*INIT)
+        self.assertEqual(self.files(), before)
+        fixture_git(self.repo, "add", "-A")
+        self.assertEqual(fixture_git(self.repo, "diff", "--cached", "--name-only"), b"")
+
+    def test_detect_existing_tracker_in_main_or_legacy_metadata(self):
+        old = next((self.common / "worktrees").iterdir())
+        for location in (self.common, self.repo, old):
+            with self.subTest(location=location):
+                tracker = location / "PR-FOLLOWUPS.md"
+                tracker.write_text("private", encoding="utf-8")
+                before = self.files()
+                self.assertIn(str(tracker), self.run_helper("status", cwd=self.linked))
+                self.run_helper(*INIT, cwd=self.linked, success=False)
+                self.assertEqual(self.files(), before)
+                tracker.unlink()
+
+    def test_main_finds_ignored_tracker_in_another_linked_tree(self):
+        existing = self.linked / "PR-FOLLOWUPS.md"
+        (self.common / "info/exclude").write_text("/PR-FOLLOWUPS.md\n")
+        existing.write_text("keep my note")
+        before = self.files()
+        self.assertIn(str(existing), self.run_helper("startup"))
+        self.run_helper(*INIT, success=False)
+        self.assertEqual(before, self.files())
+
+    def test_no_write_on_ambiguous_directory_or_invalid_context(self):
+        self.run_helper(*INIT, cwd=self.root, success=False)
+        self.run_helper(*INIT[:-1], "a\nb", success=False)
+        self.notes.mkdir()
+        before = self.files()
+        self.run_helper(*INIT, success=False)
+        self.assertEqual(self.files(), before)
+
+    def test_redirected_git_file_cannot_initialize_a_different_clone(self):
+        other = self.root / "unexpected"
+        other.mkdir()
+        (other / ".git").write_text(f"gitdir: {self.common}\n", encoding="utf-8")
+        self.run_helper(*INIT, cwd=other, success=False)
+        self.assertFalse(self.notes.exists())
+
+    def test_full_layout_shared_from_linked_checkout(self):
+        root = self.root / "private workspace"
+        root.mkdir()
+        repo = root / "project"
+        subprocess.run(["git", "clone", "-q", "--local", self.repo, repo],
+                       env=fixture_env(), check=True)
+        linked = self.root / "second checkout"
+        fixture_git(repo, "worktree", "add", "-q", "--detach", str(linked))
+        before = self.files()
+        self.assertIn(str(root), self.run_helper("status", cwd=linked))
+        self.assertEqual(self.files(), before)
+        full = (*INIT, "--layout", "full", "--root", str(root))
+        self.run_helper(*full, cwd=linked)
+        tracker = root / "PR-FOLLOWUPS.md"
+        self.assertIn("@alex", tracker.read_text())
+        self.assertIn(str(tracker), self.run_helper("status", cwd=repo))
+        self.assertTrue((root / "AGENTS.md").is_file())
+        records = root / "maintenance"
+        self.assertTrue((records / "decisions/README.md").is_file())
+        self.assertEqual((records / "templates/adr.md").read_bytes(),
+                         (SCRIPT.parents[1] / "assets/templates/adr.md").read_bytes())
+        for folder in ("prs", "issues/drafts", "topics", "decisions/adr", "reports"):
+            self.assertEqual(list((records / folder).iterdir()), [])
+        for folder in ("worktrees/review", "worktrees/development", "worktrees/integration",
+                       ".cache/github/issues", ".cache/github/pulls", ".dtmp/logs",
+                       ".dtmp/builds", ".dtmp/environments", ".dtmp/scratch"):
+            self.assertEqual(list((root / folder).iterdir()), [])
+        self.assertEqual(fixture_git(repo, "status", "--porcelain"), b"")
+        tracker.write_text("human note")
+        before = self.files()
+        self.run_helper(*full, cwd=repo, success=False)
+        self.run_helper(*INIT, cwd=linked, success=False)
+        self.assertEqual(self.files(), before)
+
+    def test_full_requires_dedicated_confirmed_parent(self):
+        (self.root / "AGENTS.md").write_text("personal instructions")
+        before = self.files()
+        for extra in ([], ["--root", str(self.repo)], ["--root", str(self.root)]):
+            self.run_helper(*INIT, "--layout", "full", *extra, success=False)
+        self.assertEqual(self.files(), before)
+
+    def test_full_clone_named_maintenance_cannot_collect_private_records(self):
+        root = self.root / "dedicated"
+        root.mkdir()
+        clone = root / "maintenance"
+        subprocess.run(["git", "init", "-q", clone], check=True, env=fixture_env())
+        before = self.files()
+        self.assertIn("Full unavailable", self.run_helper("startup", cwd=clone))
+        self.run_helper(*INIT, "--layout", "full", "--root", str(root), cwd=clone,
+                        success=False)
+        self.assertEqual(self.files(), before)
+        self.assertFalse(fixture_git(clone, "add", "-A", "--dry-run"))
+
+    def test_full_rejects_clean_parent_inside_an_outer_checkout(self):
+        root = self.repo / "nested"
+        root.mkdir()
+        inner = root / "inner"
+        subprocess.run(["git", "init", "-q", inner], env=fixture_env(), check=True)
+        before = self.files()
+        self.run_helper(*INIT, "--layout", "full", "--root", str(root),
+                        cwd=inner, success=False)
+        self.assertEqual(self.files(), before)
+
+    def test_parent_tracker_blocks_duplicate_in_linked_checkout(self):
+        existing = self.root / "PR-FOLLOWUPS.md"
+        existing.write_text("private")
+        before = self.files()
+        self.assertIn(str(existing), self.run_helper("status", cwd=self.linked))
+        self.run_helper(*INIT, cwd=self.linked, success=False)
+        self.assertEqual(self.files(), before)
+
+    def test_never_populate_a_redirected_workspace(self):
+        destination = self.root / "elsewhere"
+        destination.mkdir()
+        try:
+            self.notes.symlink_to(destination, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(str(exc))
+        self.run_helper(*INIT, success=False)
+        self.assertEqual(list(destination.iterdir()), [])
+
+    def adopt(self):
+        (self.root / "AGENTS.md").write_text("private workflow")
+        (self.root / "PR-FOLLOWUPS.md").write_text(
+            "[alex](https://github.com/alex) [project](https://github.com/example/project)")
+        (self.root / ".dtmp").mkdir()
+        (self.root / ".dtmp/report.md").write_text("old review")
+        return ("adopt", *INIT[1:], "--root", str(self.root))
+
+    def test_adoption_is_additive_and_repeatable(self):
+        args = self.adopt()
+        before = self.files()
+        self.run_helper("startup", cwd=self.linked)
+        self.assertEqual(before, self.files())
+        self.run_helper(*args, cwd=self.linked)
+        full = self.files()
+        for path, data in before.items():
+            self.assertEqual(data, full[path])
+        self.assertEqual(len(list((self.root / "maintenance/templates").glob("*.md"))), 9)
+        self.run_helper(*args)
+        self.assertEqual(self.run_helper("check", "--json", cwd=self.linked).strip(), "[]")
+        self.assertEqual(full, self.files())
+
+    def test_no_adoption_on_wrong_account_or_redirect(self):
+        args = self.adopt()
+        wrong = tuple("steve" if s == "alex" else s for s in args)
+        before = self.files()
+        self.run_helper(*wrong, success=False)
+        self.assertEqual(before, self.files())
+        (self.root / "maintenance").symlink_to(self.repo, target_is_directory=True)
+        self.run_helper(*args, success=False)
+        self.assertFalse((self.repo / "issues").exists())
+
+    def test_owner_and_reviewers_cannot_substitute_for_tracker_identity(self):
+        args = ("adopt", "--root", str(self.root), "--target", "github.com/alex/project",
+                "--user", "alex")
+        tracker = self.root / "PR-FOLLOWUPS.md"
+        for heading in ("`github.com/alex/project` · @steve",
+                        "[alex](https://github.com/steve) [p](https://github.com/alex/project)",
+                        "`github.com/alex/project-2` · @alex", "Legacy personal notes"):
+            tracker.write_text(f"# PR follow-ups\n\n{heading}\n\nReviewed by alex")
+            before = self.files()
+            self.run_helper(*args, success=False)
+            self.assertEqual(before, self.files())
+        tracker.write_text("# PR follow-ups\n\n`github.com/alex/project` · @alex\n")
+        self.run_helper(*args)
+
+    def test_nested_checkout_blocks_adoption_check_and_upgrade_before_writes(self):
+        adopt = self.adopt()
+        for name in ("maintenance", "maintenance/templates"):
+            root = self.root / name
+            root.mkdir(exist_ok=True)
+            with self.subTest(path=name):
+                mark = root / ".git"
+                mark.write_text("gitdir: elsewhere\n")
+                before = self.files()
+                for cmd in (adopt, ("check",), ("upgrade", "--only", "issue.md")):
+                    self.run_helper(*cmd, success=False)
+                self.assertEqual(before, self.files())
+                mark.unlink()
+
+    def test_registered_review_slot_remains_usable(self):
+        self.run_helper(*self.adopt())
+        slot = self.root / "worktrees/review"
+        fixture_git(self.repo, "worktree", "add", "-q", "--detach", str(slot))
+        before = self.files()
+        for cwd in (self.repo, slot):
+            self.assertEqual(json.loads(self.run_helper("check", "--json", cwd=cwd)), [])
+            preview = self.run_helper("upgrade", "--only", "pr.md", "--json", cwd=cwd)
+            self.assertEqual(json.loads(preview)["templates"][0]["status"], "current")
+        self.assertEqual(before, self.files())
+
+    def test_standalone_tracker_does_not_enable_upgrades(self):
+        self.adopt()
+        (self.root / "maintenance").mkdir()
+        before = self.files()
+        rows = json.loads(self.run_helper("check", "--json"))
+        self.assertEqual([r["code"] for r in rows], ["tracker-only"])
+        self.run_helper("upgrade", success=False)
+        self.assertEqual(before, self.files())
+
+    def test_single_common_tracker_remains_read_only_across_worktrees(self):
+        (self.common / "PR-FOLLOWUPS.md").write_text("# Private review")
+        before = self.files()
+        rows = json.loads(self.run_helper("check", "--json", cwd=self.linked))
+        self.assertEqual([r["code"] for r in rows], ["tracker-only"])
+        self.run_helper("upgrade", success=False)
+        self.assertEqual(before, self.files())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX rename API")
+    def test_unsupported_atomic_api_before_init_writes(self):
+        root = self.root / "private"
+        repo = root / "clone"
+        subprocess.run(["git", "init", "-q", repo], check=True, env=fixture_env())
+        before = self.files()
+        driver = """
+import sys, ctypes
+sys.path.insert(0, sys.argv.pop(1))
+import workspace
+ctypes.CDLL = lambda *a, **kw: object()
+workspace.main()
+"""
+        result = subprocess.run(
+            [sys.executable, "-B", "-c", driver, SCRIPT.parent, *INIT, "--layout", "full",
+             "--root", root], cwd=repo, capture_output=True, env=fixture_env(),
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(b"No safe atomic", result.stderr)
+        self.assertEqual(before, self.files())
+
+    def test_check_reports_legacy_lock_and_retained_copy_without_removing_them(self):
+        self.run_helper(*self.adopt())
+        folder = self.root / "maintenance/templates"
+        (folder / ".review-templates.lock").mkdir()
+        (folder / ".review-stage-previous").write_text("kept")
+        before = self.files()
+        rows = json.loads(self.run_helper("check", "--json", success=False))
+        self.assertEqual({r["code"] for r in rows}, {"legacy-lock", "interrupted-write"})
+        self.assertEqual(before, self.files())
+
+    @unittest.skipUnless(os.name == "posix", "requires process signals")
+    def test_killed_upgrade_can_resume_after_partial_publication(self):
+        package = self.root / "installed"
+        shutil.copytree(SCRIPT.parents[1], package)
+        script = package / "scripts/workspace.py"
+        self.run_helper(*self.adopt())
+        for name in ("pr.md", "issue.md"):
+            (package / "assets/templates" / name).write_text("next release\n")
+
+        def preview():
+            output = subprocess.check_output(
+                [sys.executable, "-B", script, "upgrade", "--json"], cwd=self.repo,
+                env=fixture_env(),
+            )
+            return json.loads(output)["preview"]
+
+        # Kill a separate process after its first committed template. No finally runs.
+        driver = """
+import os, signal, sys
+sys.path.insert(0, sys.argv.pop(1))
+import workspace, workspace_templates
+publish = workspace_templates._publish
+def interrupt(*args):
+    publish(*args)
+    os.kill(os.getpid(), signal.SIGTERM)
+workspace_templates._publish = interrupt
+workspace.main()
+"""
+        first = subprocess.run(
+            [sys.executable, "-B", "-c", driver, script.parent, "upgrade", "--apply", preview()],
+            env=fixture_env(), cwd=self.repo, capture_output=True,
+        )
+        self.assertEqual(first.returncode, -signal.SIGTERM, first.stderr)
+        templates = self.root / "maintenance/templates"
+        self.assertEqual((templates / "pr.md").read_text(), "next release\n")
+        self.assertNotEqual((templates / "issue.md").read_text(), "next release\n")
+        subprocess.run(
+            [sys.executable, "-B", script, "upgrade", "--apply", preview()],
+            cwd=self.repo, env=fixture_env(), check=True, capture_output=True,
+        )
+        self.assertEqual((templates / "issue.md").read_text(), "next release\n")
+
+    def test_upgrade_preserves_records_and_invalidates_stale_preview(self):
+        self.run_helper(*self.adopt())
+        base = self.root / "maintenance"
+        templates = base / "templates"
+        for f in ("decisions/README.md", "decisions/adr/01-example.md",
+                  "issues/8/README.md", "prs/9/README.md"):
+            path = base / f
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"history of {f}")
+        (templates / "pr.md").unlink()
+        args = ("upgrade", "--json")
+        before = self.files()
+        preview = json.loads(self.run_helper(*args))["preview"]
+        self.assertEqual(self.files(), before)
+        (templates / "issue.md").write_text("custom")
+        self.run_helper(*args, "--apply", preview, success=False)
+        self.assertFalse((templates / "pr.md").exists())
+        before = self.files()
+        preview = json.loads(self.run_helper(*args))["preview"]
+        self.run_helper(*args, "--apply", preview, cwd=self.linked)
+        self.assertTrue((templates / "pr.md").is_file())
+        for path, data in before.items():
+            self.assertEqual(self.files()[path], data, path)
+
+    def test_light_builtin_and_explicit_override(self):
+        self.run_helper(*INIT)
+        before = self.files()
+        self.assertEqual(self.run_helper("check", "--json").strip(), "[]")
+        preview = json.loads(self.run_helper("upgrade", "--json"))
+        self.run_helper("upgrade", "--apply", preview["preview"])
+        self.assertEqual(before, self.files())
+        args = ("upgrade", "--only", "pr.md", "--json")
+        preview = json.loads(self.run_helper(*args))
+        self.run_helper(*args, "--apply", preview["preview"])
+        self.assertEqual([p.name for p in (self.notes / "templates").glob("*.md")], ["pr.md"])

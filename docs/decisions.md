@@ -10,7 +10,8 @@
 
 | 问题 | 当前选择 | 依据 |
 | --- | --- | --- |
-| 哪些工具随包分发？ | 评审包保留 [GitHub 反馈采集](../skills/pr-review-and-feedback/scripts/fetch_feedback.py)。双向试合工具移至 [tools/compare_merges.py](../tools/compare_merges.py)。维护者包继续提供[快照比较](../skills/maintainer-triage/references/snapshot.md)，区分数据变化和可见性变化。 | [ADR 0001](adr/0001-review-tools.md) |
+| 哪些工具随包分发？ | 评审包提供 [GitHub 反馈采集](../skills/pr-review-and-feedback/scripts/fetch_feedback.py)和可选的[工作区初始化](../skills/pr-review-and-feedback/scripts/workspace.py)。双向试合工具移至 [tools/compare_merges.py](../tools/compare_merges.py)。维护者包继续提供[快照比较](../skills/maintainer-triage/references/snapshot.md)，区分数据变化和可见性变化。 | [ADR 0001](adr/0001-review-tools.md) |
+| 首次使用要建目录吗？ | 先沿用已有约定。可通过 startup 预览，在明确选择后用可选脚本创建工作树共享的私人目录或记住不再提示。完整版用专用上级目录，轻量版随克隆存放。工作区检查只读，模板更新保留本地定制与历史记录。 | [ADR 0003](adr/0003-review-workspace.md) |
 | 何时主动讲解？ | “再看下”默认先核旧项，再看当前完整改动。同一规则反复修补、故障移到下游、测试反复漏检，或不同问题暴露出之前低估了影响面，就从一次完整业务过程讲清设计、漏因、是否应继续局部修补和验证方法。有实际替代方案再比较代价。轮数和计划内分批本身不触发。单项复查只补必要限定，只问进度时答完即停。 | [复审](../skills/pr-review-and-feedback/references/re-review.md) |
 | 如何组织解释？ | 试行用用户会追问的话引导讲解和决策。保留事实核验、操作权限和窄问边界，允许按证据选择详略。 | [ADR 0002](adr/0002-review-questions.md) |
 | 合并之后谁来处理？ | 撤销已过时的作者请求，按目标分支逐项核验。仍失败的转独立跟进，缺证据的保持待验。产品取舍交给人。仅在已授权的私有位置更新记录。 | [跟进约定](../skills/pr-review-and-feedback/references/follow-ups.md) |

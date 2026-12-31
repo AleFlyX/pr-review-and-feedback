@@ -33,6 +33,22 @@ Alternatively, copy just the desired folder from [skills](skills), including its
 
 For the installer, `-a claude-code` and `-a codex` select those clients. If your agent has no skill menu, provide the chosen `SKILL.md` and let it open the linked guides. Discovery and tool access depend on the host. See [routing tips](docs/routing.md) if short requests miss.
 
+### Optional private review workspace
+
+After installation, ask `$pr-review-and-feedback startup` in a personal clone to preview [workspace choices](skills/pr-review-and-feedback/references/workspace.md). The first interactive full PR review can also offer setup. Reuse an agreed tracker, skip without writing or save a no-prompt preference for this clone. To start fresh, choose one layout.
+
+- **Full** for ongoing maintenance. A dedicated private parent containing only the main clone gets a scoped AGENTS.md, one action list, `maintenance/`, `worktrees/`, `.cache/` and `.dtmp/`. The [storage guide](skills/pr-review-and-feedback/references/records.md) covers a living decision index and short architecture decision records (ADRs).
+- **Light** for occasional reviews. Keep one action list and PR and issue folders in shared Git metadata. These notes disappear with the clone.
+
+For ongoing updates, say “Use this workspace to track my findings across reviews.”
+
+### Maintain the workspace
+
+Use `$pr-review-and-feedback startup` to adopt an existing tracker. Full setup copies [eight templates and their guide](skills/pr-review-and-feedback/assets/templates/README.md). Light setup uses built-ins until you choose a local override. Prefer local forms for future records.
+
+- `$pr-review-and-feedback workspace check` lists local layout, link, template and duplicate diagnostics without making changes.
+- `$pr-review-and-feedback workspace upgrade` previews diffs. Confirm all safe changes or name specific templates. Preserve local customizations, unknown copies, existing decisions and review history.
+
 ## Everyday requests
 
 - **“Review this PR.”** Get an outside, read-only assessment, even for your own PR. A batch checks duplicate fixes, dependencies and joint regressions. For merge decisions, it also suggests a safe order or explains what blocks it.

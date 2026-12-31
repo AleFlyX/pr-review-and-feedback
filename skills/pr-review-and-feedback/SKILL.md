@@ -1,7 +1,7 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Plan, implement or review PRs, MRs and patches. Explain designs, compare fixes, assess merge order, draft findings, handle feedback and track follow-ups. PR 实现前调研、评审、复审、业务链路、批量评审、核对回复和推送、遗留问题、处理反馈、自查、独立评审。Skip routine coding, PR writing and status checks."
+description: "Plan, implement or review PRs, MRs and patches. Explain designs, compare fixes, assess merge order, draft findings, handle feedback and track follow-ups. Set up, check and upgrade private review workspaces. 评审工作区检查与模板升级。 初始化评审工作区、PR 实现前调研、评审、复审、业务链路、批量评审、核对回复和推送、遗留问题、处理反馈、自查、独立评审。Skip routine coding, PR writing and status checks."
 ---
 
 # PR review and feedback
@@ -12,6 +12,7 @@ Use the user's language and context. Respect permissions. Authorship grants none
 
 Read the task guide on entry and task changes. Use others as needed. Reuse verified facts. Recheck affected ones.
 
+- “startup”, “workspace check”, “workspace upgrade” → [Workspace](references/workspace.md). On the first interactive full PR review in a personal clone, offer optional setup if no agreement, tracker or remembered choice exists. Keep reviewing. Skip onboarding for explicit read-only, narrow, automated or delegated tasks. For detailed PR, issue or decision records, use [Storage](references/records.md).
 - “能合吗” → [Review](references/review.md) as an outsider, even on your PR.
 - Multiple changes → [Batch review](references/batch-review.md). Check value, overlap, dependencies and interactions. For merge decisions, give a safe order or explain why none works.
 - “再看下” → [Re-review](references/re-review.md). 默认先核旧项，再审完整变更。只问进度或单项时，答完即止。

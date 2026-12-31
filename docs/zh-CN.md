@@ -32,6 +32,23 @@ npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 
 安装器可用 `-a claude-code` 或 `-a codex` 指定客户端。没有技能菜单时，可以直接把对应的 `SKILL.md` 给助手，让它按任务读取关联指南。自动发现和工具权限由客户端决定。如果短句偶尔选错包，参考[路由与项目指引](routing.md)。
 
+### 可选的私人评审工作区
+
+安装后，在私人克隆中输入 `$pr-review-and-feedback startup` 预览[工作区方案](../skills/pr-review-and-feedback/references/workspace.md)。首次交互式完整评审也会在适用时提示。已有约定直接沿用。也可以指定私人位置，这次跳过不写文件，或仅保存本克隆不再提示的偏好。
+
+- **完整维护工作区**适合长期维护。脚本要求专用的私人上级目录中只有主克隆。它创建限定范围的 AGENTS.md、行动清单、`maintenance/`、`worktrees/`、`.cache/` 和 `.dtmp/`。已有资料时按原约定接入。详见[存放规则](../skills/pr-review-and-feedback/references/records.md)。
+- **轻量评审工作区**适合偶尔评审。Git 公共目录只保存行动清单与 PR、Issue 资料，删除克隆会一起丢失。
+
+`maintenance/decisions/README.md` 是活文档，按问题原位更新当前规则、适用范围、决策依据和复议条件。跨组件、代价高或反复争议的决定，才在 `adr/` 留一份[轻量 ADR](../skills/pr-review-and-feedback/assets/templates/adr.md)。方案获批前保留现行规则。取代旧决定时新建一条，两份记录互链，保留当时的理由。只在单个 PR 内比较方案时写在它的 `design.md` 即可。
+
+需要持续维护时可以说“以后每次评审都在这个工作区更新跟进记录”。
+
+### 日常维护
+
+- `$pr-review-and-feedback startup` 可接入已有根清单。确认后只补缺失结构。完整版复制[八个模板及选择指南](../skills/pr-review-and-feedback/assets/templates/README.md)，轻量版按需使用内置模板。新建记录优先使用项目定制。
+- `$pr-review-and-feedback workspace check` 离线只读检查目录、重复项、模板和本地链接。疑似重复交由人判断。
+- `$pr-review-and-feedback workspace upgrade` 先展示差异，再按确认范围补缺和更新未定制模板。可以点名模板，例如只升级 pr.md。保留私人定制、来源不明的文件、活文档和历史记录。
+
 ## 日常怎么说
 
 - **“帮我 review 这几个 PR。”** 默认只读，即使是自己的 PR 也从外部评审者角度检查。批量评审会主动判断重复修复、依赖和组合回归。需要决定怎么合时再给顺序。

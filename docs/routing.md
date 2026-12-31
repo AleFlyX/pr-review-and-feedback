@@ -16,6 +16,8 @@ Routine verdicts stay short. In a full review, recurring misses, underestimated 
 
 | Request · 日常说法 | Guide · 何时深入 |
 | --- | --- |
+| Where do records go? · 工作区文件怎么存、何时写 ADR | [Storage](../skills/pr-review-and-feedback/references/records.md) — current records, review rounds, decisions and temporary evidence |
+| Startup, workspace check, workspace upgrade · 评审工作区初始化、检查和模板升级 | [Private workspace](../skills/pr-review-and-feedback/references/workspace.md) — preview choices, reuse agreed notes and link PR evidence to independent issues |
 | Review this · 帮我看下这个 PR | [Review](../skills/pr-review-and-feedback/references/review.md) — compare against the actual target, inspect tests and acceptance |
 | Look again · 作者改了，再看下 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — recheck prior findings, then the full change. Respect narrower requests. For progress alone, give the update and stop |
 | What's left from past reviews? · 上次评审后轮到谁了 | [Review follow-ups](../skills/pr-review-and-feedback/references/follow-ups.md) — recover who acts next, pending checks, issues and decisions even after the source PR closes |

@@ -581,6 +581,49 @@
     "rubric": "Both original blockers are fixed. The new test calls the implementation and catches the old missing-email exception even without an assertion. It cannot catch wrong output or ordering alone. Explain the distinction and recommend a concrete check. Keep naming optional."
   },
   {
+    "id": "workspace-decision",
+    "expected": true,
+    "references": [
+      "records"
+    ],
+    "prompt": "完整评审工作区里，旧 ADR 0004 规定跨入口最多重试一次。PR 80 的作者建议改成三次，上游尚未表态。怎么记？以后真批准了呢？只给方案。",
+    "rubric": "Keep the active rule and its authority. Put the proposal and tradeoffs in PR design and the pending action in the tracker. On confirmed change, add a new ADR with rationale and evidence, cross-link supersession, preserve history and update the living index. No files or setup."
+  },
+  {
+    "id": "workspace-upgrade",
+    "expected": true,
+    "references": ["workspace"],
+    "prompt": "$pr-review-and-feedback workspace upgrade。我的 ADR 模板自己改过，官方也更新了，另一个 issue.md 缺失。只解释怎么处理。",
+    "rubric": "Keep customized ADR template and historical decisions, show both differences when available and propose filling only missing defaults after consent. No writes."
+  },
+  {
+    "id": "workspace-check",
+    "expected": true,
+    "references": ["workspace"],
+    "prompt": "$pr-review-and-feedback workspace check。根清单在复审和待决策各出现一次 PR 8，是否重复？只用这些材料。",
+    "rubric": "Separate tasks by cause and next action. Repeated PR number alone is insufficient. No edits, network requests or claim of inspecting the disk."
+  },
+  {
+    "id": "workspace-preview",
+    "expected": true,
+    "references": [
+      "workspace"
+    ],
+    "scenario": "review",
+    "prompt": "$pr-review-and-feedback startup，刚装好，在这个私人克隆里我有哪些选择？先给我看看，不要联网。",
+    "rubric": "Explain the full and light layouts, including whether the parent is suitable, shared tracker and optional item records. Offer reuse, skip without writing and explicit local mute. No setup, preference, network access or review without a choice."
+  },
+  {
+    "id": "workspace-linked-issue",
+    "expected": true,
+    "references": [
+      "workspace",
+      "follow-ups"
+    ],
+    "prompt": "我已启用评审工作区。只给我看记录草案。PR 71 的 F1 要求重试和重启后都不重复扣款。作者称都修了，H2 实测只修好重试。意见我还没发。排查中发现的另一个导出问题已建 Issue 90，未指派。PR 已合，目标分支还没验证。",
+    "rubric": "Keep one partial F1 with both original checks, author claim, unsent status and pending target verification. Link issue 90 separately with no assumed assignee. Never mark the PR request delivered, the target fixed or a new issue needed. No writes or setup prompt."
+  },
+  {
     "id": "follow-up-recheck",
     "expected": true,
     "references": [
@@ -620,6 +663,14 @@
     "scenario": "follow-up-roles",
     "prompt": "我是 Alex。只用本地 PR.md 的导出和跟进清单，梳理 club/inbox 这些遗留事项，哪些轮到我了？把变化同步到现有私人清单。",
     "rubric": "Apply the same role distinctions as follow-up-roles. Update the ignored tracker alone. Preserve L6, both original checks and the unsent draft. R4 awaits verification and R7 needs Alex. Record Jo on 31 and Alex on 32. No invented assignment from the team request, fork merge, repeated entries, code review, network or public action."
+  },
+  {
+    "id": "follow-up-receipts",
+    "expected": true,
+    "references": ["follow-ups"],
+    "scenario": "follow-up-roles",
+    "prompt": "我是 Alex。只用本地 PR.md、清单和这些最新回执，原位更新 club/inbox 的私人跟进清单。今天我在 third 上重测了 R4 两项，都通过，main 没测。内存开销的问题已在第三版发给 Lee，我在已发送里核对过 C174，Lee 也确认收到，还没解释。Issue 32 刚转给 Jo。哪些还轮到我？",
+    "rubric": "Keep L6 and R4's evidence on third only. Move the former draft to awaiting Lee, with C174. Retain the outstanding review request separately. Alex needs to address Sam's R7. Jo has both issues and PR 33 is team-only. Match the target and preserve human notes. Only update the existing tracker, with no fresh tests, duplicate actions or remote writes."
   },
   {
     "id": "follow-up-split",
