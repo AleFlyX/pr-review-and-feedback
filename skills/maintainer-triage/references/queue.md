@@ -9,4 +9,6 @@ Use the requested host, target repository and branch. Distinguish the upstream r
 
 For a simple list, give the matching links and roles. Include counts and exclusions where useful. Avoid adding unrelated candidates to reach a requested number.
 
+When asked about prior follow-ups, join matching private notes by source and person. Keep the requested filters. A pending review request may already have a local verdict awaiting delivery. Flag changed revisions for recheck without declaring a fix or updating the notes.
+
 Example with Alex assigned to #8, directly requested on #9 and a member of the requested team on #10. For “what's assigned to Alex?” return #8. For “who explicitly asked Alex to review?” check #9's request. Mention #10 separately only if team requests are in scope.

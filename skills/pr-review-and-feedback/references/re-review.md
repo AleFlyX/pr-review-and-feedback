@@ -17,7 +17,7 @@ Recover the last actually reviewed head, findings and acceptance checks, includi
 
 Compare maintainer requests and author replies with verified changes and remaining checks. A verified explanation can settle a concern. Separate pending process requirements from code defects.
 
-Justify each finding's status (**resolved**, **partially resolved**, **still open**, **superseded**, **needs verification**). Check replacements. Close only what the evidence settles. After merge or closure, retire stale author requests. Privately flag proven target failures as separate work with source and check.
+Justify each finding's status (**resolved**, **partially resolved**, **still open**, **superseded**, **needs verification**). Check replacements. Close only what the evidence settles. Reconcile [agreed follow-ups](follow-ups.md) even on a clean recheck. After merge or closure, retire stale author requests. Privately flag proven target failures as separate work with source and check.
 
 Separate a working fix from confidence in its tests. Explain whether a gap blocks the promise. Keep preferences optional and avoid relitigating them. Distinguish regressions, target movement and earlier misses where history allows. Name the missed path and correct prior claims. Reassess severity. Justify escalation with new evidence of a changed contract, new path or concrete failure.
 

@@ -18,4 +18,4 @@ Example for a shared write path
 
 If requested, give the maintainer a separate private explanation in their language with the evidence, baseline, checks and limitations. Keep internal decision notes and private logs out of the author draft. For UI evidence, follow the project's acceptance route and attach only safe, relevant images to an authorized destination.
 
-Before any authorized publication, recheck the current head, target, existing discussion, location, exact draft and action type. A reply, formal review and thread resolution have different effects. Confirm the published result before retrying.
+Before any authorized publication, recheck the current head, target, existing discussion, location, exact draft and action type. A reply, formal review and thread resolution have different effects. Confirm the published result before retrying. In [agreed follow-ups](follow-ups.md), link the delivered request and keep any unsent findings separate.
