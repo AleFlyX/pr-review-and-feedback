@@ -33,6 +33,15 @@ def registered_worktrees():
     return [Path(f.removeprefix("worktree ")) for f in fields if f.startswith("worktree ")]
 
 
+def present(path):
+    """An inaccessible checkout or tracker is not evidence of an unused path."""
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
 def locations():
     top = Path(git("rev-parse", "--show-toplevel"))
     common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
@@ -46,7 +55,9 @@ def locations():
         common.parent.parent / TRACKER, top / TRACKER,
         common.parent / TRACKER, common / TRACKER,
     ]
-    legacy.extend(common.glob("worktrees/*/" + TRACKER))
+    metadata = common / "worktrees"
+    if present(metadata):
+        legacy.extend(p / TRACKER for p in metadata.iterdir() if p.is_dir())
     # The old tracker may be ignored in another checkout, outside its Git metadata.
     legacy.extend(tree / TRACKER for tree in registered)
     return home, common / "review-workspace.skip", list(dict.fromkeys(legacy))
@@ -58,7 +69,9 @@ def unsafe_parent(root):
     for parent in (root, *root.parents):
         metadata = parent / ".git"
         # Some sandboxes mount empty .git placeholders on temporary roots.
-        if metadata.is_symlink() or metadata.is_file() or (metadata / "HEAD").exists():
+        if present(metadata) and (
+            metadata.is_symlink() or not metadata.is_dir() or any(metadata.iterdir())
+        ):
             return "Parent is inside another checkout"
     return None
 
@@ -103,7 +116,7 @@ def verify_destinations(root, folders):
                 continue
             checked.add(path)
             guard(path, folder=True)
-            if os.path.lexists(path / ".git"):
+            if present(path / ".git"):
                 # A dedicated worktree slot may already hold a registered checkout.
                 # We never store records or templates inside these slots.
                 if path.parent == root / "worktrees" and path in registered_worktrees():
@@ -140,19 +153,17 @@ def full_workspace(root, identity, *, adopt=False):
     if not adopt:
         create(root / "AGENTS.md", (
             f"# Private review workspace\n\n{identity}\n\n"
-            "For this target and maintainer, use the adjacent PR-FOLLOWUPS.md as the "
-            "single action list across worktrees. Link durable notes under maintenance/. "
+            "Use this workspace only for the target repository and maintainer above. "
+            "Share PR-FOLLOWUPS.md across branches, linked worktrees and PRs from forks "
+            "into this target. If the destination differs, keep its records separate. "
+            "Link durable notes under maintenance/. "
             "Use maintenance/templates/ for new records and decisions/README.md under "
             "maintenance/ for current choices. Status queries are read-only. This layout "
             "grants no permission to write notes, publish, change code or clean up worktrees.\n"
         ))
 
 
-def tracker_identity(path):
-    """Read the identity header only. People mentioned in the body have no role here."""
-    with path.open(encoding="utf-8-sig") as src:
-        header = next((s.strip() for s in src.read(4096).splitlines()
-                       if s.strip() and not s.startswith("# ")), "")
+def identity_line(header):
     plain = re.fullmatch(r"`([^`\s]+)`\s*·\s*@([\w.-]+)", header)
     if plain:
         return plain.groups()
@@ -165,7 +176,49 @@ def tracker_identity(path):
     if links:
         user, host, project = links.groups()
         return f"{host}/{project.rstrip('/')}", user
-    raise ValueError("Verify tracker identity manually before adoption")
+
+
+def scope(target, user):
+    # Preserve exact identifiers where the provider's naming rules are unknown.
+    if target.isascii() and target.lower().startswith("github.com/"):
+        return target.lower(), user.lower() if user.isascii() else user
+    return target, user
+
+
+def read_identity(path):
+    """Only leading declarations set the scope. Ignore references in the body."""
+    identity = None
+    with path.open(encoding="utf-8-sig") as src:
+        for line in src:
+            line = line.strip()
+            if not line or (identity is None and line.startswith("# ")):
+                continue
+            pair = identity_line(line)
+            if not pair:
+                break
+            pair = scope(*pair)
+            if identity and pair != identity:
+                raise ValueError(f"Conflicting identities. Check {path} manually.")
+            identity = pair
+    return identity
+
+
+def tracker_identity(path, args, *, required=True, full=False):
+    identity = read_identity(path)
+    if not identity:
+        if required:
+            raise ValueError("Verify the tracker identity manually before writing")
+        return None
+    target, user = identity
+    if identity != scope(args.target or target, args.user or user):
+        raise ValueError("Tracker target or maintainer differs. Use a separate workspace.")
+    rules = path.with_name("AGENTS.md")
+    if full and present(rules):
+        guard(rules)
+        declared = read_identity(rules)
+        if declared and declared != identity:
+            raise ValueError("AGENTS.md and tracker identities disagree. Check the workspace.")
+    return identity
 
 
 def adopt_workspace(args, clone, existing, home):
@@ -175,9 +228,7 @@ def adopt_workspace(args, clone, existing, home):
     if reason := unsafe_parent(root):
         raise ValueError(reason)
     guard(root / TRACKER)
-    target, user = tracker_identity(root / TRACKER)
-    if target.casefold() != args.target.casefold() or user.casefold() != args.user.casefold():
-        raise ValueError("Tracker target or maintainer differs from the requested workspace")
+    tracker_identity(root / TRACKER, args, full=True)
     full_workspace(root, None, adopt=True)
     print(f"Reused {root / TRACKER}. Existing records and instructions preserved.")
 
@@ -186,12 +237,16 @@ def start(args):
     home, skip, legacy = locations()
     clone = home.parent.parent
     tracker = home / TRACKER
-    existing = [p for p in legacy if os.path.lexists(p)]
-    if args.action in ("init", "adopt"):
-        parts = args.target.split("/")
-        if (len(parts) < 3 or any(x in ("", ".", "..") for x in parts)
-                or "/" in args.user or args.user in (".", "..")):
-            raise ValueError("Expected host/owner/repo and a maintainer handle")
+    existing = [p for p in legacy if present(p)]
+    if present(home) and (home.is_symlink() or present(home / ".git")):
+        raise ValueError(f"Check the private workspace outside Git checkouts: {home}")
+    if args.action in ("init", "adopt", "check", "upgrade"):
+        if args.target:
+            parts = args.target.split("/")
+            if len(parts) < 3 or any(x in ("", ".", "..") for x in parts):
+                raise ValueError("Expected host/owner/repo")
+        if args.user and ("/" in args.user or args.user in (".", "..")):
+            raise ValueError("Expected a maintainer handle")
     if args.action == "adopt":
         return adopt_workspace(args, clone, existing, home)
     if args.action in ("check", "upgrade"):
@@ -213,6 +268,8 @@ def start(args):
             or any((home / name).is_symlink() for name in ("prs", "issues"))
         ):
             raise ValueError(f"Unexpected workspace, inspect manually: {home}")
+        if args.action == "init":
+            tracker_identity(tracker, args, required=False)
         print(f"Existing workspace, check identity and permission: {tracker}")
         return
     if args.action == "init":
@@ -269,6 +326,8 @@ def inspect_workspace(args, clone, existing, home):
     guard(root / TRACKER)
     if not (root / TRACKER).is_file():
         raise ValueError("Cannot identify the workspace without a tracker")
+    require_identity = args.action == "upgrade" or bool(args.target or args.user)
+    identity = tracker_identity(root / TRACKER, args, required=require_identity, full=root == parent)
     folder = root / ("templates" if light else "maintenance/templates")
     if root == parent:
         verify_destinations(root, ("maintenance/templates", "maintenance/decisions"))
@@ -322,7 +381,7 @@ def inspect_workspace(args, clone, existing, home):
 
     if tracker_only:
         raise ValueError("Tracker only. Use startup to agree a layout first.")
-    plan = plan_upgrade(folder, only=args.only, light=light)
+    plan = plan_upgrade(folder, only=args.only, light=light, identity=identity)
     preview = plan.token
     rows = plan.apply(args.apply) if args.apply is not None else plan.rows
     if args.json:
@@ -348,10 +407,10 @@ def main():
                          help="Absolute workspace root")
         if name == "init":
             cmd.add_argument("--layout", choices=("light", "full"), default="light")
-        if name in ("adopt", "init"):
-            cmd.add_argument("--target", type=identifier, required=True, help="host/owner/repo")
-            cmd.add_argument("--user", type=identifier, required=True, help="Maintainer handle")
-        else:
+        setup = name in ("adopt", "init")
+        cmd.add_argument("--target", type=identifier, required=setup, help="Expected host/owner/repo")
+        cmd.add_argument("--user", type=identifier, required=setup, help="Expected maintainer")
+        if not setup:
             cmd.add_argument("--json", action="store_true")
         if name == "upgrade":
             cmd.add_argument("--only", action="append", metavar="NAME.md")

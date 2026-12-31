@@ -35,6 +35,8 @@ For the installer, `-a claude-code` and `-a codex` select those clients. If your
 
 ### Optional private review workspace
 
+Use [one workspace per target repository](docs/adr/0004-workspace-scope.md). Branches, linked worktrees and PRs from forks into that repository share its notes. Keep other targets and their permissions separate. Cross-project summaries are read-only.
+
 After installation, ask `$pr-review-and-feedback startup` in a personal clone to preview [workspace choices](skills/pr-review-and-feedback/references/workspace.md). The first interactive full PR review can also offer setup. Reuse an agreed tracker, skip without writing or save a no-prompt preference for this clone. To start fresh, choose one layout.
 
 - **Full** for ongoing maintenance. A dedicated private parent containing only the main clone gets a scoped AGENTS.md, one action list, `maintenance/`, `worktrees/`, `.cache/` and `.dtmp/`. The [storage guide](skills/pr-review-and-feedback/references/records.md) covers a living decision index and short architecture decision records (ADRs).

@@ -12,7 +12,7 @@ For **any** working tree path, even a named or new file, confirm it is untracked
 
 ## Update by cause
 
-Identify the user independently of the reader account. Match host, target repository, kind and number. Roles can overlap and change. A team request, past review, mention or issue report alone establishes no personal assignment.
+Identify the user independently of the reader account. Match host, target repository, kind and number within [that workspace](workspace.md#repository-scope). Link related work in other repositories without importing its actions or permissions. For a cross-project list, consult each requested scope separately and combine only the read-only report. Roles can overlap and change. A team request, past review, mention or issue report alone establishes no personal assignment.
 
 Keep one entry per cause across sources. Preserve human notes, links, dated revisions and original acceptance checks. Re-read before updating only changed evidence or next steps. Separate what was sent, what the author claims, actual changes and verified results. One PR can have several next actors.
 

@@ -34,6 +34,8 @@ npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 
 ### 可选的私人评审工作区
 
+[一个工作区只维护一个目标仓库](adr/0004-workspace-scope.md)。分支、关联工作树和向该仓库提交的 Fork PR 共用记录。其他目标独立存放、独立授权。跨项目查询只读汇总。
+
 安装后，在私人克隆中输入 `$pr-review-and-feedback startup` 预览[工作区方案](../skills/pr-review-and-feedback/references/workspace.md)。首次交互式完整评审也会在适用时提示。已有约定直接沿用。也可以指定私人位置，这次跳过不写文件，或仅保存本克隆不再提示的偏好。
 
 - **完整维护工作区**适合长期维护。脚本要求专用的私人上级目录中只有主克隆。它创建限定范围的 AGENTS.md、行动清单、`maintenance/`、`worktrees/`、`.cache/` 和 `.dtmp/`。已有资料时按原约定接入。详见[存放规则](../skills/pr-review-and-feedback/references/records.md)。

@@ -237,6 +237,111 @@ class ReviewWorkspaceTest(unittest.TestCase):
         tracker.write_text("# PR follow-ups\n\n`github.com/alex/project` · @alex\n")
         self.run_helper(*args)
 
+    def test_target_is_upstream_not_fork_or_worktree(self):
+        fixture_git(self.repo, "remote", "add", "origin", "git@github.com:alex/project.git")
+        fixture_git(self.repo, "remote", "add", "upstream", "https://github.com/example/project")
+        self.run_helper(*INIT, cwd=self.linked)
+        scope = INIT[1:]
+        args = ("upgrade", "--json", "--only", "pr.md")
+        preview = json.loads(self.run_helper(*args, *scope))["preview"]
+        before = self.files()
+        for target, user in [("github.com/alex/project", "alex"),
+                             ("other.example/example/project", "alex"),
+                             ("github.com/example/project", "bob")]:
+            wrong = ("--target", target, "--user", user)
+            self.run_helper("init", *wrong, success=False)
+            self.run_helper("check", *wrong, success=False)
+            self.run_helper(*args, *wrong, "--apply", preview, cwd=self.linked, success=False)
+        self.assertEqual(before, self.files())
+        self.assertEqual(json.loads(self.run_helper("check", "--json", *scope)), [])
+        self.run_helper(*args, *scope, "--apply", preview, cwd=self.linked)
+        self.assertTrue((self.notes / "templates/pr.md").is_file())
+
+    def test_preview_follows_identity_without_hashing_review_notes(self):
+        self.run_helper(*INIT)
+        args = ("upgrade", "--json", "--only", "pr.md")
+        preview = json.loads(self.run_helper(*args, cwd=self.linked))["preview"]
+        orig = self.tracker.read_text()
+        for new in [orig.replace("/example/", "/alex/"), orig.replace("@alex", "@bob")]:
+            self.tracker.write_text(new)
+            before = self.files()
+            self.run_helper(*args, "--apply", preview, success=False)
+            self.assertEqual(before, self.files())
+        self.tracker.write_text(orig + "\n## PR #12\nReviewed by @bob in another project\n")
+        self.run_helper(*args, "--apply", preview)
+        self.assertTrue((self.notes / "templates/pr.md").is_file())
+
+    def test_conflicting_identity_headers_block_adoption_and_upgrade(self):
+        args = self.adopt()
+        tracker = self.root / "PR-FOLLOWUPS.md"
+        header = tracker.read_text()
+        for other in ("`github.com/example/other` · @alex", "`github.com/example/project` · @bob"):
+            tracker.write_text(f"{header}\n\n{other}\n")
+            before = self.files()
+            self.run_helper(*args, success=False)
+            self.assertEqual(before, self.files())
+        tracker.write_text(header + "\n\n## PR #9\n`github.com/alex/other` · @bob\n")
+        self.run_helper(*args)
+        tracker.write_text(header + "\n`github.com/alex/other` · @bob\n")
+        before = self.files()
+        self.run_helper("upgrade", success=False)
+        self.assertEqual(before, self.files())
+
+    def test_local_instructions_and_tracker_must_agree_before_writes(self):
+        adopt = self.adopt()
+        self.run_helper(*adopt)
+        templates = self.root / "maintenance/templates"
+        (templates / "pr.md").unlink()
+        rules = self.root / "AGENTS.md"
+        rules.write_text("# Private review workspace\n\n`github.com/Example/Project` · @Alex\n")
+        args = ("upgrade", "--json", *INIT[1:])
+        token = json.loads(self.run_helper(*args))["preview"]
+        rules.write_text(rules.read_text().replace("Example/Project", "Other/Project"))
+        before = self.files()
+        self.run_helper(*args, "--apply", token, cwd=self.linked, success=False)
+        self.run_helper(*adopt, success=False)
+        self.assertEqual(before, self.files())
+
+    def test_distinct_host_names_and_project_paths_remain_separate(self):
+        self.run_helper("init", "--target", "maße.example/team/App", "--user", "lee")
+        args = ("upgrade", "--json", "--only", "pr.md")
+        token = json.loads(self.run_helper(*args))["preview"]
+        before = self.files()
+        for other in ("masse.example/team/App", "maße.example/team/app"):
+            self.run_helper(*args, "--target", other, "--apply", token, success=False)
+        self.assertEqual(before, self.files())
+
+    def test_light_workspace_root_cannot_be_another_checkout(self):
+        self.run_helper(*INIT)
+        args = ("upgrade", "--only", "pr.md", "--json")
+        token = json.loads(self.run_helper(*args))["preview"]
+        subprocess.run(["git", "init", "-q", self.notes], env=fixture_env(), check=True)
+        before = self.files()
+        self.run_helper("check", cwd=self.linked, success=False)
+        self.run_helper(*args, "--apply", token, success=False)
+        self.assertEqual(before, self.files())
+
+    @unittest.skipUnless(os.name == "posix" and os.geteuid() != 0, "requires Unix permissions")
+    def test_inaccessible_git_boundary_or_old_tracker_stops_setup(self):
+        outer = self.root / "outer"
+        outer.mkdir()
+        subprocess.run(["git", "init", "-q", outer], env=fixture_env(), check=True)
+        parent = outer / "private"
+        repo = parent / "main"
+        repo.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", repo], env=fixture_env(), check=True)
+        (self.linked / "PR-FOLLOWUPS.md").write_text("private")
+        for path, checkout, extra in [(outer / ".git", repo, ("--layout", "full", "--root", parent)),
+                                      (self.linked, self.repo, ())]:
+            mode = path.stat().st_mode
+            try:
+                path.chmod(0)
+                self.run_helper(*INIT, *extra, cwd=checkout, success=False)
+            finally:
+                path.chmod(mode)
+        self.assertEqual(list(parent.iterdir()), [repo])
+        self.assertFalse(self.notes.exists())
+
     def test_nested_checkout_blocks_adoption_check_and_upgrade_before_writes(self):
         adopt = self.adopt()
         for name in ("maintenance", "maintenance/templates"):

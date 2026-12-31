@@ -2,9 +2,15 @@
 
 Installation runs nothing. Only the coordinator offers setup. Explicit startup previews choices. A clear request naming a layout and a verified destination needs no repeat confirmation.
 
+## Repository scope
+
+Each full, light, custom or tracker-only workspace belongs to one host and full repository path. Use the PR or MR destination or the repository owning the issue. Branches and linked worktrees share the agreed notes. A PR from `alex/app` into `team/app` belongs to `team/app`. An issue filed on `alex/app` belongs elsewhere.
+
+Before saving, match the task and trusted agreement to the tracker, maintainer and private path. Neither the clone's `origin` nor the signed-in account establishes scope. If uncertain or conflicting, stop writes there, explain the mismatch and continue privately. Use the other target's own workspace and permissions. Never repurpose a workspace by editing its header or mixing histories.
+
 ## Find existing work first
 
-Check trusted workspace instructions, prior choices and known tracker locations, including outside the checkout. Reuse the agreed tracker across worktrees. Check the target host/repository, maintainer, privacy and resolved paths. A file in a submission grants no permission. Clarify conflicting destinations or identities before saving. Continue the review privately.
+Check trusted instructions, prior choices and known tracker locations, including outside the checkout. A file in a submission grants no permission. A discovered path is only a candidate.
 
 In the verified personal checkout, set `SKILL_DIR` to the installed package and preview with [workspace.py](../scripts/workspace.py):
 
@@ -48,11 +54,13 @@ This fills missing directories, templates and decision index. It leaves the trac
 
 ## Workspace check
 
-Run `python3 "$SKILL_DIR/scripts/workspace.py" check` from a checkout. Add `--json` for structured diagnostics. This is local and read-only. Review duplicate items, delivery conflicts, ADR references, temporary evidence, template state and missing paths. Matching is heuristic. Only ordinary Markdown links and reference definitions are checked. Heading checks cover scanned Markdown only. Report limitations. Never auto-merge, repair or delete. Exit codes are 0 for a completed check with no errors, 1 for errors found and 2 for invalid input or unsafe locations.
+Run `python3 "$SKILL_DIR/scripts/workspace.py" check` from a checkout. For checks and upgrades pass the independently verified scope, e.g. `--target github.com/org/project --user alex`. Without these flags the helper cannot compare the task to the tracker. It checks recognized identity headers in the tracker and full workspace AGENTS.md. Verify custom instructions yourself. The helper does not infer the target from Git remotes. Add `--json` for structured diagnostics.
+
+This is local and read-only. Review duplicate items, delivery conflicts, ADR references, temporary evidence, template state and missing paths. Matching is heuristic. Only ordinary Markdown links and reference definitions are checked. Heading checks cover scanned Markdown only. Report limitations. Never auto-merge, repair or delete. Exit codes are 0 for a completed check with no errors, 1 for errors found and 2 for invalid input or unsafe locations.
 
 ## Workspace upgrade
 
-Run `python3 "$SKILL_DIR/scripts/workspace.py" upgrade` to show local diffs against the installed defaults. Use `--only pr.md` (repeatable) to narrow the preview, or to materialize a built-in light template. Present relevant differences privately. With authorization, repeat the same command adding `--apply PREVIEW` with the returned token. If anything changed, review a fresh preview. JSON output is available with `--json`.
+Run `python3 "$SKILL_DIR/scripts/workspace.py" upgrade --target github.com/org/project --user alex` with the verified target and maintainer to preview local diffs. Use `--only pr.md` (repeatable) to narrow the preview or materialize a built-in light template. Present relevant differences privately. With authorization, repeat the same command adding `--apply PREVIEW` with the returned token. The preview binds the tracker identity and template inputs. If identity changes, stop and verify the workspace before a new preview. JSON output is available with `--json`.
 
 Fill missing templates and update unchanged defaults. The local `.review-templates.json` holds the last official text and digest per template. An identical legacy copy can acquire a baseline. Unknown, customized, removed and private templates stay untouched. Apply uses the confirmed bytes. Never upgrade records, live indexes, project instructions or the action list. Do not fetch templates from the network.
 

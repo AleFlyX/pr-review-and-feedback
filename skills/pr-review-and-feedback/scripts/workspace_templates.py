@@ -245,7 +245,7 @@ class UpgradePlan(NamedTuple):
         return rows
 
 
-def plan_upgrade(folder, *, only=None, light=False):
+def plan_upgrade(folder, *, only=None, light=False, identity=None):
     """Bind the exact supplied defaults and local data to this selection and destination."""
     folder = Path(folder).absolute()
     _directory(folder)
@@ -265,7 +265,7 @@ def plan_upgrade(folder, *, only=None, light=False):
             if path.name not in official:
                 rows.append(dict(name=path.name, status="removed" if path.name in base else "private",
                                  diff="", applied=False))
-    stamp = hashlib.sha256(json.dumps([str(folder), only, rows], sort_keys=True).encode())
+    stamp = hashlib.sha256(json.dumps([str(folder), identity, only, rows], sort_keys=True).encode())
     for value in (raw, *local.values(), *official.values()):
         stamp.update(b"-" if value is None else b"+" + hashlib.sha256(value).digest())
     return UpgradePlan(folder, raw, local, official, rows, stamp.hexdigest())
