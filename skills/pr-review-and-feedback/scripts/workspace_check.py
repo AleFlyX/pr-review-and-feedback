@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import re
+import stat
 from urllib.parse import unquote
 
 
@@ -39,6 +40,16 @@ def slug(text):
     return re.sub(r"[^\w -]", "", plain.lower()).replace(" ", "-")
 
 
+def redirected(path):
+    try:
+        info = path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    return stat.S_ISLNK(info.st_mode) or (
+        os.name == "nt" and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    )
+
+
 def check(root: Path, *, light: bool, tracker_only=False) -> list[dict]:
     """Check documentation only. Layout and template versions are checked by the caller."""
     root = Path(os.path.abspath(root))
@@ -68,9 +79,11 @@ def check(root: Path, *, light: bool, tracker_only=False) -> list[dict]:
             report("unreadable", path, 0, "Cannot inspect path", "error")
 
     def scan(path):
-        if path.is_symlink():
-            report("symlink", path, 0, "Skipped symbolic link")
+        if redirected(path):
+            report("symlink", path, 0, "Skipped symbolic link or junction")
         elif path.is_dir():
+            if path.parent == root and path.suffix == ".md":
+                return
             if os.path.lexists(path / ".git"):
                 report("nested-checkout", path, 0, "Skipped nested checkout")
                 return
@@ -135,15 +148,18 @@ def check(root: Path, *, light: bool, tracker_only=False) -> list[dict]:
                     r"已发布|已发出|\bpublished\b", status[1], re.I):
                 report("delivery-conflict", path, n, "Check contradictory delivery states")
 
-    if any(p.is_symlink() for p in reversed(root.parents)) or root.is_symlink() or not root.is_dir():
-        report("invalid-root", root, 0, "Expected a non-symlink directory", "error")
+    try:
+        prefixes = (*reversed(root.parents), root)
+        valid_root = not any(redirected(p) for p in prefixes) and root.is_dir()
+    except OSError:
+        valid_root = False
+    if not valid_root:
+        report("invalid-root", root, 0, "Expected an accessible directory without redirects", "error")
         return diagnostics
     starts = [root / "PR-FOLLOWUPS.md"]
     if not tracker_only:
         starts += [root / "prs", root / "issues"] if light else [root / "AGENTS.md", notes]
     for start in starts:
-        if start.suffix == ".md" and not start.is_symlink() and start.is_dir():
-            continue
         for path in files(start):
             try:
                 inspect(path)
@@ -166,8 +182,8 @@ def check(root: Path, *, light: bool, tracker_only=False) -> list[dict]:
             report("restricted-link", path, n, "Skipped private or generated location", "info")
             continue
         try:
-            if any((root / Path(*parts[:i])).is_symlink() for i in range(1, len(parts) + 1)):
-                report("symlink", path, n, "Skipped link through a symbolic path")
+            if any(redirected(root / Path(*parts[:i])) for i in range(1, len(parts) + 1)):
+                report("symlink", path, n, "Skipped link through a symbolic link or junction")
             elif not target.exists():
                 report("broken-link", path, n, f"Missing local target {target.relative_to(root)}")
             elif fragment and target in anchors and unquote(fragment).lower() not in anchors[target]:
