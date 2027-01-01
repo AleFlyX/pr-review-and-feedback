@@ -51,7 +51,8 @@ REPLY = dict(
     pullRequestReview=reference("id"),
 )
 THREAD = {
-    "id": text, "path": text, "line": nullable(positive), "originalLine": nullable(positive),
+    "id": text, "path": lambda value: isinstance(value, str) and bool(value),
+    "line": nullable(positive), "originalLine": nullable(positive),
     "diffSide": one_of(None, "LEFT", "RIGHT"),
     "isResolved": lambda v: type(v) is bool, "isOutdated": lambda v: type(v) is bool,
     "comments": lambda v: isinstance(v, list),
@@ -62,6 +63,7 @@ PR = {
     "headRefName": text, "headRefOid": text, "baseRepository": reference("nameWithOwner"),
     "headRepository": reference("nameWithOwner"),
 }
+LEGACY_PR = {key: check for key, check in PR.items() if key != "author"}
 COLLECTIONS = {"comments": COMMENT, "reviews": REVIEW, "reviewThreads": THREAD}
 
 
@@ -76,7 +78,7 @@ def read(path):
         data = json.load(stream, object_pairs_hook=unique_object)
     require(isinstance(data, dict) and data.keys() == {"pullRequest", *COLLECTIONS})
     pr = data["pullRequest"]
-    validate(pr, PR)
+    validate(pr, PR if isinstance(pr, dict) and "author" in pr else LEGACY_PR)
     label = r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
     match = re.fullmatch(
         rf"https://({label}(?:\.{label})*)/([\w.-]+/[\w.-]+)/pull/([1-9][0-9]*)",
@@ -137,11 +139,15 @@ def compare(previous, current):
     require(old_scope == new_scope)
     # A stable node cannot switch type or move to another review thread.
     require(all(old_owners[k] == new_owners[k] for k in old_owners.keys() & new_owners.keys()))
-    pr = old["pullRequest"]
-    delta = {"pullRequest": sorted(
-        k for k in pr if k not in {"id", "number", "url", "baseRepository"}
-        and pr[k] != new["pullRequest"][k]
-    )}
+    before, after = old["pullRequest"], new["pullRequest"]
+    fields = (before.keys() & after.keys()) - {"id", "number", "url", "baseRepository"}
+    delta = {"pullRequest": sorted(k for k in fields if before[k] != after[k])}
+    uncollected = {
+        side: ["pullRequest.author"] for side, pr in (("before", before), ("after", after))
+        if "author" not in pr
+    }
+    if uncollected:
+        delta["uncollected"] = uncollected
     for kind in COLLECTIONS:
         delta[kind] = changes(old[kind], new[kind], kind)
     return delta

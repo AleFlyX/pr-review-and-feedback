@@ -217,6 +217,41 @@ class FeedbackTest(unittest.TestCase):
             before.write_text(after.read_text())
             self.assertEqual(json.loads(run().stdout), {k: [] for k in ("pullRequest", *KEYS)})
 
+    def test_first_reader_format_and_file_level_white_space_path(self):
+        current = self.export()
+        current["reviewThreads"][0].update(path=" ", line=None, originalLine=None)
+        legacy = copy.deepcopy(current)
+        del legacy["pullRequest"]["author"]
+        unknown = copy.deepcopy(current)
+        unknown["pullRequest"]["author"] = None
+        with tempfile.TemporaryDirectory() as folder:
+            before, after = Path(folder) / "before", Path(folder) / "after"
+            for old, new, expected in [
+                (legacy, current, {"before": ["pullRequest.author"]}),
+                (unknown, legacy, {"after": ["pullRequest.author"]}),
+                (legacy, legacy, {"before": ["pullRequest.author"], "after": ["pullRequest.author"]}),
+                (unknown, current, None),
+            ]:
+                before.write_text(json.dumps(old))
+                after.write_text(json.dumps(new))
+                run = subprocess.run(
+                    [sys.executable, SCRIPTS / "compare_feedback.py", before, after],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(run.returncode, 0, run.stderr)
+                delta = json.loads(run.stdout)
+                self.assertEqual(delta.pop("uncollected", None), expected)
+                self.assertEqual(delta.pop("pullRequest"), [] if expected else ["author"])
+                self.assertEqual(delta, {key: [] for key in KEYS})
+
+        del legacy["pullRequest"]["headRepository"]
+        self.check_invalid_comparison(current, json.dumps(legacy))
+        extended = copy.deepcopy(current)
+        extended["pullRequest"]["extra"] = "sensitive value"
+        self.check_invalid_comparison(current, json.dumps(extended))
+        current["reviewThreads"][0]["path"] = ""
+        self.check_invalid_comparison(current, json.dumps(current))
+
     def test_comparison_rejects_malformed_and_wrong_scope_privately(self):
         old = self.export()
         for path, value in [

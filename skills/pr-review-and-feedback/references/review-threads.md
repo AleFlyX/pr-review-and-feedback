@@ -28,7 +28,7 @@ When two complete local exports from that reader are already available, pass the
 python3 scripts/compare_feedback.py BEFORE.json AFTER.json
 ```
 
-Use both exports from the same host, base repository, PR number and PR ID. Check that access and collection scope were comparable. The export carries no capture time or viewer identity. Do not substitute pasted excerpts, filtered arrays or GraphQL pages. On failure, check the inputs before reporting a delta.
+Use both exports from the same host, base repository, PR number and PR ID. Check that access and collection scope were comparable. The export carries no capture time or viewer identity. Do not substitute pasted excerpts, filtered arrays or GraphQL pages. The first reader version omitted only `pullRequest.author`. The helper lists that field under `uncollected.before` or `uncollected.after` and compares the shared fields. An explicit null author means the reader queried the field and received no actor. On failure, check the inputs before reporting a delta.
 
 The helper matches stable IDs and prints field names and zero-based array positions. For example, `{"before":0,"after":1,"fields":["body"]}` in `reviews` means the same review body changed. Under a thread, `comments` uses positions within that thread. A single `before` or `after` means visible only in that export. Look up the stable ID in the indicated export for a handoff. Keep raw bodies and file paths private.
 
