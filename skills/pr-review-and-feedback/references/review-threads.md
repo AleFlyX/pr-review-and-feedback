@@ -32,7 +32,7 @@ Use both exports from the same host, base repository, PR number and PR ID. Check
 
 The helper matches stable IDs and prints field names and zero-based array positions. For example, `{"before":0,"after":1,"fields":["body"]}` in `reviews` means the same review body changed. Under a thread, `comments` uses positions within that thread. A single `before` or `after` means visible only in that export. Look up the stable ID in the indicated export for a handoff. Keep raw bodies and file paths private.
 
-Inspect the indicated records. Distinguish an edited decision, a new reply and a thread status change. A timestamp by itself establishes none of these. Earlier-only records may reflect visibility. A head, base, target or PR state change calls for a [re-review](re-review.md) within scope. Check the review's commit and current gates before reporting approval for the new head.
+Inspect the indicated records. Distinguish an edited decision, a new reply and a thread status change. A timestamp by itself establishes none of these. Earlier-only records may reflect visibility. A reply may predate an edit to the same comment. Compare the actual requests and evidence before crediting it. For a [re-review](re-review.md), check the review's commit, head, target and current gates before reporting approval. For progress alone, stop at the observed changes.
 
 ## Decide and act by cause
 
