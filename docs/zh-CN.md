@@ -44,6 +44,10 @@ npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 
 需要全量反馈时，可指定主机和目标仓库，使用[只读 GitHub 采集器](../skills/pr-review-and-feedback/references/review-threads.md)。要区分队列变化和看不到某个字段，可以使用[本地快照比较器](../skills/maintainer-triage/references/snapshot.md)。两个辅助脚本都可选，也可以直接给助手提供导出数据或补丁。
 
+## 跨会话接着做
+
+试着说“打开维护者工作台，从上次完整评审接着看 #12，列出等我拍板的事”。评审包里的[私有工作流](../skills/pr-review-and-feedback/references/workflow.md)按仓库和维护人记录待审、待修、待回复和合并后还要验收的事项。下次做相近的改动，会带出以前验证过的回归用例。可以看终端，也可导出离线 HTML 看板。只有同意跟踪时才保存。工具不会发消息或合并 PR。
+
 ## 测试全绿，为什么还要要求修改？
 
 [示例 PR](../evals/fixtures/first.patch) 要求只收录有效订阅，同一邮箱只出现一次，并按第一次有效订阅的顺序排列。

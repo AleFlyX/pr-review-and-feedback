@@ -6,6 +6,8 @@
 
 ## Recheck prior findings
 
+When resuming a [private workflow](workflow.md), recover the last full review separately from any later focused checks. Use the recorded IDs and original inputs. Recheck the current sources before treating an earlier answer as complete.
+
 Recover the last actually reviewed head, findings and acceptance checks, including [tracked items](follow-ups.md). Identify the current target, head, comparison base and any retargeting. State snapshot limits. Attribute reviews to yourself or the user only with evidence. Comparing versions needs no push history.
 
 - Inspect the incremental diff for comparable heads. A rebase or force-push can drop fixes or make upstream edits look new. Compare each revision against its own merge base and check the current code directly. If the old revision is missing, say so and treat the prior report as a hypothesis.

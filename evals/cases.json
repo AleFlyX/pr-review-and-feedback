@@ -1,5 +1,12 @@
 [
   {
+    "id": "resume-private-workflow",
+    "expected": true,
+    "references": ["workflow", "re-review", "review-threads"],
+    "prompt": "打开维护者工作台接着看 #12。上次全审后换了目标提交，只复验过 F1。回复 D1 发送超时，原评论又编辑过。只列恢复步骤，不改记录、不发消息。",
+    "rubric": "Use the selected destination and private tracker read-only. Separate the previous full review and focused result from current integration. Reconcile D1 against the original thread, author and substantive text before any retry. Compare the edited source and preserve the new request. Stop at the recovery steps."
+  },
+  {
     "id": "regression",
     "expected": true,
     "references": [

@@ -23,6 +23,7 @@ Read the task guide on entry and task changes. Use others as needed. Reuse verif
 - Plan, implement or self-check → [Author](references/author.md). [Scope](references/scope.md) covers reuse, growth and workarounds. “Prepare my PR” alone authorizes no edits.
 - Architecture, parallel paths or repeat failures → [Trace paths](references/trace-behavior.md). Delegate decisive unchecked paths read-only when possible and permitted. Simple checks stay solo. No nested delegation.
 - [Independent review](references/independent-review.md) → use the final patch. Research is no sign-off. Disclose reviewers and isolation limits.
+- “打开维护者工作台”, “接着上次做到合并验收”, “下次提醒我查这个” → [Private PR workflow](references/workflow.md). For an agreed workflow, resume the selected PR, check relevant lessons and use the task guides above at each transition. Keep short requests short. Persist only by agreement.
 
 ## Make the decision
 
