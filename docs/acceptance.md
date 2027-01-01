@@ -16,6 +16,12 @@ Setup downloads [skills-ref](https://github.com/agentskills/agentskills/tree/mai
 
 Read the advisory Markdown reports in `.local/acceptance-tools/reports/`. Check the real load path and repository-level tests when a standalone analysis flags large supporting files or missing tests. The command can exit successfully with advisory findings. A high score alone cannot establish that answers improve.
 
+### Run a single-package check
+
+`python3 -B -m unittest discover -s tests -p 'test_standalone.py' -v` runs the snapshot and feedback CLIs from an unrelated temporary project. Each run installs one skill into a separate directory and gives the process an empty home, a controlled command path and Python's standard library. The feedback test runs a local `gh` stub with POSIX `/bin/sh`. The workspace test requires Git and permission to create a symbolic link to its executable. The suite compares file contents and directory entries before and after each read-only command.
+
+In a checkout, the tests copy the current bytes of files listed by `git ls-files`. Stage new package files to include them. In a clean `git archive` export, the exported files are the installation source. Revisions shipping the workspace guide also exercise workspace discovery and compare the upgrade preview with the installed PR template.
+
 ## Freeze a comparison
 
 1. Fix the client, model, effort, context, permissions, tools, network access and evidence availability. Save the old and candidate package trees with distinct version identifiers. Reserve new cases by task family for validation after tuning.
