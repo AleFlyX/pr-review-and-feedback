@@ -18,7 +18,7 @@ Read the advisory Markdown reports in `.local/acceptance-tools/reports/`. Check 
 
 ### Run a single-package check
 
-`python3 -B -m unittest discover -s tests -p 'test_standalone.py' -v` runs the snapshot and feedback CLIs from an unrelated temporary project. Each run installs one skill into a separate directory and gives the process an empty home, a controlled command path and Python's standard library. The feedback test supplies a local `gh` stub. The suite compares file contents and directory entries before and after each read-only command.
+`python3 -B -m unittest discover -s tests -p 'test_standalone.py' -v` runs the snapshot and feedback CLIs from an unrelated temporary project. Each run installs one skill into a separate directory and gives the process an empty home, a controlled command path and Python's standard library. The feedback test runs a local `gh` stub with POSIX `/bin/sh`. The workspace test requires Git and permission to create a symbolic link to its executable. The suite compares file contents and directory entries before and after each read-only command.
 
 In a checkout, the tests copy the current bytes of files listed by `git ls-files`. Stage new package files to include them. In a clean `git archive` export, the exported files are the installation source. Revisions shipping the workspace guide also exercise workspace discovery and compare the upgrade preview with the installed PR template.
 

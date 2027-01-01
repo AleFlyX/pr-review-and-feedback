@@ -46,10 +46,16 @@ class StandaloneTest(unittest.TestCase):
         root = SKILLS.parent
         if (root / ".git").exists():
             tracked = subprocess.check_output(
-                ["git", "ls-files", "-z", "--", "."], cwd=source,
+                ["git", "ls-files", "--stage", "-z", "--", source.relative_to(root)],
+                cwd=root,
                 env=fixture_env(GIT_CEILING_DIRECTORIES=str(root.parent)),
             )
-            paths = [source / os.fsdecode(item) for item in tracked.split(b"\0")[:-1]]
+            paths = []
+            for entry in tracked.split(b"\0")[:-1]:
+                metadata, filename = entry.split(b"\t", 1)
+                path = root / os.fsdecode(filename)
+                self.assertFalse(metadata.startswith(b"160000 "), f"Gitlink in skill: {path}")
+                paths.append(path)
         else:
             # A clean source archive already contains the files being distributed.
             paths = [p for p in source.rglob("*") if p.is_file() or p.is_symlink()]
@@ -110,12 +116,17 @@ class StandaloneTest(unittest.TestCase):
 
     def test_workspace_templates(self):
         # The workspace guide travels with the CLI in either package layout.
-        guides = sorted(SKILLS.glob("*/references/workspace.md"))
-        if not guides:
+        guides = {p.parents[1] for p in SKILLS.glob("*/references/workspace.md")}
+        scripts = {p.parents[1] for p in SKILLS.glob("*/scripts/workspace.py")}
+        self.assertEqual(guides, scripts, "Workspace guide and CLI must ship together")
+        dedicated = SKILLS / "review-workspace"
+        if dedicated.is_dir():
+            self.assertIn(dedicated, scripts, "Missing workspace guide and CLI")
+        if not scripts:
             self.skipTest("No workspace CLI in this revision")
-        self.assertEqual(len(guides), 1)
-        guide = guides[0]
-        package = self.install(guide.parents[1].name)
+        self.assertEqual(len(scripts), 1)
+        package = self.install(scripts.pop().name)
+        self.assertTrue((package / "references/workspace.md").is_file())
         script = package / "scripts/workspace.py"
         git = shutil.which("git")
         (self.bin / "git").symlink_to(git)
