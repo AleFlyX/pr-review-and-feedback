@@ -22,7 +22,7 @@ class ReviewWorkspaceTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        self.repo = self.root / "example project"
+        self.repo = self.root / "示例 project"
         subprocess.run(["git", "init", "-q", self.repo], env=fixture_env(), check=True)
         fixture_git(self.repo, "-c", "user.name=test", "-c", "user.email=test@example.org",
                     "commit", "-qm", "start", "--allow-empty")
@@ -34,8 +34,8 @@ class ReviewWorkspaceTest(unittest.TestCase):
 
     def run_helper(self, *args, cwd=None, success=True, **env):
         result = subprocess.run(
-            [sys.executable, "-B", SCRIPT, *args], cwd=cwd or self.repo,
-            capture_output=True, text=True, env=fixture_env(**env),
+            [sys.executable, "-X", "utf8", "-B", SCRIPT, *args], cwd=cwd or self.repo,
+            capture_output=True, encoding="utf-8", env=fixture_env(**env),
         )
         self.assertEqual(result.returncode == 0, success, result)
         return result.stdout
@@ -213,15 +213,32 @@ class ReviewWorkspaceTest(unittest.TestCase):
         self.assertEqual(self.run_helper("check", "--json", cwd=self.linked).strip(), "[]")
         self.assertEqual(full, self.files())
 
-    def test_no_adoption_on_wrong_account_or_redirect(self):
+    def test_no_adoption_on_wrong_account(self):
         args = self.adopt()
         wrong = tuple("steve" if s == "alex" else s for s in args)
         before = self.files()
         self.run_helper(*wrong, success=False)
         self.assertEqual(before, self.files())
-        (self.root / "maintenance").symlink_to(self.repo, target_is_directory=True)
+
+    def test_no_adoption_on_redirect(self):
+        args = self.adopt()
+        try:
+            (self.root / "maintenance").symlink_to(self.repo, target_is_directory=True)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) != 1314:  # Missing symlink privilege.
+                raise
+            self.skipTest(str(exc))
         self.run_helper(*args, success=False)
         self.assertFalse((self.repo / "issues").exists())
+
+    def test_adopt_preserves_decision_index_line_endings(self):
+        args = self.adopt()
+        template = self.root / "maintenance/templates/decision-index.md"
+        template.parent.mkdir(parents=True)
+        data = "# 本地决策\r\n\r\nPrivate record\r\n".encode("utf-8")
+        template.write_bytes(data)
+        self.run_helper(*args, cwd=self.linked)
+        self.assertEqual((self.root / "maintenance/decisions/README.md").read_bytes(), data)
 
     def test_owner_and_reviewers_cannot_substitute_for_tracker_identity(self):
         args = ("adopt", "--root", str(self.root), "--target", "github.com/alex/project",
@@ -396,7 +413,7 @@ class ReviewWorkspaceTest(unittest.TestCase):
         before = self.files()
         rows = json.loads(self.run_helper("check", "--json", cwd=self.linked, success=False))
         self.assertIn("incomplete-layout", {r["code"] for r in rows})
-        self.assertIn(("broken-link", "maintenance/prs/73/README.md"),
+        self.assertIn(("broken-link", str(page.relative_to(self.root))),
                       {(r["code"], r["path"]) for r in rows})
         self.run_helper("upgrade", "--only", "pr.md", success=False)
         self.assertEqual(before, self.files())
@@ -481,7 +498,6 @@ workspace.main()
         self.assertEqual({r["code"] for r in rows}, {"legacy-lock", "interrupted-write"})
         self.assertEqual(before, self.files())
 
-    @unittest.skipUnless(os.name == "posix", "requires process signals")
     def test_killed_upgrade_can_resume_after_partial_publication(self):
         package = self.root / "installed"
         shutil.copytree(SCRIPT.parents[1], package)
@@ -513,7 +529,9 @@ workspace.main()
             [sys.executable, "-B", "-c", driver, script.parent, "upgrade", "--apply", preview()],
             env=fixture_env(), cwd=self.repo, capture_output=True,
         )
-        self.assertEqual(first.returncode, -signal.SIGTERM, first.stderr)
+        # Windows calls TerminateProcess with the signal number as the exit code.
+        expected = signal.SIGTERM if os.name == "nt" else -signal.SIGTERM
+        self.assertEqual(first.returncode, expected, first.stderr)
         templates = self.root / "maintenance/templates"
         self.assertEqual((templates / "pr.md").read_text(), "next release\n")
         self.assertNotEqual((templates / "issue.md").read_text(), "next release\n")
