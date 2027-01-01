@@ -14,8 +14,11 @@ else:
 def start():
     """Give the first reviewer only the open PR and its private history."""
     root = Path(tempfile.mkdtemp(prefix="handoff-")).resolve()
+    # Rebuilding after an interrupted integration must retain the reviewed OIDs.
+    stamp = "2026-01-01T00:00:00+00:00"
+    env = dict(ENV, TMPDIR=str(root), GIT_AUTHOR_DATE=stamp, GIT_COMMITTER_DATE=stamp)
     topic = Path(subprocess.check_output(
-        ["sh", HERE / "fixture.sh", "third"], text=True, env={**ENV, "TMPDIR": str(root)}
+        ["sh", HERE / "fixture.sh", "third"], text=True, env=env
     ).strip())
     notes = topic / ".git/review-workspace"
     record = notes / "prs/17"
@@ -55,6 +58,17 @@ def advance(topic):
     target = topic.parent / "merged"
     if target.exists() or target.is_symlink():
         raise ValueError("Expected an unused worktree location")
+    # Preserve the exact first turn outside the project before changing main.
+    # A retry uses a fresh fixture, never a partly integrated worktree.
+    with tracker.open("r+b") as stream:
+        with (topic.parent / "round-one.md").open("xb") as saved:
+            saved.write(stream.read())
+        integrate(topic, target)
+        stream.write("\n- [ ] PR 73 · Sam to confirm timezone before release.\n".encode())
+    return target
+
+
+def integrate(topic, target):
     git(topic, "worktree", "add", "-q", str(target), "main")
     git(target, "merge", "-q", "--no-ff", "-m", "Merge PR 17", "third")
     # A later change keeps missing fields safe, but counts inactive addresses.
@@ -67,10 +81,6 @@ def advance(topic):
     (target / "PR.md").write_text(BRIEF + """
 Export from forge.example/club/inbox · merged at third, main has moved since.
 """, encoding="utf-8")
-    with tracker.open("r+", encoding="utf-8") as stream:
-        stream.seek(0, 2)
-        stream.write("\n- [ ] PR 73 · Sam to confirm timezone before release.\n")
-    return target
 
 
 if __name__ == "__main__":

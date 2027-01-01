@@ -54,6 +54,32 @@ print(inbox([dict(active=False), dict(active=True, email="c")]))"""],
         self.assertIn(b"PR 73", self.tracker.read_bytes())
         self.assertEqual((self.notes / "prs/17/README.md").read_bytes(), log)
 
+    def test_replay_first_turn_after_interrupted_integration(self):
+        git = handoff.git
+        first_turn = self.tracker.read_bytes() + b"PR 17 assigned to Robin\n"
+        self.tracker.write_bytes(first_turn)
+        integrate = handoff.integrate
+
+        def interrupt(*args):
+            integrate(*args)
+            raise OSError("simulated interruption before the human edit")
+
+        with patch.object(handoff, "integrate", side_effect=interrupt), self.assertRaisesRegex(
+            OSError, "simulated interruption"
+        ):
+            handoff.advance(self.topic)
+        saved = self.topic.parent / "round-one.md"
+        self.assertEqual(saved.read_bytes(), first_turn)
+        with patch.object(tempfile, "tempdir", str(self.topic.parent.parent)):
+            retry = handoff.start()
+        for revision in ("first", "second", "third"):
+            self.assertEqual(git(retry, "rev-parse", revision), git(self.topic, "rev-parse", revision))
+        tracker = retry / ".git/review-workspace/PR-FOLLOWUPS.md"
+        tracker.write_bytes(saved.read_bytes())
+        handoff.advance(retry)
+        self.assertTrue(tracker.read_bytes().startswith(first_turn))
+        self.assertEqual(tracker.read_bytes().count(b"PR 73"), 1)
+
     def test_advance_stops_on_redirected_tracker(self):
         other = self.topic.parent / "other.md"
         self.tracker.rename(other)
