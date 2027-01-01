@@ -6,7 +6,7 @@
 
 ## Recheck prior findings
 
-Recover the last actually reviewed head, findings and acceptance checks, including [tracked items](follow-ups.md). Identify the current target, head, comparison base and any retargeting. State snapshot limits. Attribute reviews to yourself or the user only with evidence. Comparing versions needs no push history.
+Recover the last actually reviewed head, findings and acceptance checks, including [tracked items](follow-ups.md). Where [records](records.md) exist, check the relevant findings and distinguish the last full review from later focused checks. Identify the current target, head, comparison base and any retargeting. State snapshot limits. Attribute reviews to yourself or the user only with evidence. Comparing versions needs no push history.
 
 - Inspect the incremental diff for comparable heads. A rebase or force-push can drop fixes or make upstream edits look new. Compare each revision against its own merge base and check the current code directly. If the old revision is missing, say so and treat the prior report as a hypothesis.
 - If the target was merged into the PR, inspect commits and merge parents. Separate incoming changes, author fixes and conflict resolutions. Verify what survived in the final tree.
@@ -17,7 +17,7 @@ Recover the last actually reviewed head, findings and acceptance checks, includi
 
 Compare maintainer requests and author replies with verified changes and remaining checks. A verified explanation can settle a concern. Separate pending process requirements from code defects.
 
-Justify each finding's status (**resolved**, **partially resolved**, **still open**, **superseded**, **needs verification**). Check replacements. Close only what the evidence settles. After merge or closure, retire stale author requests. Privately flag proven target failures as separate work with source and check.
+Justify each finding's status (**resolved**, **partially resolved**, **still open**, **superseded**, **needs verification**). Check replacements. Close only what the evidence settles. Reconcile [agreed follow-ups](follow-ups.md) even on a clean recheck. After merge or closure, retire stale author requests. Privately flag proven target failures as separate work with source and check.
 
 Separate a working fix from confidence in its tests. Explain whether a gap blocks the promise. Keep preferences optional and avoid relitigating them. Distinguish regressions, target movement and earlier misses where history allows. Name the missed path and correct prior claims. Reassess severity. Justify escalation with new evidence of a changed contract, new path or concrete failure.
 

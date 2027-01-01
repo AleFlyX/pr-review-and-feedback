@@ -33,11 +33,29 @@ Alternatively, copy just the desired folder from [skills](skills), including its
 
 For the installer, `-a claude-code` and `-a codex` select those clients. If your agent has no skill menu, provide the chosen `SKILL.md` and let it open the linked guides. Discovery and tool access depend on the host. See [routing tips](docs/routing.md) if short requests miss.
 
+### Optional private review workspace
+
+Use [one workspace per target repository](docs/adr/0004-workspace-scope.md). Branches, linked worktrees and PRs from forks into that repository share its notes. Keep other targets and their permissions separate. Cross-project summaries are read-only.
+
+After installation, ask `$pr-review-and-feedback startup` in a personal clone to preview [workspace choices](skills/pr-review-and-feedback/references/workspace.md). The first interactive full PR review can also offer setup. Reuse an agreed tracker, skip without writing or save a no-prompt preference for this clone. To start fresh, choose one layout.
+
+- **Full** for ongoing maintenance. A dedicated private parent containing only the main clone gets a scoped AGENTS.md, one action list, `maintenance/`, `worktrees/`, `.cache/` and `.dtmp/`. The [storage guide](skills/pr-review-and-feedback/references/records.md) covers a living decision index and short architecture decision records (ADRs).
+- **Light** for occasional reviews. Keep one action list and PR and issue folders in shared Git metadata. These notes disappear with the clone.
+
+For ongoing updates, say “Use this workspace to track my findings across reviews.”
+
+### Maintain the workspace
+
+Use `$pr-review-and-feedback startup` to adopt an existing tracker. Full setup copies [eight templates and their guide](skills/pr-review-and-feedback/assets/templates/README.md). Light setup uses built-ins until you choose a local override. Prefer local forms for future records.
+
+- `$pr-review-and-feedback workspace check` lists local layout, link, template and duplicate diagnostics without making changes.
+- `$pr-review-and-feedback workspace upgrade` previews diffs. Confirm all safe changes or name specific templates. Preserve local customizations, unknown copies, existing decisions and review history.
+
 ## Everyday requests
 
 - **“Review this PR.”** Get an outside, read-only assessment, even for your own PR. A batch checks duplicate fixes, dependencies and joint regressions. For merge decisions, it also suggests a safe order or explains what blocks it.
 - **“They pushed a fix. Look again.”** Recheck the original failure, separate regressions from earlier misses and explain changed severity. If distinct findings reveal a wider impact, a full re-review explains the design through one user journey. Focused checks stay focused.
-- **“What's still open from past reviews?”** [Review follow-ups](skills/pr-review-and-feedback/references/follow-ups.md) separate author checks from independent issues and decisions. Opt in to a private `PR-FOLLOWUPS.md` to carry these across reviews. A merged PR can still have unresolved follow-ups.
+- **“Which past reviews need me now?”** [Review follow-ups](skills/pr-review-and-feedback/references/follow-ups.md) distinguish unsent findings, requests awaiting a reply, checks to rerun, independent issues and decisions. Opt in to a private `PR-FOLLOWUPS.md` across reviews. Listing stays read-only.
 - **“How does this PR work? Why does the bug keep coming back?”** [Trace the behavior](skills/pr-review-and-feedback/references/trace-behavior.md) before choosing a fix. Where the host permits it, a read-only subagent checks a separate path that could change the conclusion. Serious risks come with a brief on author replies, verified changes and remaining decisions.
 - **“Fix the review feedback.”** Group related requests, check each remedy, fix locally and show what happened to each item. A draft, a code change, a reply and a resolved thread are separate outcomes.
 - **“Implement this, then ask another agent to review.”** The [independent reviewer](skills/pr-review-and-feedback/references/independent-review.md) receives the goal and actual snapshot without the author's verdict. If delegation is unavailable, an implementing agent labels its own check as a self-review. A different agent can directly review your patch.

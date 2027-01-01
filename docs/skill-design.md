@@ -22,7 +22,7 @@
 | 这份改动能合吗 | [技术评审](../skills/pr-review-and-feedback/references/review.md)确认目标分支、版本和验收要求，沿真实输入追到用户结果，检验反例。分开说明技术结论、剩余价值和实际合并条件。 |
 | 作者改了，再看下 | [复审](../skills/pr-review-and-feedback/references/re-review.md)默认先核旧问题，再看当前完整改动。对照回复、代码和新旧实现的测试结果，区分旧遗漏与新回归。点名只查一项时就停在该项。 |
 | 这条建议有道理吗，修完了吗 | [判断建议](../skills/pr-review-and-feedback/references/feedback.md)分别验证诊断和修法。[处理反馈](../skills/pr-review-and-feedback/references/review-threads.md)按原因修一次，按来源交代。改完、验证、推送、回复与关线程分别确认。 |
-| 需要我做什么 | 私下分清作者待修、独立跟进和待拍板事项。合并或关闭后撤下过时要求，在目标版本复验。按已有授权维护[私有跟进](../skills/pr-review-and-feedback/references/follow-ups.md)。 |
+| 需要我做什么 | 根据身份和证据判断下一步。未发出的意见还在评审人手里，发出后等作者，收到相关修改后由评审人复验。合并后在目标版本核对，独立问题和待定选择继续保留。按已有授权维护[私有跟进](../skills/pr-review-and-feedback/references/follow-ups.md)。 |
 | 给作者写意见，或代作者回复评审 | 有争议先核实。以评审者口吻[给作者写意见](../skills/pr-review-and-feedback/references/review-comments.md)，以作者口吻[回复评审](../skills/contribution-writing/references/review-reply.md)。写稿、发布和上传各看授权。 |
 
 切换任务时沿用有版本依据的事实。版本、目标或验收条件变化后重查受影响部分。安排独立复核时，交给复核者最终快照、目标和必要约束，避免把实现者的预期结论一起交给复核者。详见[任务交接](routing.md)。

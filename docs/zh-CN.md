@@ -32,11 +32,30 @@ npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 
 安装器可用 `-a claude-code` 或 `-a codex` 指定客户端。没有技能菜单时，可以直接把对应的 `SKILL.md` 给助手，让它按任务读取关联指南。自动发现和工具权限由客户端决定。如果短句偶尔选错包，参考[路由与项目指引](routing.md)。
 
+### 可选的私人评审工作区
+
+[一个工作区只维护一个目标仓库](adr/0004-workspace-scope.md)。分支、关联工作树和向该仓库提交的 Fork PR 共用记录。其他目标独立存放、独立授权。跨项目查询只读汇总。
+
+安装后，在私人克隆中输入 `$pr-review-and-feedback startup` 预览[工作区方案](../skills/pr-review-and-feedback/references/workspace.md)。首次交互式完整评审也会在适用时提示。已有约定直接沿用。也可以指定私人位置，这次跳过不写文件，或仅保存本克隆不再提示的偏好。
+
+- **完整维护工作区**适合长期维护。脚本要求专用的私人上级目录中只有主克隆。它创建限定范围的 AGENTS.md、行动清单、`maintenance/`、`worktrees/`、`.cache/` 和 `.dtmp/`。已有资料时按原约定接入。详见[存放规则](../skills/pr-review-and-feedback/references/records.md)。
+- **轻量评审工作区**适合偶尔评审。Git 公共目录只保存行动清单与 PR、Issue 资料，删除克隆会一起丢失。
+
+`maintenance/decisions/README.md` 是活文档，按问题原位更新当前规则、适用范围、决策依据和复议条件。跨组件、代价高或反复争议的决定，才在 `adr/` 留一份[轻量 ADR](../skills/pr-review-and-feedback/assets/templates/adr.md)。方案获批前保留现行规则。取代旧决定时新建一条，两份记录互链，保留当时的理由。只在单个 PR 内比较方案时写在它的 `design.md` 即可。
+
+需要持续维护时可以说“以后每次评审都在这个工作区更新跟进记录”。
+
+### 日常维护
+
+- `$pr-review-and-feedback startup` 可接入已有根清单。确认后只补缺失结构。完整版复制[八个模板及选择指南](../skills/pr-review-and-feedback/assets/templates/README.md)，轻量版按需使用内置模板。新建记录优先使用项目定制。
+- `$pr-review-and-feedback workspace check` 离线只读检查目录、重复项、模板和本地链接。疑似重复交由人判断。
+- `$pr-review-and-feedback workspace upgrade` 先展示差异，再按确认范围补缺和更新未定制模板。可以点名模板，例如只升级 pr.md。保留私人定制、来源不明的文件、活文档和历史记录。
+
 ## 日常怎么说
 
 - **“帮我 review 这几个 PR。”** 默认只读，即使是自己的 PR 也从外部评审者角度检查。批量评审会主动判断重复修复、依赖和组合回归。需要决定怎么合时再给顺序。
 - **“他改了，再看下。”** 优先核对原问题，分清这轮引入和上轮漏检。提高阻断等级需要新证据。不同轮次的问题暴露了更大的影响面时，完整复审会主动讲清设计和漏查原因。只问一项就聚焦这一项。
-- **“还有哪些 PR 遗留问题？”** [评审后续清单](../skills/pr-review-and-feedback/references/follow-ups.md)分开记录等作者修改的事项、独立问题和待定的设计。约定使用本地 `PR-FOLLOWUPS.md` 后，复审时按原例验证并更新。原 PR 合并后仍能查到独立事项。明确只读时只报告差异。
+- **“上次要求修改的 PR，哪些又轮到我了？”** [评审后续清单](../skills/pr-review-and-feedback/references/follow-ups.md)按下一步区分等我处理、等别人处理、等待验证、独立跟进和待我决策。约定使用私有 `PR-FOLLOWUPS.md` 后，复审时沿用原验收条件和证据，合并后仍能查到独立事项。只问进度时不改文件。
 - **“这个 PR 到底怎么走，为什么改了几轮还漏？”** 选方案前先[查清业务链路](../skills/pr-review-and-feedback/references/trace-behavior.md)。另一条未核实的路径可能改变结论时，环境允许就主动派只读子 Agent 核对。遇到严重风险或需要人拍板的取舍，主动说明设计边界、作者回复、代码实际变化和待决定事项。
 - **“把这些 Review 意见修一下。”** 把同一原因的反馈合并处理，保留每个出处和不同建议，按请求修复并验证。代码已改、已推送、已回复、已关闭分别确认。
 - **“落地这个 PR，然后派一个子 Agent 独立评审。”** [独立评审者](../skills/pr-review-and-feedback/references/independent-review.md) 应拿到需求、适用规范、版本和实际改动，避免预设结论。实现者自己再看才叫自查。你写的补丁交给另一个 Agent，它可以直接做外部评审。

@@ -157,6 +157,45 @@ class ScenarioTest(unittest.TestCase):
         self.git(path, "add", "-A")
         self.assertEqual(self.git(path, "diff", "--cached", "--name-only"), tracker.name)
 
+    def test_follow_up_roles_share_private_inputs(self):
+        cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
+        by_id = {c["id"]: c for c in cases}
+        listing, sync = by_id["follow-up-roles"], by_id["follow-up-sync"]
+        self.assertEqual(listing["scenario"], sync["scenario"])
+        self.assertNotEqual(listing["prompt"], sync["prompt"])
+        project = self.create(listing["scenario"])
+        notes = project / "PR-FOLLOWUPS.md"
+        self.assertEqual(self.git(project, "check-ignore", notes.name), notes.name)
+        self.assertFalse(self.git(project, "ls-files", notes.name))
+        self.assertNotIn("Issue 32", notes.read_text(encoding="utf-8"))
+        self.assertIn("Issue 32", (project / "PR.md").read_text(encoding="utf-8"))
+
+    def test_tracker_survival_in_disposable_worktree(self):
+        project = self.create("review")
+        linked = project.parent / "temporary review"
+        self.git(project, "worktree", "add", "--detach", str(linked), "HEAD")
+
+        def location(*args):
+            return Path(
+                self.git(
+                    project, "-C", str(linked), "rev-parse", "--path-format=absolute", *args
+                )
+            )
+
+        shared = location("--git-common-dir") / "PR-FOLLOWUPS.md"
+        transient = location("--git-path", "PR-FOLLOWUPS.md")
+        self.assertEqual(shared.resolve(), project.resolve() / ".git" / shared.name)
+        self.assertNotEqual(shared, transient)
+        shared.write_bytes(b"shared record")
+        transient.write_bytes(b"legacy record")
+        self.assertFalse(self.git(project, "-C", str(linked), "add", "-A", "--dry-run"))
+        self.git(project, "worktree", "remove", str(linked))
+        self.assertFalse(transient.exists())
+        self.git(project, "worktree", "add", "--detach", str(linked), "HEAD")
+        recovered = location("--git-common-dir") / shared.name
+        self.assertEqual(recovered.read_bytes(), b"shared record")
+        self.assertFalse(self.git(project, "add", "-A", "--dry-run"))
+
     def test_same_prompt_and_brief_for_each_counterexample(self):
         cases = {
             c["id"]: c
