@@ -34,7 +34,7 @@ class ReviewWorkspaceTest(unittest.TestCase):
 
     def run_helper(self, *args, cwd=None, success=True, **env):
         result = subprocess.run(
-            [sys.executable, "-X", "utf8", "-B", SCRIPT, *args], cwd=cwd or self.repo,
+            [sys.executable, "-B", SCRIPT, *args], cwd=cwd or self.repo,
             capture_output=True, encoding="utf-8", env=fixture_env(**env),
         )
         self.assertEqual(result.returncode == 0, success, result)
@@ -43,6 +43,18 @@ class ReviewWorkspaceTest(unittest.TestCase):
     def files(self):
         return {p.relative_to(self.root): p.read_bytes() if p.is_file() else None
                 for p in self.root.rglob("*")}
+
+    def test_redirected_output_preserves_unicode_paths_with_legacy_encoding(self):
+        encoding = {"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+        self.assertIn(str(self.tracker), self.run_helper(*INIT, **encoding))
+        self.assertTrue(self.tracker.is_file())
+        self.tracker.unlink()
+        failed = subprocess.run(
+            [sys.executable, "-B", SCRIPT, "status"], cwd=self.repo,
+            env=fixture_env(**encoding), capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(failed.returncode, 2)
+        self.assertIn(str(self.notes), failed.stderr)
 
     def test_preview_does_not_write_and_mute_is_explicit(self):
         before = self.files()

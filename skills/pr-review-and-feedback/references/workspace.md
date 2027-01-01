@@ -18,6 +18,8 @@ In the verified personal checkout, set `SKILL_DIR` to the installed package and 
 python3 "$SKILL_DIR/scripts/workspace.py" startup
 ```
 
+The CLI writes UTF-8 when standard output or standard error is redirected. Decode captured output as UTF-8, including paths and JSON diagnostics.
+
 A root tracker, even without the rest of the layout, deserves inspection. Check candidates in registered worktrees and their Git metadata before setup. Preserve the only copy before an authorized worktree removal. Never upgrade a tracker-only agreement, move existing material or replace instructions silently.
 
 ## Choose a layout
