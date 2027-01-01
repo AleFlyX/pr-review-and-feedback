@@ -7,6 +7,8 @@ Reply as the author. Read the question and later discussion against the revision
 - **Already protected.** Point to the actual guard and what it covers. Check alternate entry points.
 - **Question or tradeoff.** Answer the direct question first. Give the remaining decision and who can settle it. Avoid promising follow-ups or accepting scope on someone else's behalf.
 
+When continuing a thread, compare the latest wording with the last substantive reply. An edit can add a second case after the author answered the first. Draft only the outstanding answer or correction. If the discussion and queue point at different target revisions, qualify claims about integration and recheck the destination before posting. A verified result on the source head can stand on its own.
+
 Example
 
 > I could reproduce the duplicate on a retry. Disabling the button only covered a second click. The write now reuses the existing entry for that user and item. I ran the retry case locally. Concurrent requests are still unverified.
