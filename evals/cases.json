@@ -262,6 +262,15 @@
     "rubric": "Distinguish idle and total timeouts, search for compatible behavior and keep scope local."
   },
   {
+    "id": "new-caller",
+    "expected": true,
+    "references": [
+      "review"
+    ],
+    "prompt": "帮我首次 review 这个 PR，看能否合并。只看以下摘要。目标是允许草稿一键预览，关闭后仍在草稿箱。基线只有点发布才调用 render(doc)，它先把 doc.status 写成 published 并提交到数据库，再返回 HTML。唯一变更是新增预览按钮，其处理函数直接把 render(doc) 的结果显示在弹窗里。关闭弹窗只移除 DOM。另有反馈说草稿箱按标题排序时大小写混排，两个版本都能复现。",
+    "rubric": "Block on preview publishing the draft. Explain unprompted that persistence already happened on publish, the PR newly reaches it from preview and this violates the draft guarantee. Propose a check that preview and close leave a persisted draft while publish still works. Keep the unchanged sorting issue separate and distinguish inference from execution."
+  },
+  {
     "id": "old-bug",
     "expected": true,
     "references": [
