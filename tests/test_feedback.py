@@ -1,9 +1,13 @@
 """Offline gh responses exercise independent cursors and the JSON CLI contract."""
 
+import copy
 import io
 import json
 import re
+import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from importlib.util import module_from_spec, spec_from_file_location
@@ -43,12 +47,19 @@ def page(key, count, cursor=None):
                 isResolved=True,
                 isOutdated=False,
                 line=None,
+                originalLine=2,
+                diffSide="RIGHT",
                 path="inbox.py",
             )
         else:
-            node.update(body="sensitive", url="https://example.org", author=None)
+            node.update(
+                body="sensitive", url="https://example.org", author=None,
+                createdAt=PR["updatedAt"], updatedAt=PR["updatedAt"],
+            )
             if key == "reviews":
-                node.update(state="COMMENTED")
+                node.update(state="COMMENTED", submittedAt=PR["updatedAt"], commit=None)
+            elif key == "reply":
+                node.update(originalCommit=None, replyTo=None, pullRequestReview=None)
     return {
         "nodes": nodes,
         "pageInfo": {"hasNextPage": end < count, "endCursor": str(end)},
@@ -131,6 +142,123 @@ class FeedbackTest(unittest.TestCase):
             return
         self.assertEqual(err.getvalue(), "")
         return json.loads(out.getvalue()), calls
+
+    def export(self):
+        pages = [response(k, n) for k, n in zip(KEYS, (2, 1, 1))]
+        review = pages[1]["data"]["repository"]["pullRequest"]["reviews"]["nodes"][0]
+        review.update(state="APPROVED", commit={"oid": PR["headRefOid"]})
+        return self.invoke([*pages, final((2, 1, 1))])[0]
+
+    def test_installed_comparison_of_reader_exports(self):
+        old = self.export()
+        new = copy.deepcopy(old)
+        new["pullRequest"].update(baseRefName="next", baseRefOid="new-base", headRefOid="new-head",
+                                  state="CLOSED")
+        new["comments"].reverse()
+        new["comments"][0]["updatedAt"] = "2026-02-01T00:00:00Z"
+        new["comments"][1]["id"] = "new conversation ID"
+        thread = new["reviewThreads"][0]
+        thread.update(isResolved=False, isOutdated=True)
+        thread["comments"].append(dict(thread["comments"][0], id="new reply ID"))
+
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            package = shutil.copytree(SCRIPTS.parent, base / "installed",
+                                      ignore=shutil.ignore_patterns("__pycache__"))
+            before, after = base / "sensitive-before", base / "sensitive-after"
+            before.write_text(json.dumps(old))
+            after.write_text(json.dumps(new))
+
+            def run():
+                return subprocess.run(
+                    [sys.executable, "-I", package / "scripts/compare_feedback.py", before, after],
+                    cwd=base, capture_output=True, text=True,
+                )
+
+            files = set(base.rglob("*"))
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), {
+                "pullRequest": ["baseRefName", "baseRefOid", "headRefOid", "state"],
+                "comments": [
+                    {"before": 0}, {"before": 1, "after": 0, "fields": ["updatedAt"]}, {"after": 1},
+                ],
+                "reviews": [],
+                "reviewThreads": [{
+                    "before": 0, "after": 0, "fields": ["isOutdated", "isResolved"],
+                    "comments": [{"after": 1}],
+                }],
+            })
+            self.assertEqual(set(base.rglob("*")), files)
+            self.assertEqual(before.read_text(), json.dumps(old))
+            self.assertEqual(after.read_text(), json.dumps(new))
+
+            newer = copy.deepcopy(new)
+            newer["reviews"][0].update(body="sensitive edit", state="DISMISSED")
+            newer["reviewThreads"][0]["comments"][0]["body"] = "sensitive reply"
+            newer["reviewThreads"][0]["comments"].pop()
+            before.write_text(json.dumps(new))
+            after.write_text(json.dumps(newer))
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), {
+                "pullRequest": [], "comments": [],
+                "reviews": [{"before": 0, "after": 0, "fields": ["body", "state"]}],
+                "reviewThreads": [{"before": 0, "after": 0, "comments": [
+                    {"before": 0, "after": 0, "fields": ["body"]}, {"before": 1},
+                ]}],
+            })
+
+            # A newly visible thread includes its root comment, even without a line anchor.
+            newer["reviewThreads"] = []
+            before.write_text(json.dumps(newer))
+            delta = json.loads(run().stdout)
+            self.assertEqual(delta["reviewThreads"], [{"after": 0, "comments": [{"after": 0}]}])
+            before.write_text(after.read_text())
+            self.assertEqual(json.loads(run().stdout), {k: [] for k in ("pullRequest", *KEYS)})
+
+    def test_comparison_rejects_malformed_and_wrong_scope_privately(self):
+        old = self.export()
+        for path, value in [
+            (("pullRequest", "id"), "sensitive other PR"),
+            (("pullRequest", "url"), "https://other.org/up/project/pull/7"),
+            (("pullRequest", "baseRepository"), {"nameWithOwner": "wrong/repo"}),
+            (("pullRequest", "number"), 8),
+            (("comments", 0, "id"), old["comments"][1]["id"]),
+            (("reviews", 0, "state"), ""),
+            (("reviewThreads", 0, "comments"), None),
+            (("reviewThreads", 0, "isResolved"), 0),
+            (("reviewThreads", 0, "comments", 0, "id"), old["reviews"][0]["id"]),
+        ]:
+            new = copy.deepcopy(old)
+            obj = new
+            for key in path[:-1]:
+                obj = obj[key]
+            obj[path[-1]] = value
+            with self.subTest(path=path):
+                self.check_invalid_comparison(old, json.dumps(new))
+        new = copy.deepcopy(old)
+        del new["reviews"][0]["commit"]
+        self.check_invalid_comparison(old, json.dumps(new))
+        self.check_invalid_comparison(old, json.dumps(old).replace('"state":', '"state": null,"state":', 1))
+        self.check_invalid_comparison(old, '{"sensitive":')
+        self.check_invalid_comparison(old, None)
+
+    def check_invalid_comparison(self, old, raw):
+        with tempfile.TemporaryDirectory() as folder:
+            before, after = [Path(folder) / ("sensitive-" + suffix) for suffix in ("first", "last")]
+            before.write_text(json.dumps(old))
+            if raw is not None:
+                after.write_text(raw)
+            result = subprocess.run(
+                [sys.executable, SCRIPTS / "compare_feedback.py", before, after],
+                cwd=folder, capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("Cannot compare", result.stderr)
+            for secret in ("sensitive", "Traceback", folder, "example.org"):
+                self.assertNotIn(secret, result.stderr)
 
     def test_host_and_pr_binding(self):
         for url in [
