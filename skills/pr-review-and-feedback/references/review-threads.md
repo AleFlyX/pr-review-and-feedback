@@ -20,6 +20,20 @@ python3 scripts/fetch_feedback.py OWNER/REPO 123 --hostname github.com
 
 Specify the actual host. The default is `GH_HOST` or `github.com`. The read-only helper writes private JSON to stdout with `pullRequest`, `comments`, `reviews` and `reviewThreads` including nested `comments`. Match reply authors against `pullRequest.author.login` when present. Verify the requester's identity separately. Missing actors or review commits remain unknown. The helper fails without a partial export on detected inconsistencies. Report collection failures. Do not treat empty output as an empty queue or save raw threads by default. Multiple reads cannot guarantee an atomic snapshot.
 
+### Compare two existing exports
+
+When two complete local exports from that reader are already available, pass the earlier file first. From the skill directory, run the [offline comparison](../scripts/compare_feedback.py).
+
+```sh
+python3 scripts/compare_feedback.py BEFORE.json AFTER.json
+```
+
+Use both exports from the same host, base repository, PR number and PR ID. Check that access and collection scope were comparable. The export carries no capture time or viewer identity. Do not substitute pasted excerpts, filtered arrays or GraphQL pages. The first reader version omitted only `pullRequest.author`. The helper lists that field under `uncollected.before` or `uncollected.after` and compares the shared fields. An explicit null author means the reader queried the field and received no actor. On failure, check the inputs before reporting a delta.
+
+The helper matches stable IDs and prints field names and zero-based array positions. For example, `{"before":0,"after":1,"fields":["body"]}` in `reviews` means the same review body changed. Under a thread, `comments` uses positions within that thread. A single `before` or `after` means visible only in that export. Look up the stable ID in the indicated export for a handoff. Keep raw bodies and file paths private.
+
+Inspect the indicated records. Distinguish an edited decision, a new reply and a thread status change. A timestamp by itself establishes none of these. Earlier-only records may reflect visibility. A reply may predate an edit to the same comment. Compare the actual requests and evidence before crediting it. For a [re-review](re-review.md), check the review's commit, head, target and current gates before reporting approval. For progress alone, stop at the observed changes.
+
 ## Decide and act by cause
 
 1. Split comments containing independent requests. Group related symptoms by the assumption that failed. Retain each source, its acceptance check and any conflicting remedies. Count distinct reports and distinct causes separately. Popularity cannot validate an assertion.
