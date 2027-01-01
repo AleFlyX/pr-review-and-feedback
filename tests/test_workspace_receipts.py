@@ -95,8 +95,16 @@ def reconcile(files, notes, event, before, checkpoint):
     if state != "draft":
         return "conflict"
 
-    # Require prior receipts on this PR to be fully linked before claiming drafts.
-    for other in detail.parent.glob("C*.md"):
+    # Check prior links in both directions before claiming another draft on this PR.
+    existing = list(detail.parent.glob("C*.md"))
+    paths = {path.relative_to(notes).as_posix().encode() for path in existing}
+    prefixes = tuple(f"- [{box}] PR {event.pr} ".encode() for box in " xX")
+    for row in rows:
+        if row.startswith(prefixes) and b" waiting for Lee [C" in row:
+            target = row.rstrip().rpartition(b"](")[2].removesuffix(b")")
+            if target not in paths:
+                return "conflict"
+    for other in existing:
         if other == detail:
             continue
         header, _, body = (files._read(other) or b"").partition(b"\n")
@@ -370,7 +378,10 @@ class ReceiptTest(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         self.detail.unlink()
         self.finish(self.start(), "conflict")
+        another = replace(FIRST, comment=82, findings=("R2",))
+        self.finish(self.start(another), "conflict")
         self.assertFalse(self.detail.exists())
+        self.assertFalse((self.notes / another.key).exists())
 
     def test_kill_during_exchange_retains_displaced_file_for_inspection(self):
         self.interrupt("exchanged")
