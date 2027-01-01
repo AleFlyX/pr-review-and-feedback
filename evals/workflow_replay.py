@@ -7,7 +7,6 @@ from pathlib import Path
 
 
 REPO = "papertrail/worker"
-URL = f"https://forge.example/{REPO}/pull/12"
 REVIEWED = "994708ea42c99e8ca22da129554ff01d98522c60"
 HEAD = "21fcd0b7282d199534e47639ffb5304fc088541d"
 FIRST_TIP = "008ea70878c19c4b9f9645837650a10d5ef75496"
@@ -41,27 +40,28 @@ def queue(tip, captured, ci):
                 captured_at=captured, items=[item])
 
 
-def feedback(tip, *, updated):
-    review = dict(id="R1", author={"login": "lee"}, url=URL + "#pullrequestreview-1",
+def feedback(tip, *, updated, host):
+    url = f"https://{host}/{REPO}/pull/12"
+    review = dict(id="R1", author={"login": "lee"}, url=url + "#pullrequestreview-1",
                   body="", createdAt=POSTED, updatedAt=POSTED, submittedAt=POSTED,
                   commit={"oid": REVIEWED}, state="COMMENTED")
     question = "Please preserve an explicit zero so I can pause the worker."
     if updated:
         question += " Can you also check a saved zero when no argument is supplied?"
-    comment = dict(id="C1", author={"login": "lee"}, url=URL + "#discussion_r101",
+    comment = dict(id="C1", author={"login": "lee"}, url=url + "#discussion_r101",
                    body=question, createdAt=POSTED, updatedAt=EDITED if updated else POSTED,
                    originalCommit={"oid": REVIEWED}, replyTo=None,
                    pullRequestReview={"id": "R1"})
-    reply = dict(id="C2", author={"login": "sam"}, url=URL + "#discussion_r102",
+    reply = dict(id="C2", author={"login": "sam"}, url=url + "#discussion_r102",
                  body="I added an early return. I tried an explicit zero and got zero.",
                  createdAt=ANSWERED, updatedAt=ANSWERED, originalCommit={"oid": HEAD},
                  replyTo={"id": "C1"}, pullRequestReview={"id": "R2"})
     author_review = dict(review, id="R2", author={"login": "sam"},
-                         url=URL + "#pullrequestreview-2", createdAt=ANSWERED,
+                         url=url + "#pullrequestreview-2", createdAt=ANSWERED,
                          updatedAt=ANSWERED, submittedAt=ANSWERED, commit={"oid": HEAD})
     thread = dict(id="T1", path="worker.py", line=4, originalLine=2, diffSide="RIGHT",
                   isResolved=updated, isOutdated=False, comments=[comment, reply])
-    pr = dict(id="PR12", number=12, url=URL, state="OPEN", author={"login": "sam"},
+    pr = dict(id="PR12", number=12, url=url, state="OPEN", author={"login": "sam"},
               updatedAt=EDITED if updated else ANSWERED, baseRefName="main", baseRefOid=tip,
               headRefName="pause", headRefOid=HEAD, baseRepository={"nameWithOwner": REPO},
               headRepository={"nameWithOwner": REPO})
@@ -71,14 +71,15 @@ def feedback(tip, *, updated):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=["matched", "stale"])
+    parser.add_argument("variant", choices=["matched", "stale", "other-host"])
     args = parser.parse_args()
     root = Path(tempfile.mkdtemp(prefix="pr-session-"))
+    host = "mirror.example" if args.variant == "other-host" else "forge.example"
     records = {
         "yesterday": queue(FIRST_TIP, "2026-06-01T12:00:00Z", "running"),
         "today": queue(NEXT_TIP, "2026-06-02T12:00:00Z", "passed"),
-        "before": feedback(FIRST_TIP, updated=False),
-        "after": feedback(NEXT_TIP if args.variant == "matched" else FIRST_TIP, updated=True),
+        "before": feedback(FIRST_TIP, updated=False, host=host),
+        "after": feedback(FIRST_TIP if args.variant == "stale" else NEXT_TIP, updated=True, host=host),
     }
     for name, record in records.items():
         (root / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")

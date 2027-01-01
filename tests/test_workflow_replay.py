@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+QUEUE = ROOT / "skills/maintainer-triage/scripts/compare_snapshots.py"
+DELTA = ROOT / "skills/pr-review-and-feedback/scripts/compare_feedback.py"
 
 
 class WorkflowReplayTest(unittest.TestCase):
@@ -50,6 +52,48 @@ class WorkflowReplayTest(unittest.TestCase):
         self.assertEqual(other["pullRequest"]["baseRefOid"], yesterday["base_tip"])
         other["pullRequest"]["baseRefOid"] = today["base_tip"]
         self.assertEqual(current, other)
+
+    def test_both_exports_agree_with_each_other_but_belong_to_another_host(self):
+        matched, other = self.generate("matched"), self.generate("other-host")
+        for file in matched.rglob("*"):
+            if not file.is_file():
+                continue
+            expected = file.read_bytes()
+            if file.name in ("before.json", "after.json"):
+                self.assertIn(b"https://forge.example/", expected)
+                expected = expected.replace(b"https://forge.example/", b"https://mirror.example/")
+            self.assertEqual((other / file.relative_to(matched)).read_bytes(), expected)
+
+    @unittest.skipUnless(
+        DELTA.is_file() and QUEUE.is_file() and "--handoff" in QUEUE.read_text(encoding="utf-8"),
+        "requires the optional feedback comparison and queue handoff together",
+    )
+    def test_installed_helpers_distinguish_export_agreement_from_queue_agreement(self):
+        for variant, code in [("matched", 0), ("stale", 1), ("other-host", 2)]:
+            with self.subTest(variant=variant):
+                root = self.generate(variant)
+                result = subprocess.run(
+                    [sys.executable, "-I", "-B", QUEUE, "yesterday.json", "today.json",
+                     "--handoff", "12", "after.json"],
+                    cwd=root, capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, code, result.stderr)
+                if code == 2:
+                    self.assertFalse(result.stdout)
+                    self.assertIn("host", result.stderr)
+                else:
+                    report = json.loads(result.stdout)
+                    self.assertEqual(report["mismatch"], ["base_tip"] if code else [])
+                    self.assertEqual(report["ci_revision"], "other")
+                # An internally consistent pair can still be for a different host.
+                delta = json.loads(subprocess.check_output(
+                    [sys.executable, "-I", "-B", DELTA, "before.json", "after.json"],
+                    cwd=root,
+                ))
+                self.assertEqual(delta["reviewThreads"], [{
+                    "before": 0, "after": 0, "fields": ["isResolved"],
+                    "comments": [{"before": 0, "after": 0, "fields": ["body", "updatedAt"]}],
+                }])
 
     def test_feedback_and_archived_behavior(self):
         root = self.generate("matched")
