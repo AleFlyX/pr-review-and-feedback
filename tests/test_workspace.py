@@ -44,18 +44,6 @@ class ReviewWorkspaceTest(unittest.TestCase):
         return {p.relative_to(self.root): p.read_bytes() if p.is_file() else None
                 for p in self.root.rglob("*")}
 
-    def test_redirected_output_preserves_unicode_paths_with_legacy_encoding(self):
-        encoding = {"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
-        self.assertIn(str(self.tracker), self.run_helper(*INIT, **encoding))
-        self.assertTrue(self.tracker.is_file())
-        self.tracker.unlink()
-        failed = subprocess.run(
-            [sys.executable, "-B", SCRIPT, "status"], cwd=self.repo,
-            env=fixture_env(**encoding), capture_output=True, encoding="utf-8",
-        )
-        self.assertEqual(failed.returncode, 2)
-        self.assertIn(str(self.notes), failed.stderr)
-
     def test_preview_does_not_write_and_mute_is_explicit(self):
         before = self.files()
         self.assertIn(str(self.tracker), self.run_helper("status", cwd=self.linked))
@@ -242,6 +230,18 @@ class ReviewWorkspaceTest(unittest.TestCase):
             self.skipTest(str(exc))
         self.run_helper(*args, success=False)
         self.assertFalse((self.repo / "issues").exists())
+
+    def test_redirected_output_preserves_unicode_paths_with_legacy_encoding(self):
+        encoding = {"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+        self.assertIn(str(self.tracker), self.run_helper(*INIT, **encoding))
+        self.assertTrue(self.tracker.is_file())
+        self.tracker.unlink()
+        failed = subprocess.run(
+            [sys.executable, "-B", SCRIPT, "status"], cwd=self.repo,
+            env=fixture_env(**encoding), capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(failed.returncode, 2)
+        self.assertIn(str(self.notes), failed.stderr)
 
     def test_adopt_preserves_decision_index_line_endings(self):
         args = self.adopt()
