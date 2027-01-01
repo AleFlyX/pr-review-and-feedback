@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Workspace"
+  short_description: "Manage private PR review workspaces and records"
+  default_prompt: "Use $review-workspace to preview private review workspace options for this clone without making changes."

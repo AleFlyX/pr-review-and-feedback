@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 
 SCRIPT = (Path(__file__).resolve().parents[1]
-          / "skills/pr-review-and-feedback/scripts/workspace_templates.py")
+          / "skills/review-workspace/scripts/workspace_templates.py")
 spec = importlib.util.spec_from_file_location("template_helper", SCRIPT)
 helper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helper)

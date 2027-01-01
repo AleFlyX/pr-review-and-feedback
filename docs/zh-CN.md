@@ -2,13 +2,14 @@
 
 [English](../README.md) · [按任务找指南](routing.md) · [截图示例](ui-evidence.md) · [评测记录](pilot.md) · [设计决策](decisions.md) · [Skill 设计实践](skill-design.md) · [变更与复测](changes.md) · [CC BY-NC 4.0](../LICENSE)
 
-给 Agent 一个 PR 链接、分支或补丁，再像平时一样说一句话。三个 Skill 都能单独使用，按你常做的事情选装即可。
+给 Agent 一个 PR 链接、分支或补丁，再像平时一样说一句话。四个 Skill 都能单独使用，按你常做的事情选装即可。
 
 | 你想做什么 | 建议安装 | 你会得到什么 |
 | --- | --- | --- |
 | “这个 PR 看下”“他改完了，再看看”“Review 意见修一下” | [pr-review-and-feedback](../skills/pr-review-and-feedback/SKILL.md) | 核对变更、判断反馈是否成立，追踪每条意见的处理结果 |
 | “帮我写个 PR”“这个怎么回”“补下截图” | [contribution-writing](../skills/contribution-writing/SKILL.md) | 按实际改动、项目模板和验收流程准备正文、Issue、回复与图片 |
 | “昨天那批呢”“今天先看哪个”“CI 怎么卡了” | [maintainer-triage](../skills/maintainer-triage/SKILL.md) | 说明队列变化、需要谁行动、哪些检查还没跑 |
+| “初始化评审工作区”“检查记录”“升级模板” | [review-workspace](../skills/review-workspace/SKILL.md) | 预览私人工作区、管理模板和详细档案 |
 
 **Reviewer 可能找对了问题，但给错了解法。** 例如，禁用按钮可以防止重复点击，却挡不住网络重试。评审 Skill 会分别检验问题和建议方案。
 
@@ -36,20 +37,22 @@ npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
 
 [一个工作区只维护一个目标仓库](adr/0004-workspace-scope.md)。分支、关联工作树和向该仓库提交的 Fork PR 共用记录。其他目标独立存放、独立授权。跨项目查询只读汇总。
 
-安装后，在私人克隆中输入 `$pr-review-and-feedback startup` 预览[工作区方案](../skills/pr-review-and-feedback/references/workspace.md)。首次交互式完整评审也会在适用时提示。已有约定直接沿用。也可以指定私人位置，这次跳过不写文件，或仅保存本克隆不再提示的偏好。
+只做评审、找回上次结论或沿用已有清单，单装评审包即可。初始化、检查、升级和详细归档由 `review-workspace` 提供。在本版检出目录运行 `npx skills add ./ --skill review-workspace` 安装。旧版用户沿用原有资料和路径，保存的工作区命令改用新包名，无需重新初始化。
 
-- **完整维护工作区**适合长期维护。脚本要求专用的私人上级目录中只有主克隆。它创建限定范围的 AGENTS.md、行动清单、`maintenance/`、`worktrees/`、`.cache/` 和 `.dtmp/`。已有资料时按原约定接入。详见[存放规则](../skills/pr-review-and-feedback/references/records.md)。
+安装后，在私人克隆中输入 `$review-workspace startup` 预览[工作区方案](../skills/review-workspace/references/workspace.md)。首次交互式完整评审也会在适用时提示。已有约定直接沿用。也可以指定私人位置，这次跳过不写文件，或仅保存本克隆不再提示的偏好。
+
+- **完整维护工作区**适合长期维护。脚本要求专用的私人上级目录中只有主克隆。它创建限定范围的 AGENTS.md、行动清单、`maintenance/`、`worktrees/`、`.cache/` 和 `.dtmp/`。已有资料时按原约定接入。详见[存放规则](../skills/review-workspace/references/records.md)。
 - **轻量评审工作区**适合偶尔评审。Git 公共目录只保存行动清单与 PR、Issue 资料，删除克隆会一起丢失。
 
-`maintenance/decisions/README.md` 是活文档，按问题原位更新当前规则、适用范围、决策依据和复议条件。跨组件、代价高或反复争议的决定，才在 `adr/` 留一份[轻量 ADR](../skills/pr-review-and-feedback/assets/templates/adr.md)。方案获批前保留现行规则。取代旧决定时新建一条，两份记录互链，保留当时的理由。只在单个 PR 内比较方案时写在它的 `design.md` 即可。
+`maintenance/decisions/README.md` 是活文档，按问题原位更新当前规则、适用范围、决策依据和复议条件。跨组件、代价高或反复争议的决定，才在 `adr/` 留一份[轻量 ADR](../skills/review-workspace/assets/templates/adr.md)。方案获批前保留现行规则。取代旧决定时新建一条，两份记录互链，保留当时的理由。只在单个 PR 内比较方案时写在它的 `design.md` 即可。
 
 需要持续维护时可以说“以后每次评审都在这个工作区更新跟进记录”。
 
 ### 日常维护
 
-- `$pr-review-and-feedback startup` 可接入已有根清单。确认后只补缺失结构。完整版复制[八个模板及选择指南](../skills/pr-review-and-feedback/assets/templates/README.md)，轻量版按需使用内置模板。新建记录优先使用项目定制。
-- `$pr-review-and-feedback workspace check` 离线只读检查目录、重复项、模板和本地链接。疑似重复交由人判断。
-- `$pr-review-and-feedback workspace upgrade` 先展示差异，再按确认范围补缺和更新未定制模板。可以点名模板，例如只升级 pr.md。保留私人定制、来源不明的文件、活文档和历史记录。
+- `$review-workspace startup` 可接入已有根清单。确认后只补缺失结构。完整版复制[八个模板及选择指南](../skills/review-workspace/assets/templates/README.md)，轻量版按需使用内置模板。新建记录优先使用项目定制。
+- `$review-workspace check` 离线只读检查目录、重复项、模板和本地链接。疑似重复交由人判断。
+- `$review-workspace upgrade` 先展示差异，再按确认范围补缺和更新未定制模板。可以点名模板，例如只升级 pr.md。保留私人定制、来源不明的文件、活文档和历史记录。
 
 ## 日常怎么说
 

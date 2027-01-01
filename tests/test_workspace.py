@@ -13,7 +13,7 @@ if __package__:
 else:
     from fixture_git import fixture_env, fixture_git
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/pr-review-and-feedback/scripts/workspace.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/review-workspace/scripts/workspace.py"
 INIT = ("init", "--target", "github.com/example/project", "--user", "alex")
 
 
@@ -43,6 +43,35 @@ class ReviewWorkspaceTest(unittest.TestCase):
     def files(self):
         return {p.relative_to(self.root): p.read_bytes() if p.is_file() else None
                 for p in self.root.rglob("*")}
+
+    def test_standalone_install_reuses_existing_light_records_from_linked_tree(self):
+        package = self.root / "standalone" / "review-workspace"
+        shutil.copytree(SCRIPT.parents[1], package)
+        # Existing light layout from before the split, with private history.
+        (self.notes / "issues").mkdir(parents=True)
+        record = self.notes / "prs/17/README.md"
+        record.parent.mkdir(parents=True)
+        record.write_text("# PR 17\n\nManual history\n", encoding="utf-8")
+        self.tracker.write_text("# PR follow-ups\n\n`github.com/example/project` · @alex\n",
+                                encoding="utf-8")
+
+        def installed(*args):
+            return subprocess.check_output(
+                [sys.executable, "-E", "-B", package / "scripts/workspace.py", *args],
+                cwd=self.linked, env=fixture_env(), text=True,
+            )
+
+        before = self.files()
+        self.assertIn(str(self.tracker), installed("startup"))
+        self.assertEqual(json.loads(installed("check", "--json", *INIT[1:])), [])
+        args = ("upgrade", "--only", "pr.md", "--json", *INIT[1:])
+        token = json.loads(installed(*args))["preview"]
+        self.assertEqual(before, self.files())
+        installed(*args, "--apply", token)
+        self.assertEqual((self.notes / "templates/pr.md").read_bytes(),
+                         (package / "assets/templates/pr.md").read_bytes())
+        self.assertEqual(record.read_bytes(), before[record.relative_to(self.root)])
+        self.assertEqual(self.tracker.read_bytes(), before[self.tracker.relative_to(self.root)])
 
     def test_preview_does_not_write_and_mute_is_explicit(self):
         before = self.files()

@@ -1,6 +1,8 @@
 # Optional review workspace
 
-Installation runs nothing. Only the coordinator offers setup. Explicit startup previews choices. A clear request naming a layout and a verified destination needs no repeat confirmation.
+Installation runs nothing. Explicit startup previews choices. A clear request naming a layout and a verified destination needs no repeat confirmation.
+
+Only the coordinator offers optional setup on the first interactive full PR review in a personal clone with no agreement, tracker or remembered choice. Skip onboarding for explicit read-only, narrow, automated or delegated work. A check, record lookup or template upgrade alone never triggers onboarding.
 
 ## Repository scope
 
@@ -56,7 +58,7 @@ This fills missing directories, templates and decision index. It leaves the trac
 
 Run `python3 "$SKILL_DIR/scripts/workspace.py" check` from a checkout. For checks and upgrades pass the independently verified scope, e.g. `--target github.com/org/project --user alex`. Without these flags the helper cannot compare the task to the tracker. It checks recognized identity headers in the tracker and full workspace AGENTS.md. Verify custom instructions yourself. The helper does not infer the target from Git remotes. Add `--json` for structured diagnostics.
 
-This is local and read-only. Review duplicate items, delivery conflicts, ADR references, temporary evidence, template state and missing paths. Matching is heuristic. Only ordinary Markdown links and reference definitions are checked. Heading checks cover scanned Markdown only. Report limitations. Never auto-merge, repair or delete. Exit codes are 0 for a completed check with no errors, 1 for errors found and 2 for invalid input or unsafe locations.
+This is local and read-only. Review duplicate items, delivery conflicts, ADR references, temporary evidence, template state and missing paths. Matching is heuristic. Compare cause, next action and acceptance checks before calling two references to the same PR duplicates. Only ordinary Markdown links and reference definitions are checked. Heading checks cover scanned Markdown only. Report limitations. Never auto-merge, repair or delete. Exit codes are 0 for a completed check with no errors, 1 for errors found and 2 for invalid input or unsafe locations.
 
 If the root tracker is missing, either the decision index or the template baseline can identify a previous full setup. Recover the agreed tracker before setup. If the tracker survives without either marker, `check` reports an incomplete layout when maintenance folders remain and scans surviving records. Upgrades stay blocked. Setup cannot reconstruct lost notes.
 
@@ -68,6 +70,6 @@ Fill missing templates and update unchanged defaults. The local `.review-templat
 
 Writes are atomic per file on supported filesystems. Finish in-place edits before applying. A writer holding an old file descriptor can keep writing to the displaced file. For an overlapping editor save, compare the current file with any retained `.review-stage-*` copy. After interruption, run check and preview again. The process lock releases on exit. If an older `.review-templates.lock` directory remains, confirm there is no active writer before arranging recovery. Never discard a lock or retained file automatically. Where atomic exchange is unavailable, review the diff and apply manually within permission.
 
-Without Python, apply the same checks using `git rev-parse --path-format=absolute --git-common-dir`. Look for legacy trackers in the checkout, main parent, common directory and worktree metadata. Create only new private paths. Follow [private tracking rules](follow-ups.md), including for nested files. Report the actual location and any incomplete setup.
+Without Python, apply the same checks using `git rev-parse --path-format=absolute --git-common-dir`. Look for legacy trackers in the checkout, main parent, common directory and worktree metadata. Create only new private paths, including for nested files. Report the actual location and any incomplete setup.
 
 Setup grants no ongoing edits, remote actions, cleanup or reminders. Use [record guidance](records.md) only when saving or retrieving detailed material under the user's agreement.

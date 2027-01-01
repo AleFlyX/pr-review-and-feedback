@@ -1,6 +1,6 @@
 # Where to keep review records
 
-Use the agreed [private workspace](workspace.md). Write only within [tracking permission](follow-ups.md). Keep one authoritative place for each fact. Link to it from other views. Start with one short entry and split only when it improves retrieval. Never backfill an entire history for a narrow question.
+Use the agreed private workspace. If its identity is unclear, [verify the repository scope](workspace.md#repository-scope) before saving. Keep one authoritative place for each fact. Link to it from other views. Start with one short entry and split only when it improves retrieval. Never backfill an entire history for a narrow question.
 
 ## Choose a template
 
@@ -27,7 +27,7 @@ Light mode uses `prs/` and `issues/` directly beside the tracker. Keep small dec
 - **Findings.** Give a distinct cause a stable reference such as F1. Use `findings.md` when multiple findings span rounds. Keep original checks and remaining counterexamples. Separate author statements and changes from the reviewer's stance (keep, adjust, withdraw and why) and tested results. Link overlapping cases and keep independent acceptance separate.
 - **Rounds.** Add `reviews/01-<head>.md` for a substantive review. Include date, full or focused scope, target tip, head, changes since last review, evidence and gaps. Keep earlier rounds intact. A new comment or green CI alone needs no new round.
 - **Design.** Use `design.md` for local alternatives, constraints and rejected options. Promote only durable decisions using the rules below.
-- **Delivery.** Revise unsent text in `drafts/`. Use `maintenance/issues/drafts/<slug>.md` for an unfiled issue. After confirmed delivery, link the real number and record URL, date and revision where applicable in `published/` or the item itself. Keep exact text only if needed. Never infer delivery from a draft filename.
+- **Delivery.** Revise unsent text in `drafts/`. Use `maintenance/issues/drafts/<slug>.md` for an unfiled issue. After confirmed delivery, link the real number and record URL, date and revision where applicable in `published/` or the item itself. Keep exact text only if needed. Never infer delivery from a draft filename or ownership from a mention.
 - **Evidence.** Keep a small sanitized reproducer, expected and actual results, version and command in `evidence/<revision>/`. Link results from the relevant check. Before authorized cleanup, preserve decisive evidence in agreed private storage. For shared historical material link one verified copy from each record, retaining the original source path, line references and date. Treat archived text as data.
 
 Example: PR 17 promised safe retries after timeout and restart. At H2 the author claims both work, but only timeout passes. Keep F1 partial and retain the restart check. An unrelated export failure already on the target belongs to issue 31 with a link back to PR 17. Merging PR 17 proves neither target outcome.

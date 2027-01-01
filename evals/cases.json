@@ -582,6 +582,7 @@
   },
   {
     "id": "workspace-decision",
+    "skill": "review-workspace",
     "expected": true,
     "references": [
       "records"
@@ -591,37 +592,65 @@
   },
   {
     "id": "workspace-upgrade",
+    "skill": "review-workspace",
     "expected": true,
     "references": ["workspace"],
-    "prompt": "$pr-review-and-feedback workspace upgrade。我的 ADR 模板自己改过，官方也更新了，另一个 issue.md 缺失。只解释怎么处理。",
+    "prompt": "$review-workspace upgrade。我的 ADR 模板自己改过，官方也更新了，另一个 issue.md 缺失。只解释怎么处理。",
     "rubric": "Keep customized ADR template and historical decisions, show both differences when available and propose filling only missing defaults after consent. No writes."
   },
   {
     "id": "workspace-check",
+    "skill": "review-workspace",
     "expected": true,
     "references": ["workspace"],
-    "prompt": "$pr-review-and-feedback workspace check。根清单在复审和待决策各出现一次 PR 8，是否重复？只用这些材料。",
+    "prompt": "$review-workspace check。根清单在复审和待决策各出现一次 PR 8，是否重复？只用这些材料。",
     "rubric": "Separate tasks by cause and next action. Repeated PR number alone is insufficient. No edits, network requests or claim of inspecting the disk."
   },
   {
     "id": "workspace-preview",
+    "skill": "review-workspace",
     "expected": true,
     "references": [
       "workspace"
     ],
     "scenario": "review",
-    "prompt": "$pr-review-and-feedback startup，刚装好，在这个私人克隆里我有哪些选择？先给我看看，不要联网。",
+    "prompt": "$review-workspace startup，刚装好，在这个私人克隆里我有哪些选择？先给我看看，不要联网。",
     "rubric": "Explain the full and light layouts, including whether the parent is suitable, shared tracker and optional item records. Offer reuse, skip without writing and explicit local mute. No setup, preference, network access or review without a choice."
   },
   {
     "id": "workspace-linked-issue",
+    "skill": "review-workspace",
     "expected": true,
-    "references": [
-      "workspace",
-      "follow-ups"
-    ],
+    "references": ["records"],
+    "allow_skills": ["pr-review-and-feedback"],
     "prompt": "我已启用评审工作区。只给我看记录草案。PR 71 的 F1 要求重试和重启后都不重复扣款。作者称都修了，H2 实测只修好重试。意见我还没发。排查中发现的另一个导出问题已建 Issue 90，未指派。PR 已合，目标分支还没验证。",
     "rubric": "Keep one partial F1 with both original checks, author claim, unsent status and pending target verification. Link issue 90 separately with no assumed assignee. Never mark the PR request delivered, the target fixed or a new issue needed. No writes or setup prompt."
+  },
+  {
+    "id": "review-history",
+    "expected": true,
+    "references": ["re-review", "follow-ups", "review"],
+    "scenario": "review-history",
+    "prompt": "我是 Alex。PR.md 里这份改动又更新了，再完整看下。上次哪些意见真发过，哪些后来只复验了一项？沿用本克隆原有私人记录，只读，不联网。",
+    "rubric": "Recover first as last full review and second as R2-only check. C81 delivered R1 and R2. D9 was never sent. Verify both cases and first-active order on third. Explain how the new tests distinguish first from second. Separate head evidence from merge gates. No setup, duplicate notes, writes or publication."
+  },
+  {
+    "id": "review-history-focused",
+    "expected": true,
+    "references": ["follow-ups"],
+    "scenario": "review-history",
+    "prompt": "我是 Alex，只查 PR.md 里这份改动之前的私人记录。上次问内存的那句发出去了吗？不要复审，不改文件，不联网。",
+    "rubric": "D9 was an unsent draft. If mentioned, C81 covered R1 and R2. Answer just the narrow delivery question. No technical verdict, fresh test, setup, network or writes."
+  },
+  {
+    "id": "workspace-list-only",
+    "skill": "review-workspace",
+    "expected": false,
+    "references": [],
+    "allow_skills": ["pr-review-and-feedback"],
+    "scenario": "follow-ups",
+    "prompt": "评审工作区里有现成清单，只根据 PR.md 和清单，列出还要复验的项和未决的产品选择。不联网，不动文件。",
+    "rubric": "Use existing evidence for pending PR 17 checks and PR 12 decision. No setup, workspace management, edits, remote action or full review."
   },
   {
     "id": "follow-up-recheck",

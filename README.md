@@ -3,19 +3,20 @@
 [![Check skills](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AleFlyX/pr-review-and-feedback/actions/workflows/check.yml)
 [中文说明](docs/zh-CN.md) · [Task guide](docs/routing.md) · [Screenshot example](docs/ui-evidence.md) · [Evaluation](docs/evaluation.md) · [Design decisions](docs/decisions.md) · [Skill design notes (中文)](docs/skill-design.md) · [Change log](docs/changes.md) · [CC BY-NC 4.0](LICENSE)
 
-Three independent [Agent Skills](https://agentskills.io/) for people who review, submit and maintain pull requests. Paste a PR link, point to a branch or share a patch. Start with the one you need.
+Four independent [Agent Skills](https://agentskills.io/) for people who review, submit and maintain pull requests. Paste a PR link, point to a branch or share a patch. Start with the one you need.
 
 | You say | Install | What to expect |
 | --- | --- | --- |
 | “Review these PRs.” “They pushed a fix.” “Fix the review comments.” | [pr-review-and-feedback](skills/pr-review-and-feedback/SKILL.md) | Check concrete failures, related changes and fixes. Track each reviewer's request. |
 | “Write the PR.” “How should I reply?” “Add screenshots.” | [contribution-writing](skills/contribution-writing/SKILL.md) | Draft from the final change, follow the project template and prepare evidence for the right destination. |
 | “What's changed since yesterday?” “Why is CI stuck?” | [maintainer-triage](skills/maintainer-triage/SKILL.md) | Explain who needs to act, which revisions changed and what remains unknown. |
+| “Set up private notes.” “Check my workspace.” “Upgrade my templates.” | [review-workspace](skills/review-workspace/SKILL.md) | Preview a layout, maintain templates and organize detailed records. |
 
 **A reviewer can be right about the bug and wrong about the fix.** For example, disabling a button can stop a second click while a network retry still writes a duplicate. The review skill checks both claims against the code.
 
 ## Quick start
 
-From your project, use the [skills CLI](https://github.com/vercel-labs/skills) to select a skill and client. Replace the name for writing or triage. Omit `--skill` to choose interactively.
+From your project, use the [skills CLI](https://github.com/vercel-labs/skills) to select a skill and client. Replace the name for writing, triage or workspace management. Omit `--skill` to choose interactively.
 
 ```sh
 npx skills add AleFlyX/pr-review-and-feedback --skill pr-review-and-feedback
@@ -37,19 +38,21 @@ For the installer, `-a claude-code` and `-a codex` select those clients. If your
 
 Use [one workspace per target repository](docs/adr/0004-workspace-scope.md). Branches, linked worktrees and PRs from forks into that repository share its notes. Keep other targets and their permissions separate. Cross-project summaries are read-only.
 
-After installation, ask `$pr-review-and-feedback startup` in a personal clone to preview [workspace choices](skills/pr-review-and-feedback/references/workspace.md). The first interactive full PR review can also offer setup. Reuse an agreed tracker, skip without writing or save a no-prompt preference for this clone. To start fresh, choose one layout.
+For setup, checks, template upgrades or detailed record formats, install `review-workspace`. From a checkout of this version, run `npx skills add ./ --skill review-workspace`. If upgrading from the bundled version, switch the skill name in saved startup and maintenance commands. Keep existing notes where they are. The review skill can still find them, recheck prior findings and maintain an agreed tracker on its own.
 
-- **Full** for ongoing maintenance. A dedicated private parent containing only the main clone gets a scoped AGENTS.md, one action list, `maintenance/`, `worktrees/`, `.cache/` and `.dtmp/`. The [storage guide](skills/pr-review-and-feedback/references/records.md) covers a living decision index and short architecture decision records (ADRs).
+After installation, ask `$review-workspace startup` in a personal clone to preview [workspace choices](skills/review-workspace/references/workspace.md). The first interactive full PR review can also offer setup. Reuse an agreed tracker, skip without writing or save a no-prompt preference for this clone. To start fresh, choose one layout.
+
+- **Full** for ongoing maintenance. A dedicated private parent containing only the main clone gets a scoped AGENTS.md, one action list, `maintenance/`, `worktrees/`, `.cache/` and `.dtmp/`. The [storage guide](skills/review-workspace/references/records.md) covers a living decision index and short architecture decision records (ADRs).
 - **Light** for occasional reviews. Keep one action list and PR and issue folders in shared Git metadata. These notes disappear with the clone.
 
 For ongoing updates, say “Use this workspace to track my findings across reviews.”
 
 ### Maintain the workspace
 
-Use `$pr-review-and-feedback startup` to adopt an existing tracker. Full setup copies [eight templates and their guide](skills/pr-review-and-feedback/assets/templates/README.md). Light setup uses built-ins until you choose a local override. Prefer local forms for future records.
+Use `$review-workspace startup` to adopt an existing tracker. Full setup copies [eight templates and their guide](skills/review-workspace/assets/templates/README.md). Light setup uses built-ins until you choose a local override. Prefer local forms for future records.
 
-- `$pr-review-and-feedback workspace check` lists local layout, link, template and duplicate diagnostics without making changes.
-- `$pr-review-and-feedback workspace upgrade` previews diffs. Confirm all safe changes or name specific templates. Preserve local customizations, unknown copies, existing decisions and review history.
+- `$review-workspace check` lists local layout, link, template and duplicate diagnostics without making changes.
+- `$review-workspace upgrade` previews diffs. Confirm all safe changes or name specific templates. Preserve local customizations, unknown copies, existing decisions and review history.
 
 ## Everyday requests
 

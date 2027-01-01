@@ -6,7 +6,7 @@
 
 ## Recheck prior findings
 
-Recover the last actually reviewed head, findings and acceptance checks, including [tracked items](follow-ups.md). Where [records](records.md) exist, check the relevant findings and distinguish the last full review from later focused checks. Identify the current target, head, comparison base and any retargeting. State snapshot limits. Attribute reviews to yourself or the user only with evidence. Comparing versions needs no push history.
+Recover the last actually reviewed head, findings and acceptance checks, from [existing notes and records](follow-ups.md#keep-notes-private) when available. Distinguish the last full review from later focused checks. Identify the current target, head, comparison base and any retargeting. State snapshot limits. Attribute reviews to yourself or the user only with evidence. Comparing versions needs no push history.
 
 - Inspect the incremental diff for comparable heads. A rebase or force-push can drop fixes or make upstream edits look new. Compare each revision against its own merge base and check the current code directly. If the old revision is missing, say so and treat the prior report as a hypothesis.
 - If the target was merged into the PR, inspect commits and merge parents. Separate incoming changes, author fixes and conflict resolutions. Verify what survived in the final tree.

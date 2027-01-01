@@ -91,6 +91,7 @@ class ScenarioTest(unittest.TestCase):
                     "again": "second",
                     "again-call": "second",
                     "resume": "third",
+                    "review-history": "third",
                 }
                 if name in tags:
                     self.assertEqual(
@@ -128,6 +129,21 @@ class ScenarioTest(unittest.TestCase):
         subset = [cases["ux-" + suffix] for suffix in ("downstream", "progress", "narrow")]
         self.assertEqual({c["scenario"] for c in subset}, {"ux-downstream"})
         self.assertEqual(len({c["prompt"] for c in subset}), 3)
+
+    def test_history_fixture_matches_the_shared_light_layout(self):
+        path = self.create("review-history")
+        script = ROOT / "skills/review-workspace/scripts/workspace.py"
+        result = subprocess.check_output(
+            [sys.executable, "-B", script, "check", "--json",
+             "--target", "forge.example/club/inbox", "--user", "Alex"],
+            cwd=path, env=fixture_env(),
+        )
+        self.assertEqual(json.loads(result), [])
+        notes = path / ".git/review-workspace"
+        self.assertTrue((notes / "prs/17/README.md").is_file())
+        self.assertEqual(list(path.rglob("PR-FOLLOWUPS.md")), [notes / "PR-FOLLOWUPS.md"])
+        self.assertFalse(self.git(path, "diff", "second..third", "--", "inbox.py"))
+        self.assertTrue(self.git(path, "diff", "second..third", "--", "test_inbox.py"))
 
     def test_follow_ups_are_private_and_span_revisions(self):
         path = self.create("follow-ups")

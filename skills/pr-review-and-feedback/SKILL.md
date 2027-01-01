@@ -1,7 +1,7 @@
 ---
 name: pr-review-and-feedback
 license: CC-BY-NC-4.0
-description: "Plan, implement or review PRs, MRs and patches. Explain designs, compare fixes, assess merge order, draft findings, handle feedback and track follow-ups. Set up, check and upgrade private review workspaces. 评审工作区检查与模板升级。 初始化评审工作区、PR 实现前调研、评审、复审、业务链路、批量评审、核对回复和推送、遗留问题、处理反馈、自查、独立评审。Skip routine coding, PR writing and status checks."
+description: "Plan, implement or review PRs, MRs and patches. Explain designs, compare fixes, assess merge order, draft findings, handle feedback and track follow-ups. PR 实现前调研、评审、复审、业务链路、批量评审、核对回复和推送、遗留问题、处理反馈、自查、独立评审。Skip routine coding, PR writing and status checks."
 ---
 
 # PR review and feedback
@@ -35,9 +35,7 @@ Read the task guide on entry and task changes. Use others as needed. Reuse verif
 
 “遗留问题”, “后续安排”, “之前的评审轮到谁了” → [Follow-ups](references/follow-ups.md). List read-only. Maintain private notes by agreement.
 
-### Workspace
-
-“startup”, “workspace check”, “workspace upgrade” → [Workspace](references/workspace.md). For detailed PR, issue or decision records, use [Storage](references/records.md).
+For startup, workspace checks, upgrades or record formats, use `review-workspace` if available. Existing notes work independently. Never initialize another tracker to recover history.
 
 On the first interactive full PR review in a personal clone, offer optional setup if no agreement, tracker or remembered choice exists. Keep reviewing. Skip onboarding for explicit read-only, narrow, automated or delegated tasks.
 

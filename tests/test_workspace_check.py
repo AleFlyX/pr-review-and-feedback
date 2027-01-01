@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/pr-review-and-feedback/scripts/workspace_check.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/review-workspace/scripts/workspace_check.py"
 spec = importlib.util.spec_from_file_location("workspace_check", SCRIPT)
 checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)

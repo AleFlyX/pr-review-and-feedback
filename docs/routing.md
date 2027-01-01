@@ -4,7 +4,7 @@
 
 Start with a PR link, branch or patch and your usual short request. The agent reads the task guide and consults others as needed. When you switch tasks, it carries forward verified evidence and rechecks affected facts if the revision changes. Each action stays within its existing permissions.
 
-给出 PR 链接、分支或补丁，直接说你要做什么。三个包可以单装，指南按需查阅。切换任务时沿用已核实的证据，版本变化后重查受影响的部分。每一步都遵守已有授权。
+给出 PR 链接、分支或补丁，直接说你要做什么。四个包可以单装，指南按需查阅。切换任务时沿用已核实的证据，版本变化后重查受影响的部分。每一步都遵守已有授权。
 
 ## Review and fix · 技术评审与修复
 
@@ -16,8 +16,6 @@ Routine verdicts stay short. In a full review, recurring misses, underestimated 
 
 | Request · 日常说法 | Guide · 何时深入 |
 | --- | --- |
-| Where do records go? · 工作区文件怎么存、何时写 ADR | [Storage](../skills/pr-review-and-feedback/references/records.md) — current records, review rounds, decisions and temporary evidence |
-| Startup, workspace check, workspace upgrade · 评审工作区初始化、检查和模板升级 | [Private workspace](../skills/pr-review-and-feedback/references/workspace.md) — preview choices, reuse agreed notes and link PR evidence to independent issues |
 | Review this · 帮我看下这个 PR | [Review](../skills/pr-review-and-feedback/references/review.md) — compare against the actual target, inspect tests and acceptance |
 | Look again · 作者改了，再看下 | [Re-review](../skills/pr-review-and-feedback/references/re-review.md) — recheck prior findings, then the full change. Respect narrower requests. For progress alone, give the update and stop |
 | What's left from past reviews? · 上次评审后轮到谁了 | [Review follow-ups](../skills/pr-review-and-feedback/references/follow-ups.md) — recover who acts next, pending checks, issues and decisions even after the source PR closes |
@@ -57,6 +55,15 @@ Routine verdicts stay short. In a full review, recurring misses, underestimated 
 | What changed? · 昨天那批呢 | [Snapshot](../skills/maintainer-triage/references/snapshot.md) — distinguish changes from lost visibility and verify missing entries |
 | Why is CI stuck? · CI 咋了 | [CI status](../skills/maintainer-triage/references/ci-status.md) — follow the requested run, revision or change through retries and approval gates |
 
+## Private workspace · 私有工作区管理
+
+[review-workspace](../skills/review-workspace/SKILL.md) · Install separately for setup, maintenance and record formats. Use the review package alone for ordinary re-reviews and existing follow-ups. 查找既有清单、复验旧项时沿用原记录，不重新建档。
+
+| Request · 日常说法 | Guide · 何时深入 |
+| --- | --- |
+| Where do records go? · 工作区文件怎么存、何时写 ADR | [Storage](../skills/review-workspace/references/records.md) — current records, review rounds, decisions and temporary evidence |
+| Startup, workspace check, workspace upgrade · 评审工作区初始化、检查和模板升级 | [Private workspace](../skills/review-workspace/references/workspace.md) — preview choices, reuse agreed notes and link PR evidence to independent issues |
+
 ## Common handoffs · 容易混淆的任务
 
 - “Can this merge?” needs technical review. “Is it still waiting for CI?” needs status. 看当前代码能否合入需要技术判断，只查状态用队列包。
@@ -72,11 +79,11 @@ Routine verdicts stay short. In a full review, recurring misses, underestimated 
 
 If a client lists only names or often misses a route, name the skill directly or adapt this rule in your project's instructions. Keep only the installed entries. Measure guided runs separately. Nothing in this example grants permission to write externally.
 
-> Use the matching installed skill and its task guide. For technical PR reviews and feedback fixes, use pr-review-and-feedback. For PR or issue writing, description checks and author replies, use contribution-writing. Preserve source files unless the user explicitly names an output. For visible PR drafts, follow project UI rules. When none apply, include before and after images once in the body or a comment draft unless the user wants text only. For review queues, earlier batches and CI status, use maintainer-triage. Skip plain translation and unrelated coding.
+> Use the matching installed skill and its task guide. For technical PR reviews and feedback fixes, use pr-review-and-feedback. For PR or issue writing, description checks and author replies, use contribution-writing. Preserve source files unless the user explicitly names an output. For visible PR drafts, follow project UI rules. When none apply, include before and after images once in the body or a comment draft unless the user wants text only. For review queues, earlier batches and CI status, use maintainer-triage. For private workspace setup, checks and templates, use review-workspace. Skip plain translation and unrelated coding.
 
 短句漏触发时，可以显式点名，或只把已安装的部分写入项目指引。以下示例无需反复粘贴给 Agent。
 
-> 技术评审、复审和修复评审意见用 `pr-review-and-feedback`。写 PR、Issue、核对描述或替作者回复用 `contribution-writing`。起草时默认在回复中交稿，只有用户指定输出才编辑文件。起草可视改动的 PR 时，遵循仓库 UI 规范。确认没有相关规范且用户没有要求纯文字时，在正文或评论稿中选一处放同场景前后图。待审列表、上批变化和 CI 状态用 `maintainer-triage`。只翻译或进行无关编码时跳过。
+> 技术评审、复审和修复评审意见用 `pr-review-and-feedback`。写 PR、Issue、核对描述或替作者回复用 `contribution-writing`。起草时默认在回复中交稿，只有用户指定输出才编辑文件。起草可视改动的 PR 时，遵循仓库 UI 规范。确认没有相关规范且用户没有要求纯文字时，在正文或评论稿中选一处放同场景前后图。待审列表、上批变化和 CI 状态用 `maintainer-triage`。私人工作区初始化、检查与模板维护用 `review-workspace`。只翻译或进行无关编码时跳过。
 
 If a client repeatedly edits the brief, try this writing-specific instruction in the client's guidance and retest in a disposable copy. The [small pilot](pilot.md) found that it helped preserve the brief but did not guarantee complete delivery.
 

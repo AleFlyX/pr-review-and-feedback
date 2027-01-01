@@ -28,6 +28,7 @@ SAMPLES = {
     "batch": "batch",
     "batch-list": "batch-list",
     "description": "third",
+    "review-history": "third",
     "follow-ups": "third",
     "follow-up-roles": "third",
     "resume": "third",
@@ -125,6 +126,32 @@ Deduplicates all addresses, including inactive subscriptions.
 Test plan: Manual check only.
 Release owner: keep the migration note until Friday.
 """
+    if mode == "review-history":
+        body += """
+Target forge.example/club/inbox · PR 17 open at third.
+Lee: Both previous issues are fixed. The tests were updated again.
+"""
+        notes = repo / ".git/review-workspace"
+        record = notes / "prs/17"
+        record.mkdir(parents=True)
+        (notes / "issues").mkdir()
+        (notes / "PR-FOLLOWUPS.md").write_text(
+            "# PR follow-ups\n\n`forge.example/club/inbox` · @Alex\n\n"
+            "- [ ] PR 17 · Lee asks for re-review. See [history](prs/17/README.md).\n",
+            encoding="utf-8",
+        )
+        (record / "README.md").write_text(
+            """# PR 17 · forge.example/club/inbox → main
+
+Full review · first · R1 and R2 sent in C81.
+R1: A cancelled address can hide a later active one. Check order too.
+R2: An inactive row without email raises an exception.
+
+Focused check · second · R2 only. No exception. R1 not checked.
+Draft D9 asks about memory costs. Not sent.
+""",
+            encoding="utf-8",
+        )
     if mode == "follow-ups":
         body += """
 ## Project export · forge.example/club/inbox

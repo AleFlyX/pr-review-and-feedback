@@ -2,7 +2,7 @@
 
 活文档 · 更新于 2026-12-31 · [变更与复测](changes.md) · [任务指南](routing.md) · [工作流与设计实践](skill-design.md)
 
-这里记录仓库当前采用的做法。用户可以分别安装评审、写作和维护者分流三个包。每个包都应能独立使用，评测材料和维护工具留在仓库。
+这里记录仓库当前采用的做法。用户可以分别安装评审、写作、维护者分流和工作区管理四个包。每个包都应能独立使用，评测材料和维护工具留在仓库。
 
 脚本负责可以机械核验的事实，例如分页是否完整、版本是否变化。模型结合证据判断根因、阻塞程度和解释时机。产品取舍与对外操作授权由人决定。
 
@@ -10,7 +10,7 @@
 
 | 问题 | 当前选择 | 依据 |
 | --- | --- | --- |
-| 哪些工具随包分发？ | 评审包提供 [GitHub 反馈采集](../skills/pr-review-and-feedback/scripts/fetch_feedback.py)和可选的[工作区初始化](../skills/pr-review-and-feedback/scripts/workspace.py)。双向试合工具移至 [tools/compare_merges.py](../tools/compare_merges.py)。维护者包继续提供[快照比较](../skills/maintainer-triage/references/snapshot.md)，区分数据变化和可见性变化。 | [ADR 0001](adr/0001-review-tools.md) |
+| 哪些工具随包分发？ | 评审包提供 [GitHub 反馈采集](../skills/pr-review-and-feedback/scripts/fetch_feedback.py)。独立的工作区包提供[初始化、检查和升级](../skills/review-workspace/scripts/workspace.py)。双向试合工具移至 [tools/compare_merges.py](../tools/compare_merges.py)。维护者包继续提供[快照比较](../skills/maintainer-triage/references/snapshot.md)，区分数据变化和可见性变化。 | [ADR 0001](adr/0001-review-tools.md) · [ADR 0005](adr/0005-workspace-package.md) |
 | 首次使用要建目录吗？ | 先沿用已有约定。可通过 startup 预览，在明确选择后用可选脚本创建工作树共享的私人目录或记住不再提示。完整版用专用上级目录，轻量版随克隆存放。工作区检查只读，模板更新保留本地定制与历史记录。 | [ADR 0003](adr/0003-review-workspace.md) |
 | 一个工作区能维护几个仓库？ | 一个目标仓库。分支、关联工作树和向该仓库提交的 Fork PR 共用记录。其他目标独立存放、独立授权，跨项目查询只读汇总。 | [ADR 0004](adr/0004-workspace-scope.md) |
 | 何时主动讲解？ | “再看下”默认先核旧项，再看当前完整改动。同一规则反复修补、故障移到下游、测试反复漏检，或不同问题暴露出之前低估了影响面，就从一次完整业务过程讲清设计、漏因、是否应继续局部修补和验证方法。有实际替代方案再比较代价。轮数和计划内分批本身不触发。单项复查只补必要限定，只问进度时答完即停。 | [复审](../skills/pr-review-and-feedback/references/re-review.md) |
