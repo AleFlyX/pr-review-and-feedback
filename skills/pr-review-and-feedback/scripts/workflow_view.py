@@ -63,7 +63,10 @@ def handoff(state, p, intent="continue"):
     active = [k for k, r in p["runs"].items() if r["status"] == "running"]
     unresolved = [k for k, d in p["drafts"].items() if d["status"] == "uncertain"]
     drafts = [k for k, d in p["drafts"].items() if d["status"] == "pending"]
-    unanswered = [k for k, s in p["sources"].items() if s["disposition"] in ("unread", "reply")]
+    unread = [k for k, s in p["sources"].items() if s["disposition"] == "unread"]
+    in_progress = {p["drafts"][k]["source"] for k in drafts + unresolved}
+    requested = [k for k, s in p["sources"].items() if s["disposition"] == "reply"
+                 and k not in in_progress]
     if unresolved:
         add("Read back uncertain delivery before any retry", "coordinator", unresolved, "delivery")
     recheck = [k for k, d in p["drafts"].items() if d.get("recheck")]
@@ -74,16 +77,21 @@ def handoff(state, p, intent="continue"):
             add("Obtain a decision", p["decisions"][key]["owner"], [key], "decision")
     if p["node"] and not p["feedback_current"]:
         add("Refresh feedback for this version", "coordinator", stage="delivery")
-    if unanswered:
-        add("Read new or edited sources and account for missing ones", "reviewer", unanswered, "delivery")
+    if unread:
+        add("Read new or edited sources and account for missing ones", "reviewer", unread, "delivery")
+    if requested:
+        add("Draft the outstanding answers" if p["state"] == "open" else "Triage after closure",
+            "coordinator", requested, "delivery")
     if drafts:
         if p["state"] == "open":
-            add("Check draft destination, current text and posting authority", "author", drafts, "delivery")
+            for key in drafts:
+                add("Check draft destination, current text and posting authority",
+                    p["drafts"][key].get("by", "writer"), [key], "delivery")
         else:
             add("Retire pending drafts after closure", "coordinator", drafts, "delivery")
     if intent == "reply":
         if not todos:
-            add("Check the latest discussion and answer only outstanding requests", "author", stage="delivery")
+            add("Check the latest discussion and answer only outstanding requests", "writer", stage="delivery")
         return dict(result, next=todos, drafts=p["drafts"], sources=p["sources"],
                     changes=p["changes"], feedback_current=p["feedback_current"], threads=p["threads"])
     if p["state"] != "open":
@@ -100,8 +108,8 @@ def handoff(state, p, intent="continue"):
         if intent == "author" and not p["plan"]:
             add("Research existing paths and agree acceptance", "author", stage="author")
             author_pending = True
-        elif (intent == "author" or p["plan"]) and (not p["implementation"]
-                                                    or version(p["implementation"]) != version(p)):
+        elif (intent == "author" or p["plan"]) and (
+                not p["implementation"] or p["implementation"]["head"] != p["head"]):
             add("Implement against the current plan and record checks", "author", stage="author")
             author_pending = True
         if active:
@@ -130,7 +138,7 @@ def handoff(state, p, intent="continue"):
         if missing:
             add("Verify current integration and project gates", "maintainer", missing, "integration")
         if not (missing or blockers or active or open_questions or unresolved or drafts or recheck
-                or unanswered or p["node"] and not p["feedback_current"]
+                or unread or requested or p["node"] and not p["feedback_current"]
                 or not approved or author_pending):
             add("Refresh the live PR before a human merge decision", "maintainer", stage="integration")
     plan = p["plan"] or {}
@@ -143,7 +151,7 @@ def handoff(state, p, intent="continue"):
                   feedback_current=p["feedback_current"], sources=p["sources"], threads=p["threads"])
     result.update(plan=p["plan"], implementation=p["implementation"], findings=p["findings"],
                   pending=waiting if p["state"] == "open" else [],
-                  target_checks=p["checks"], lessons=related[:5], gates=p["gates"])
+                  target_checks=p["checks"], lessons=related[:5], gates=p["gates"], notes=p["notes"])
     return result
 
 
@@ -172,6 +180,8 @@ def render(p):
         lines.append(f"{key} · {p['findings'][key]['check']}")
     for lesson in p.get("lessons", []):
         lines.append(f"Related #{lesson['pr']} · {lesson['id']} · {lesson['rule']}")
+    for note in p.get("notes", [])[-3:]:
+        lines.append(f"Recorded context · {note}")
     return "\n".join(lines)
 
 
@@ -211,12 +221,16 @@ def board(rows, scope, *, html=False):
         if review:
             caption = ("Current" if row["last_full_current"] else "Historical") + " · " + review["verdict"]
         categories = " ".join(sorted({t["stage"] for t in row["next"]}))
+        heading = plan.get("goal") or ("Review requested" if row["state"] == "open"
+                                       else "Target acceptance")
+        ci = row["observation"].get("ci", "unknown")
+        if row["observation"].get("ci_revision"):
+            ci += " on " + row["observation"]["ci_revision"][:10]
         cards.append(f"""<article data-tasks="{categories}">
 <header><strong>#{row['pr']}</strong> <span>{row['state']}</span></header>
-<h2>{escape(plan.get('goal', 'Review requested'))}</h2>
+<h2>{escape(heading)}</h2>
 <code>{row['head'][:10]} → {escape(row['base'])} @ {row['tip'][:10]}</code>
-<p>{escape(caption)} · CI {escape(row['observation'].get('ci','unknown'))} on
-{escape(row['observation'].get('ci_revision','unknown')[:10])}</p>
+<p>{escape(caption)} · CI {escape(ci)}</p>
 <ul>{tasks}</ul><details><summary>Evidence and checks</summary>
 {details}<pre>{escape(render(row))}</pre></details></article>""")
     return """<!doctype html><html lang="en"><meta charset="utf-8">
@@ -234,7 +248,7 @@ summary,label{cursor:pointer}input{margin:8px}input:checked+label{background:#16
 label{display:inline-block;margin:3px 12px 3px 0}input{position:absolute;opacity:0}
 input:focus-visible+label{outline:3px solid #2874bd}article[data-tasks~=decision]{border-top:4px solid #d2972e}
 """ + "".join(rules) + """
-</style><body><b>PRIVATE / LOCAL SNAPSHOT</b><h1>""" + title + """</h1>
+</style><body><b>PRIVATE / LOCAL SNAPSHOT</b><h1>""" + title.replace("/", "/<wbr>") + """</h1>
 <p>""" + escape(scope["user"]) + """ · Refresh evidence before acting. No live synchronization.</p>
 """ + "".join(filters) + """
 <section>""" + ("".join(cards) or "<p>No tracked PRs</p>") + "</section></body></html>"

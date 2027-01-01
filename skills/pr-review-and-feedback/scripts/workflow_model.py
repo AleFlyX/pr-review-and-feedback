@@ -22,7 +22,7 @@ def version(frame):
 
 def empty_pr(number):
     return dict(pr=number, generation=0, findings={}, decisions={}, sources={}, threads={},
-                runs={}, rounds=[], drafts={}, checks={}, plan=None, implementation=None,
+                runs={}, rounds=[], drafts={}, checks={}, plan=None, implementation=None, implementers=[],
                 gates=None, node=None, author=None, feedback_current=False, imports=0, changes={}, notes=[])
 
 
@@ -42,6 +42,17 @@ def bind_author(p, author):
         if not p["author"]:
             invalidate(p)
         p["author"] = author
+
+
+def actor(login):
+    return (login or "").strip().lstrip("@").casefold()
+
+
+def destination(source, key, record):
+    if source["thread"]:
+        return (source["thread"] == record["thread"]
+                and record.get("reply_to") == (source.get("reply_to") or key))
+    return record["kind"] == "conversation"
 
 
 def observe(p, event, frame):
@@ -96,7 +107,7 @@ def import_sources(p, event):
     changed, added = [], []
     missing = sorted(previous.keys() - rows.keys())
     for key, source in rows.items():
-        keys(source, "kind author thread at fingerprint body_digest", "reply_to")
+        keys(source, "kind author thread at created fingerprint body_digest", "reply_to")
         require(identifier(key) and source["kind"] in ("inline", "conversation", "review")
                 and (source["author"] is None or string(source["author"]))
                 and all(oid(source[k]) and len(source[k]) == 64 for k in ("fingerprint", "body_digest")))
@@ -109,9 +120,11 @@ def import_sources(p, event):
             require(thread and isinstance(rows[reply], dict) and rows[reply].get("thread") == thread)
             require(not rows[reply].get("reply_to"), "Replies must point to the thread root")
         stamp = timestamp(source["at"])
+        require(source["created"] is None or timestamp(source["created"]) <= stamp)
         old = previous.get(key)
         if old:
             require(old["thread"] == thread and old["kind"] == source["kind"]
+                    and old["created"] == source["created"]
                     and timestamp(old["at"]) <= stamp, "Source moved or went backwards")
             if any(old.get(k) != source.get(k) for k in ("author", "fingerprint", "reply_to")):
                 changed.append(key)
@@ -138,12 +151,22 @@ def import_sources(p, event):
     for draft in p["drafts"].values():
         if previous[draft["source"]]["thread"] in reopened:
             draft.pop("resolution", None)
+        if draft["status"] == "uncertain":
+            for key in added:
+                candidate = previous[key]
+                if (candidate["created"] is not None
+                        and timestamp(candidate["created"]) >= timestamp(draft["attempted_at"]).replace(microsecond=0)
+                        and actor(candidate["author"]) == actor(draft["sender"])
+                        and candidate["body_digest"] == draft["intended"]
+                        and destination(previous[draft["source"]], draft["source"], candidate)):
+                    draft["candidates"].append(key)
         if draft.get("remote") in lost and draft["status"] == "sent":
             draft["recheck"] = True
             previous[draft["source"]]["disposition"] = "unread"
     altered = sorted(key for key in threads.keys() & p["threads"].keys()
                      if threads[key] != p["threads"][key])
-    if visible != rows.keys() or changed or altered or threads.keys() != p["threads"].keys():
+    if p["state"] == "open" and (
+            visible != rows.keys() or changed or altered or threads.keys() != p["threads"].keys()):
         invalidate(p)
     p.update(node=event["node"],
              threads=threads, feedback_current=True, feedback_at=event["updated"],
@@ -169,10 +192,9 @@ def record_review(p, e):
     require(previous and previous["status"] == "running" and previous["reviewer"] == e["reviewer"]
             and previous["scope"] == e["scope"], "Dispatch first. Check attempt, scope and revision")
     if e["independent"]:
-        authors = [p["author"], (p["implementation"] or {}).get("author")]
+        authors = [p["author"], *p["implementers"]]
         require(any(authors), "Verify authorship before recording an independent verdict")
-        require(all(not author or e["reviewer"].strip().casefold() != author.strip().casefold()
-                    for author in authors),
+        require(actor(e["reviewer"]) and all(actor(e["reviewer"]) != actor(a) for a in authors),
                 "Implementation author cannot attest an independent review")
     for result in e["results"]:
         keys(result, "id status evidence")
@@ -195,12 +217,13 @@ def record_review(p, e):
     p["gates"] = None
 
 
-def delivery(p, e):
+def delivery(p, e, recorded):
     op, key = e["op"], e.get("id")
     require(identifier(key))
     drafts = p["drafts"]
     if op == "draft":
-        check(e, "id source summary")
+        check(e, "id source summary", "by")
+        require("by" not in e or string(e["by"]) and actor(e["by"]))
         source = e["source"]
         require(key not in drafts and identifier(source) and source in p["sources"],
                 "Select a known feedback source and a new draft ID")
@@ -208,7 +231,7 @@ def delivery(p, e):
         require(p["feedback_current"] and current["visible"] and current["disposition"] != "answered",
                 "Refresh this discussion and check prior delivery")
         require(not any(d["source"] == source and (
-            d["status"] in ("pending", "uncertain")
+            d["status"] in ("pending", "uncertain") or d.get("recheck")
             or (d["edition"] == current["edition"] and d["status"] == "sent"
                 and d["revision"] == version(p))
         ) for d in drafts.values()), "Reconcile the existing draft or delivery first")
@@ -221,12 +244,17 @@ def delivery(p, e):
     source = p["sources"][d["source"]]
     if op == "attempt":
         check(e, "id by body_digest")
+        require(actor(e["by"]) and ("by" not in d or actor(e["by"]) == actor(d["by"])),
+                "Use the intended speaker")
         require(oid(e["body_digest"]) and len(e["body_digest"]) == 64
                 and e["body_digest"] != body_digest(""), "Fingerprint the intended reply first")
         require(d["status"] == "pending" and p["state"] == "open" and p["feedback_current"]
                 and source["visible"] and source["disposition"] == "reply" and d["edition"] == source["edition"]
                 and d["generation"] == p["generation"], "Refresh or replace the stale draft")
-        d.update(status="uncertain", attempted_after=p["imports"], sender=e["by"],
+        require(not any(x["source"] == d["source"] and x.get("recheck") for x in drafts.values()),
+                "Reconcile previous delivery first")
+        d.update(status="uncertain", attempted_after=p["imports"], attempted_at=recorded,
+                 candidates=[], sender=e["by"],
                  intended=e["body_digest"])
     elif op == "receipt":
         check(e, "id remote by evidence")
@@ -235,26 +263,32 @@ def delivery(p, e):
                 "Check delivery attempt and duplicate receipt")
         remote = e["remote"]
         record = p["sources"].get(remote)
-        require(p["feedback_current"] and record and record["visible"]
-                and record["first_seen"] > d["attempted_after"]
-                and record["author"] == e["by"] == d["sender"]
+        require(p["feedback_current"] and remote in d["candidates"] and record["visible"]
+                and actor(record["author"]) == actor(e["by"]) == actor(d["sender"])
                 and record["body_digest"] == d["intended"]
-                and record["thread"] == source["thread"]
-                and (record.get("reply_to") == (source.get("reply_to") or d["source"])
-                     if source["thread"] else record["kind"] == "conversation"),
+                and destination(source, d["source"], record),
                 "Sync the new reply and confirm its author and destination first")
         record["disposition"] = "noted"
         d.update(status="sent", remote=remote, by=e["by"], receipt=e["evidence"])
         if source["visible"] and d["edition"] == source["edition"] and d["revision"] == version(p):
             source["disposition"] = "answered"
     elif op == "reconcile":
-        check(e, "id outcome evidence")
+        check(e, "id outcome evidence", "remote")
+        if d["status"] == "uncertain":
+            remote = e.get("remote")
+            require(remote in d["candidates"] and not any(x.get("remote") == remote for x in drafts.values()),
+                    "Identify a previously observed matching reply")
+            reply = p["sources"][remote]
+            require(not reply["visible"] or reply["body_digest"] != d["intended"],
+                    "Use receipt for an unchanged reply")
+            d.update(remote=remote, by=d["sender"], status="sent", recheck=True)
+        else:
+            require("remote" not in e)
         require(d.get("recheck") and p["feedback_current"] and e["outcome"] in ("confirmed", "lost"))
         reply = p["sources"][d["remote"]]
         if e["outcome"] == "confirmed":
-            require(reply["visible"] and reply["author"] == d["sender"]
-                    and reply["thread"] == source["thread"]
-                    and (not source["thread"] or reply.get("reply_to") == (source.get("reply_to") or d["source"])),
+            require(reply["visible"] and actor(reply["author"]) == actor(d["sender"])
+                    and destination(source, d["source"], reply),
                     "Check the actual reply before confirming")
         else:
             d.update(status="lost")
@@ -275,15 +309,20 @@ def delivery(p, e):
                 or (op == "unsent" and d["status"] == "uncertain"),
                 "Only confirmed non-delivery can clear an uncertain attempt")
         if op == "unsent":
+            used = {x["remote"] for x in drafts.values() if "remote" in x}
             require(p["feedback_current"] and p["imports"] > d["attempted_after"]
-                    and not any(s["first_seen"] > d["attempted_after"] and s["author"] == d["sender"]
-                                and s["body_digest"] == d["intended"] and s["thread"] == source["thread"]
-                                for s in p["sources"].values()),
+                    and timestamp(p["observation"]["at"]) > timestamp(d["attempted_at"])
+                    and not set(d["candidates"]) - used
+                    and not any(k not in used and s["first_seen"] > d["attempted_after"]
+                                and actor(s["author"]) == actor(d["sender"])
+                                and s["body_digest"] == d["intended"]
+                                and destination(source, d["source"], s)
+                                for k, s in p["sources"].items()),
                     "Refresh feedback and reconcile any matching delivery first")
         d.update(status="discarded", reason=e["evidence"])
 
 
-def apply_event(state, p, e):
+def apply_event(state, p, e, recorded):
     require(isinstance(e, dict) and string(e.get("op")))
     op = e["op"]
     opened = p["state"] == "open"
@@ -304,7 +343,7 @@ def apply_event(state, p, e):
             source.update(disposition=e["action"], reason=e["reason"])
     elif op in ("draft", "attempt", "receipt", "unsent", "discard", "resolve", "reconcile"):
         require(opened or op not in ("draft", "attempt"), "Retire stale author requests")
-        delivery(p, e)
+        delivery(p, e, recorded)
     elif op == "question":
         check(e, "id question owner")
         require(identifier(e["id"]) and e["id"] not in p["decisions"])
@@ -351,6 +390,8 @@ def work(p, e):
         require(set(e.get("fixes", [])) <= p["findings"].keys())
         invalidate(p)
         p["implementation"] = dict(e, **version(p))
+        if e["author"] not in p["implementers"]:
+            p["implementers"].append(e["author"])
     elif op == "finding":
         check(e, "id problem check owner", "blocking sources")
         require(identifier(e["id"]) and e["id"] != "goal" and e["id"] not in p["findings"]
@@ -419,7 +460,7 @@ def lesson(state, p, e):
     library[e["id"]] = dict(e, pr=p["pr"], evidence=result["evidence"], **version(p))
 
 
-def apply_frame(state, frame):
+def apply_frame(state, frame, recorded):
     validate_frame(frame)
     n = frame["pr"]
     p = state["prs"].setdefault(n, empty_pr(n))
@@ -432,7 +473,7 @@ def apply_frame(state, frame):
         require(p.get("head") and version(p) == version(frame),
                 "Observe the current PR first. Check the entire revision")
     for e in events:
-        apply_event(state, p, e)
+        apply_event(state, p, e, recorded)
 
 
 def replay(history):
@@ -461,5 +502,5 @@ def replay(history):
                     "Rollback crosses evidence or a prior undo. Reconcile in a new record")
             state = saved.pop(target)
         else:
-            apply_frame(state, data)
+            apply_frame(state, data, row["at"])
     return state

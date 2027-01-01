@@ -1,6 +1,7 @@
 """Run the installed workflow in separate processes, with disposable local repositories."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -62,7 +63,8 @@ def queue():
 
 
 def comment(key, author, parent=None):
-    return dict(id=key, body="PRIVATE-" + key, updatedAt=DAY, author={"login": author},
+    stamp = datetime.now(timezone.utc).isoformat() if parent else DAY
+    return dict(id=key, body="PRIVATE-" + key, createdAt=stamp, updatedAt=stamp, author={"login": author},
                 replyTo={"id": parent} if parent else None)
 
 
@@ -196,7 +198,8 @@ class WorkflowTest(unittest.TestCase):
         self.save(OBSERVE, fail=True)
         self.save(dict(op="note", text="stale frame"), fail=True)
         self.save(task("new"), review("new"), gates(tip=NEXT), tip=NEXT)
-        self.assertNotIn("human merge", self.cli("next", "12"))
+        self.assertIn("human merge", self.cli("next", "12"))
+        self.assertNotIn("Implement against", self.cli("next", "12"))
 
     def test_scope_limited_status_board_and_markup(self):
         self.save(OBSERVE, PLAN, FIX, FINDING)
@@ -258,13 +261,13 @@ class WorkflowTest(unittest.TestCase):
         thread = f["reviewThreads"][0]
         self.sync(q, f)
         self.save(DRAFT, ATTEMPT)
-        thread["comments"].extend([comment("other", "lee", "C1"), comment("C2", "sam", "C1")])
+        thread["comments"].extend([comment("other", "lee", "C1"), comment("wrong", "sam", "C1")])
         thread["comments"][1]["body"] = "PRIVATE-C2"
         thread["comments"][2]["body"] = "Unrelated"
         self.sync(q, f)
         self.save(dict(RECEIPT, by="lee", remote="other"), fail=True)
-        self.save(RECEIPT, fail=True)
-        thread["comments"][2]["body"] = "PRIVATE-C2"
+        self.save(dict(RECEIPT, remote="wrong"), fail=True)
+        thread["comments"].append(comment("C2", "saM", "C1"))
         thread["isResolved"] = True
         self.sync(q, f)
         resolve = dict(op="resolve", id="D1", evidence="Re-read T1")
@@ -273,9 +276,9 @@ class WorkflowTest(unittest.TestCase):
         self.sync(q, f)
         self.assertNotIn("resolution", self.step()["drafts"]["D1"])
         self.assertEqual(self.step()["sources"]["C1"]["disposition"], "unread")
-        thread["comments"][2]["body"] = "Revised explanation"
+        thread["comments"][3]["body"] = "Revised explanation"
         self.sync(q, f)
-        self.save(dict(op="assess", sources=["C1", "C2", "other"], action="noted", reason="Read"))
+        self.save(dict(op="assess", sources=["C1", "C2", "other", "wrong"], action="noted", reason="Read"))
         self.assertIn("without resending", self.cli("next", "12"))
         self.save(dict(op="reconcile", id="D1", outcome="confirmed", evidence="Same answer"))
         self.assertNotIn("without resending", self.cli("next", "12"))
@@ -288,6 +291,44 @@ class WorkflowTest(unittest.TestCase):
         self.save(dict(op="verify", item="goal", status="pass", owner="pat", evidence="Live"))
         self.assertIn("Retire pending", self.cli("next", "12", "--intent", "reply"))
         self.assertNotIn("Target verified", self.cli("next", "12"))
+        thread["isResolved"] = True
+        self.sync(q, f)
+        self.assertNotIn("Verify on the current target", self.cli("next", "12"))
+
+    def test_timeout_replay_changed_revision_and_lost_receipt(self):
+        f, q = feedback(), queue()
+        thread = f["reviewThreads"][0]
+        self.sync(q, f)
+        self.save(dict(DRAFT, by="sam"))
+        self.assertNotIn("Read new", self.cli("next", "12"))
+        self.save(dict(ATTEMPT, by="lee"), fail=True)
+        self.save(ATTEMPT)
+        self.sync(q, f)
+        unsent = dict(op="unsent", id="D1", evidence="No reply")
+        self.save(unsent, fail=True)
+        thread["comments"].append(comment("C2", "SAM", "C1"))
+        q["captured_at"] = datetime.now(timezone.utc).isoformat()
+        self.sync(q, f)
+        self.save(unsent, fail=True)
+        thread["comments"].pop()
+        self.sync(q, f)
+        self.save(unsent, fail=True)
+        self.save(dict(op="reconcile", id="D1", remote="C2", evidence="Confirmed deletion",
+                       outcome="lost"))
+        self.assertEqual(self.step()["drafts"]["D1"]["status"], "lost")
+        self.save(dict(DRAFT, id="D2"), dict(ATTEMPT, id="D2"))
+        q["captured_at"] = datetime.now(timezone.utc).isoformat()
+        self.sync(q, f)
+        self.save(dict(unsent, id="D2"))
+        self.save(dict(DRAFT, id="D3"), dict(ATTEMPT, id="D3"))
+        thread["comments"].append(dict(comment("C3", "sam", "C1"), body="PRIVATE-C2"))
+        self.sync(q, f)
+        self.save(dict(RECEIPT, id="D3", remote="C3"))
+        thread["comments"].pop()
+        q["captured_at"] = datetime.now(timezone.utc).isoformat()
+        q["items"][0]["head"] = f["pullRequest"]["headRefOid"] = NEXT
+        self.sync(q, f)
+        self.save(dict(DRAFT, id="D4"), head=NEXT, fail=True)
 
     def test_identity_and_decisions_in_independent_review(self):
         q = queue()
@@ -308,6 +349,8 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(self.json("brief", "12", "one")["decisions"]["Q"]["answer"], "25")
         self.save(dict(review("one"), independent=False))
         self.save(LESSON, fail=True)
+        self.save(PLAN, dict(FIX, author="pat"), PLAN, FIX)
+        self.save(task("two", reviewer="@Pat"), review("two", reviewer="@Pat"), fail=True)
 
     def test_reject_ambiguous_or_misaligned_inputs(self):
         q, f = queue(), feedback()

@@ -109,7 +109,10 @@ def feedback_event(data, frame, scope):
             require(author is None or isinstance(author, dict) and string(author.get("login")))
             require(isinstance(row.get("body"), str) and string(row.get("updatedAt")))
             timestamp(row["updatedAt"])
+            if row.get("createdAt") is not None:
+                require(timestamp(row["createdAt"]) <= timestamp(row["updatedAt"]))
             source = dict(kind=kind, thread=thread, at=row["updatedAt"],
+                          created=row.get("createdAt"),
                           author=author["login"] if author else None,
                           body_digest=body_digest(row["body"]),
                           fingerprint=digest([row["body"], row.get("state"), row.get("commit")]))
