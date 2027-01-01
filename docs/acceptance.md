@@ -58,7 +58,7 @@ python3 tools/acceptance.py init "$study/runs.json" --plan "$study/plan.json" \
 
 Keep the generated `runs.json.lock.json` private alongside the manifest. It binds run IDs to assignments and fingerprints the plan, selected case definitions (including prompts and grading rules) and both package trees. With `--seeds` it also binds the paths and seed contents including Git metadata and ignored evidence. Leave the original seeds untouched. The generator’s tagged examples must be at the intended revision. Inspect other project inputs before starting.
 
-Use the same snapshot directories at init and score. Supply `--candidate-skills` if the candidate differs from this checkout. Omitting `--previous-skills` applies the candidate catalog to both arms, suitable only for a shared reference check. Version labels alone never choose a package. Each active catalog must contain the target packages. Paired reads require the complete matching entry body and reject a known alternate body even with the same heading. The disabled control watches both sets of package and guide paths. Guide reads verify the selected version’s heading, so identical headings cannot distinguish different guide contents. The lock detects accidental drift. Treat both inputs and lock as trusted files.
+Use the same snapshot directories at init and score. Supply `--candidate-skills` if the candidate differs from this checkout. Omitting `--previous-skills` applies the candidate catalog to both arms, suitable only for a shared reference check. Version labels alone never choose a package. Each active catalog must contain the target packages. When comparing a bundled version with a split version, use common review cases for paired scores. Check newly separate workspace operations against their own case bank in each version. Paired reads require the complete matching entry body and reject a known alternate body even with the same heading. The disabled control watches both sets of package and guide paths. Guide reads verify the selected version’s heading, so identical headings cannot distinguish different guide contents. The lock detects accidental drift. Treat both inputs and lock as trusted files.
 
 ## Test one instruction
 
@@ -84,9 +84,11 @@ Keep a separate score for each case. Compare the candidate with the previous ver
 
 For disputed examples, check the inputs behind the final recommendation. Match the reported result to the original input, then replay any corrected example separately. Record a correct decision backed by a false reproduction as a quality failure. For instance, selecting Blue and removing Red in either card project still selects Blue because the index is clamped. That example cannot demonstrate a lost selection.
 
+The per-arm report includes the [same extra-guide estimates](evaluation.md#interpret-the-report) as the labelled scorer. Compare the number of measurable runs before comparing totals. Extra-guide counts do not affect acceptance.
+
 ## Run and grade
 
-Keep the full Git history and ignored files in every copy. Give the agent only the original prompt and that project. Use a new conversation and isolated client profile each time. In `disabled` remove all three packages from discovery. In `previous` and `candidate` expose only the corresponding snapshot of the suite. Verify what the client actually sees, including any user-wide copies. Leave explicit calls and project hints for [separate diagnostic runs](evaluation.md).
+Keep the full Git history and ignored files in every copy. Give the agent only the original prompt and that project. Use a new conversation and isolated client profile each time. In `disabled` remove all packages in both snapshots from discovery. In `previous` and `candidate` expose only the corresponding snapshot of the suite. Verify what the client actually sees, including any user-wide copies. Leave explicit calls and project hints for [separate diagnostic runs](evaluation.md).
 
 Fill in each row. Paths can be relative to the manifest.
 

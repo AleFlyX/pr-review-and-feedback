@@ -870,7 +870,68 @@ class EvaluationTest(unittest.TestCase):
             self.assertEqual(group["cases"][0]["body_match"], match)
             self.assertEqual(group["routes_ok"], int(match == "current"))
             self.assertEqual(group["uncertain"], int(match == "title"))
+            self.assertEqual(group["reference_runs"], int(match == "current"))
+            self.assertEqual(
+                group["extra_reference_bytes"], 0 if match == "current" else None
+            )
             self.assertEqual(result.returncode, int(match == "title"), result.stderr)
+
+    def test_extra_guides_count_once_per_run_without_changing_the_score(self):
+        main = (audit.ROOT / "SKILL.md").read_text(encoding="utf-8")
+        folder = f"/private/{NAME}/references"
+        minimum = (
+            call(f"cat {PATH} {folder}/review.md"),
+            output(main + audit.HEADINGS["review"]),
+        )
+        extras = ["feedback", "evidence"]
+        extra = (
+            call(f"cat {folder}/feedback.md {folder}/evidence.md"),
+            output("\n".join(audit.HEADINGS[name] for name in extras)),
+        )
+        rows = [
+            self.run_case("clean", session(*minimum, *extra, *extra), True),
+            self.run_case("short-clean", session(*minimum), True),
+            self.run_case("regression", session(*minimum, *extra), True),
+        ]
+        result = self.cli(rows, "--strict", "--require-current")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        group = json.loads(result.stdout)["implicit"]
+        cases = group["cases"]
+        self.assertEqual(
+            [c["extra_references"] for c in cases],
+            [["evidence", "feedback"], [], ["feedback"]],
+        )
+        feedback, evidence = (
+            (audit.ROOT / "references" / f"{key}.md").stat().st_size for key in extras
+        )
+        self.assertEqual(
+            [c["extra_reference_bytes"] for c in cases],
+            [feedback + evidence, 0, feedback],
+        )
+        self.assertEqual(group["reference_runs"], 3)
+        self.assertEqual(group["extra_reference_runs"], 2)
+        self.assertEqual(group["extra_reference_count"], 3)
+        self.assertEqual(group["extra_reference_bytes"], feedback * 2 + evidence)
+
+    def test_unconfirmed_extra_guide_is_not_a_zero_cost_run(self):
+        log = session(
+            call(f"cat {PATH} /private/{NAME}/references/review.md"),
+            output(BODY + audit.HEADINGS["review"]),
+            call(f"cat /private/{NAME}/references/feedback.md"),
+            output("# Old title"),
+        )
+        rows = [
+            self.run_case("clean", log),
+            dict(case="clean", mode="implicit", log=None, run_id="unknown"),
+        ]
+        group = evaluate.evaluate(rows, self.base)["implicit"]
+        self.assertEqual(group["routes_ok"], 1)
+        for row in group["cases"]:
+            self.assertIsNone(row["extra_references"])
+            self.assertIsNone(row["extra_reference_bytes"])
+        self.assertEqual(group["reference_runs"], 0)
+        self.assertIsNone(group["extra_reference_count"])
+        self.assertIsNone(group["extra_reference_bytes"])
 
     def test_current_gate_checks_every_heading_but_counts_once_per_call(self):
         main = (audit.ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -1116,6 +1177,7 @@ class EvaluationTest(unittest.TestCase):
             self.assertEqual(score["routes_ok"], 0)
             self.assertEqual(score["cases"][0]["unexpected_skills"], [NAME])
             self.assertEqual(score["cases"][0]["skill"], TRIAGE)
+            self.assertEqual(score["cases"][0]["extra_references"], [])
             self.assertEqual(score["unexpected_packages"], 1)
             self.assertNotIn("private", json.dumps(score))
             case["allow_skills"] = [NAME]
@@ -1125,6 +1187,31 @@ class EvaluationTest(unittest.TestCase):
             row["mode"] = "disabled"
             score = evaluate.evaluate([row], self.base)["disabled"]
             self.assertEqual((score["fp"], score["unexpected_packages"]), (1, 1))
+            self.assertEqual(score["reference_runs"], 0)
+
+    def test_workspace_storage_and_review_history_route_independently(self):
+        def read(package, guides):
+            folder = audit.ROOT.parent / package
+            files = [folder / "SKILL.md"]
+            files.extend(folder / "references" / f"{g}.md" for g in guides)
+            paths = [f"/installed/{p.relative_to(folder.parent)}" for p in files]
+            return (
+                call("cat " + " ".join(paths), package),
+                output("\n".join(p.read_text(encoding="utf-8") for p in files), package),
+            )
+
+        follow = read(NAME, ["follow-ups"])
+        records = read("review-workspace", ["records"])
+        rows = [
+            self.run_case("workspace-linked-issue", session(*records, *follow)),
+            self.run_case("review-history-focused", session(*follow)),
+            self.run_case("workspace-list-only", session(*follow)),
+        ]
+        group = evaluate.evaluate(rows, self.base, require_current=True)["implicit"]
+        self.assertEqual((group["routes_ok"], group["tn"]), (2, 1))
+        self.assertEqual(group["extra_reference_count"], 0)
+        row = self.run_case("workspace-list-only", session(*follow, *records))
+        self.assertEqual(evaluate.evaluate([row], self.base)["implicit"]["fp"], 1)
 
     def test_wrong_peer_does_not_satisfy_a_review_case(self):
         row = self.run_case(

@@ -18,6 +18,20 @@ def ratio(n, total):
     return round(n / total, 4) if total else None
 
 
+def reference_summary(trials):
+    """Count distinct beyond-minimum guides per run, independent of grading."""
+    measured = [r for r in trials if r["extra_references"] is not None]
+    counts = [len(r["extra_references"]) for r in measured]
+    return {
+        "reference_runs": len(measured),
+        "extra_reference_runs": sum(map(bool, counts)),
+        "extra_reference_count": sum(counts) if measured else None,
+        "extra_reference_bytes": (
+            sum(r["extra_reference_bytes"] for r in measured) if measured else None
+        ),
+    }
+
+
 def same_bytes(first, second):
     with first.open("rb") as left, second.open("rb") as right:
         while True:
@@ -264,12 +278,24 @@ def evaluate(rows, base, *, skill=None, require_current=False, catalogs=None):
         result = read_verdict(turn, expected, require_current)
         group[result] += 1
         missing = []
+        extras = extra_bytes = None
         if expected and turn:
-            missing = sorted(set(case["references"]) - turn.references.keys())
+            minimum = set(case["references"])
+            missing = sorted(minimum - turn.references.keys())
             group["routes_expected"] += 1
             group["routes_ok"] += int(
                 result == "tp" and not (missing or unexpected or uncertain)
             )
+            # A confirmed heading identifies a guide, not how much text was read.
+            if result == "tp" and not (
+                turn.failed
+                or turn.unconfirmed
+                or turn.alternate_seen
+                or turn.body_match == "legacy"
+            ):
+                extras = sorted(turn.references.keys() - minimum)
+                sizes = skills[target].reference_bytes
+                extra_bytes = sum(sizes[name] for name in extras)
         quality, files = quality_result(row, base, i)
         group["graded"] += int(quality is not None)
         group["passed"] += int(quality is True)
@@ -282,6 +308,8 @@ def evaluate(rows, base, *, skill=None, require_current=False, catalogs=None):
                 "uncertain_skills": uncertain,
                 "signal": result,
                 "missing": missing,
+                "extra_references": extras,
+                "extra_reference_bytes": extra_bytes,
                 "quality": quality,
                 "label": row.get("quality"),
                 "files": files,
@@ -302,6 +330,7 @@ def evaluate(rows, base, *, skill=None, require_current=False, catalogs=None):
             recall=ratio(group["tp"], group["tp"] + group["fn"]),
             route_coverage=ratio(group["routes_ok"], group["routes_expected"]),
             quality=ratio(group["passed"], group["graded"]),
+            **reference_summary(group["cases"]),
         )
     return groups
 

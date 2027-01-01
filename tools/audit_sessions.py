@@ -28,10 +28,11 @@ class Skill:
         self.title = self.body.splitlines()[0]
         self.alternate_body = None
         heading = r"(?P<title>^# [^\r\n<]+)"
-        self.headings = {
-            p.stem: p.read_text(encoding="utf-8").partition("\n")[0]
-            for p in (root / "references").glob("*.md")
-        }
+        self.headings = {}
+        self.reference_bytes = {}
+        for p in (root / "references").glob("*.md"):
+            self.headings[p.stem] = p.read_text(encoding="utf-8").partition("\n")[0]
+            self.reference_bytes[p.stem] = p.stat().st_size
         if validate:
             linked = set(re.findall(r"\]\(references/([^/#)]+)\.md(?:#[^)]*)?\)", main))
             if linked - self.headings.keys():

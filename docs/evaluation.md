@@ -122,6 +122,10 @@ Use the same synthetic book list for each role. These fixtures contain records a
 | `preview-empty`, `preview-rows` | A successful job tapped zero rows at 390px. A desktop still shows no interaction. Only the second brief adds Lee's same-revision mobile checks, including Dusk opening `/books/1`. Use the `preview-review-*`, `preview-write-*` and `preview-triage-*` prompts to grade coverage, corrected wording and outstanding work independently. |
 | `closed-adopted`, `closed-unknown`, `closed-absent` | All have an unmerged closed PR, a removed preview and a surviving report. Compare the release tag with the submission. Only the first records separate adoption. A missing v2 snapshot leaves adoption unknown. Only the last demonstrates the old destination at that release. |
 
+### Check review history without the workspace package
+
+Generate `python3 evals/scenario.py review-history` and keep the entire clone including Git metadata. Try `review-history` and `review-history-focused` in separate copies with the review package alone. The light tracker points to a full review on first, a focused check on second and an unsent draft. Only the full task needs another code review. Verify that no new tracker appears. Use `workspace-list-only` with both packages to check that routine follow-ups stay with review.
+
 ### Measure review coverage
 
 Run the two booking projects in fresh contexts with the same prompt. The brief, diff and passing test suite are identical. Keep the following answer key outside the reviewer's project.
@@ -150,7 +154,7 @@ The two card projects make this distinction observable. Start with Green selecte
 
 ## 2. Audit selected sessions
 
-All three skills work without a session parser. The optional auditor recognizes the formats below. With another agent, use the case prompts and rubrics to grade the output manually. Record missing trace evidence as unknown. Do not count an unsupported client as a missed activation.
+All four skills work without a session parser. The optional auditor recognizes the formats below. With another agent, use the case prompts and rubrics to grade the output manually. Record missing trace evidence as unknown. Do not count an unsupported client as a missed activation.
 
 ```sh
 python3 tools/audit_sessions.py /path/to/rollout.jsonl --details
@@ -254,6 +258,8 @@ By default all target packages contribute to each mode's metrics. Use `--skill` 
 - Precision is TP / (TP + FP). Recall is TP / (TP + FN). Neither includes uncertain trials. A missing denominator yields null.
 - Each case reports `skill`, `unexpected_skills` and `uncertain_skills`. A confirmed read of an unlisted companion is unexpected. A missing result, failed read or guide without a body from that companion is uncertain. Group counts `unexpected_packages` and `uncertain_packages` count **runs** with these signals. A wrong-package read on a negative can leave the target at TN while still failing strict mode.
 - Route coverage counts positive tasks with the target body, every expected guide and no unexpected or uncertain companion, divided by all expected positive tasks with logs. Quality counts independent passes that also satisfy any configured file checks, divided by graded trials. Disabled controls expect no package reads, including allowed companions.
+- `extra_references` lists confirmed same-package guides outside the case minimum, once per guide per run. `extra_reference_bytes` estimates their combined full file sizes from the selected version. A heading can represent a partial read. Repeated reads, invisible tool use and unknown filenames are outside this estimate. Extra guides may be useful and do not change the score.
+- `reference_runs` counts measurable positive trials. `extra_reference_runs` counts those with any extra guides. `extra_reference_count` and `extra_reference_bytes` sum per-run estimates and are null with no measurable trials. A missing trace, negative or disabled task, missed or legacy entry, conflicting body, or failed or unconfirmed target read yields null per-trial estimates. Use `--require-current` to exclude title-only matches. Compare these counts alongside missing guides, quality, actual token use and time.
 - `--strict-reads` exits 1 for a missed or unexpected load, uncertain evidence, any `unverified_explicit` trial or incomplete routing. Add `--require-current` to treat a title-only target read, a legacy read or conflicting headings as uncertain. This option changes scoring even without a strict exit check.
 - `--strict-quality` exits 1 for any missing or failing grade. `--strict` applies both checks to the submitted trials. Manifest and log validation always applies. Check coverage of the case bank separately.
 

@@ -58,6 +58,7 @@ def check_revision(source, scenario):
     tag = {
         "review": "first", "fix": "first", "again": "second", "again-call": "second",
         "clean": "third", "resume": "third", "description": "third",
+        "review-history": "third",
     }.get(scenario)
     if tag:
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -218,9 +219,11 @@ def score(plan, rows, base, *, catalogs=None):
         for a in ARMS
     }
     outcomes = {c: {a: [] for a in ARMS} for c in plan}
+    arm_trials = {a: [] for a in ARMS}
     for row in trials:
         r = next(results[row["mode"]])
         a = row["arm"]
+        arm_trials[a].append(r)
         counts = arms[a]
         counts["runs"] += 1
         counts["ungraded"] += r["label"] is None
@@ -249,6 +252,9 @@ def score(plan, rows, base, *, catalogs=None):
         )
         counts["passed"] += passed is True
         outcomes[row["case"]][a].append((row["repeat"], passed))
+
+    for arm, results in arm_trials.items():
+        arms[arm].update(evaluate.reference_summary(results))
 
     comparisons = {
         a: {

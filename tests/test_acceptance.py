@@ -9,6 +9,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import acceptance
 
+if __package__:
+    from .test_audit import NAME, call, output, session
+else:
+    from test_audit import NAME, call, output, session
+
 
 class PairedTest(unittest.TestCase):
     def setUp(self):
@@ -98,6 +103,41 @@ class PairedTest(unittest.TestCase):
                 "ungraded": 0,
             },
         )
+
+    def test_extra_guide_estimates_come_from_each_versions_catalog(self):
+        roots = {}
+        for arm, body in (("previous", "原始正文"), ("candidate", "新版")):
+            roots[arm] = self.root / arm
+            package = roots[arm] / NAME
+            guides = package / "references"
+            guides.mkdir(parents=True)
+            main = f"---\nname: {NAME}\n---\n# Review\n{arm}\n"
+            (package / "SKILL.md").write_text(main, encoding="utf-8")
+            (guides / "review.md").write_text("# Review task\n")
+            (guides / "optional.md").write_bytes(f"# Optional\r\n{body}".encode())
+            log = self.root / f"{arm}.jsonl"
+            log.write_text(
+                session(
+                    call(
+                        f"cd /installed/{NAME} && "
+                        "cat SKILL.md references/review.md references/optional.md"
+                    ),
+                    output(main + "# Review task\n# Optional\n"),
+                )
+            )
+            self.row(arm)["log"] = log.name
+        catalogs = acceptance.comparison_catalogs(self.plan, roots)
+        report = acceptance.score(self.plan, self.rows, self.root, catalogs=catalogs)
+        for arm, root in roots.items():
+            counts = report["arms"][arm]
+            self.assertEqual(counts["reference_runs"], 1)
+            self.assertEqual(counts["extra_reference_count"], 1)
+            self.assertEqual(
+                counts["extra_reference_bytes"],
+                len((root / NAME / "references/optional.md").read_bytes()),
+            )
+        self.assertIsNone(report["arms"]["disabled"]["extra_reference_bytes"])
+        self.assertTrue(acceptance.accepted(report))
 
     def test_prepare_uses_fresh_copies_and_keeps_ignored_files(self):
         seed = self.root / "near-negative-mr"
