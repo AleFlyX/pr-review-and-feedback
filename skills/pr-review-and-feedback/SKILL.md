@@ -29,7 +29,7 @@ Read the task guide on entry and task changes. Use others as needed. Reuse verif
 1. Establish target, promise and project rules, including UI acceptance. Resolve conflicts by scope, revision and enforcement. Respect ownership, approvals and release policy.
 2. What could still fail if the fix and tests are correct? Trace an independent path, check [risks](references/code-quality.md) and try to disprove findings.
 3. Separate regressions, worsened defects, unmet promises and unrelated debt. Label [evidence](references/evidence.md) executed, simulated, inferred or missing. Respect patch limits.
-4. Lead with verdict or top risk. Group by cause. Give revision, trigger, impact, expectation and gaps. Keep preferences optional. See [Reporting](references/reporting.md) for serious risks, timelines, batches or tradeoffs.
+4. Lead with verdict or top risk. Group by cause. 每个阻塞项先用一句话交代归因「基线原本怎样？本次改了什么？为什么必须在这里修？」新路径触发旧逻辑时，两者都要明说。归因不明就直说。 Give revision, trigger, impact, expectation and gaps. Keep preferences optional. See [Reporting](references/reporting.md) for serious risks, timelines, batches or tradeoffs.
 5. Keep routine verdicts short. In full reviews, proactively explain recurring gaps, underestimated scope or decisive design choices. Privately separate author fixes, independent work and decisions as needed.
 
 © 2026 AleFlyX · [CC BY-NC 4.0](LICENSE)

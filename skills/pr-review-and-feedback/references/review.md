@@ -29,6 +29,7 @@ Use the code to choose where to look next. A first finding need not explain ever
 ## Verify findings
 
 - Use [Code quality](code-quality.md) for risks exposed by the change. For each suspected defect, seek a reachable trigger, a guard, a compensating operation, an existing test or an intentional contract. Verify comparisons against code you actually inspected.
+- For a blocker, compare the failing logic itself with the merge base as well as the caller. An unchanged rule can cause new harm through a new entry point. If the baseline is missing, distinguish a proven contract violation from uncertain origin.
 - Trace a test from input through the real call to its assertion. Report which outcome it checks, including in a clean review. Would it fail on the broken version for the right reason? Does a mock bypass the failing layer? Request a specific missing assertion when it materially changes confidence or the project requires it.
 
 ## Assess visible changes
@@ -46,7 +47,11 @@ Use existing evidence or reproduce safely within scope. Explain unmet requiremen
 | Comment | A question or tradeoff needs discussion without an established blocker. |
 | Pending verification | A missing input prevents a reliable technical verdict. Say what would settle it. This is a report status. |
 
-Lead with the outcome or top risk. Give revision, location, trigger, expected and actual behavior, impact, evidence and acceptance check. Group by cause. Avoid repeating threads without new evidence. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy.
+Lead with the outcome or top risk. Group by cause. Give revision, location, trigger, expected and actual behavior, impact, evidence and acceptance check.
+
+Even on first review, make attribution explicit in the finding itself. For example, “清空筛选的逻辑在基线就有，原来只在手动刷新时执行。本次自动轮询也调用了它，导致用户每分钟丢失筛选条件。” For an unchanged failure, cite the promise or requirement that puts it in scope or keep it separate.
+
+Avoid repeating threads without new evidence. Keep preferences optional and disclose gaps. Separate technical merit from draft status, required checks, approvals, conflicts and branch policy.
 
 For material work or revisited findings, reconcile [agreed follow-ups](follow-ups.md) privately. Separate author fixes, decisions and independent nonblocking tasks. Give each an action and observable outcome.
 
