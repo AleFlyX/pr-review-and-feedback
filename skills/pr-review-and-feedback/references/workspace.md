@@ -18,6 +18,8 @@ In the verified personal checkout, set `SKILL_DIR` to the installed package and 
 python3 "$SKILL_DIR/scripts/workspace.py" startup
 ```
 
+The CLI writes UTF-8 when standard output or standard error is redirected. Decode captured output as UTF-8, including paths and JSON diagnostics.
+
 A root tracker, even without the rest of the layout, deserves inspection. Check candidates in registered worktrees and their Git metadata before setup. Preserve the only copy before an authorized worktree removal. Never upgrade a tracker-only agreement, move existing material or replace instructions silently.
 
 ## Choose a layout
@@ -53,6 +55,8 @@ python3 "$SKILL_DIR/scripts/workspace.py" adopt --root "$ROOT" --target github.c
 This fills missing directories, templates and decision index. It leaves the tracker, instructions, existing templates and records in place. No automatic reclassification of old drafts or worktree relocation.
 
 ## Workspace check
+
+The checker skips symbolic links and Windows directory junctions during traversal and link checks.
 
 Run `python3 "$SKILL_DIR/scripts/workspace.py" check` from a checkout. For checks and upgrades pass the independently verified scope, e.g. `--target github.com/org/project --user alex`. Without these flags the helper cannot compare the task to the tracker. It checks recognized identity headers in the tracker and full workspace AGENTS.md. Verify custom instructions yourself. The helper does not infer the target from Git remotes. Add `--json` for structured diagnostics.
 

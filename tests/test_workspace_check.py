@@ -1,5 +1,7 @@
 import importlib.util
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -73,6 +75,31 @@ class WorkspaceCheckTest(unittest.TestCase):
         self.assertEqual(self.codes(), [])
         self.write(base + "0002-new.md", "Supersedes ADR 0008")
         self.assertEqual(self.codes(), ["adr-backlink", "invalid-adr"])
+
+    def test_redirected_directory_is_skipped_in_records_links_and_root(self):
+        records = self.root.parent / "records"
+        (records / "inner").mkdir(parents=True)
+        (records / "example.md").write_text("[reference](absent.md)", encoding="utf-8")
+        alias = self.root / "maintenance/alias"
+        alias.parent.mkdir()
+        if os.name == "nt":
+            # A directory junction uses a different reparse tag from a symlink.
+            subprocess.run(
+                ["cmd.exe", "/d", "/c", "mklink", "/J", alias.name,
+                 os.path.relpath(records, alias.parent)],
+                cwd=alias.parent, check=True, capture_output=True,
+            )
+        else:
+            alias.symlink_to(records, target_is_directory=True)
+        tracker = self.write("PR-FOLLOWUPS.md", "[reference](maintenance/alias/example.md)")
+        self.assertCountEqual(
+            [(r["code"], r["path"]) for r in checker.check(self.root, light=False)],
+            [("symlink", tracker.name), ("symlink", str(alias.relative_to(self.root)))],
+        )
+        for root in (alias, alias / "inner"):
+            with self.subTest(root=root):
+                self.assertEqual([r["code"] for r in checker.check(root, light=False)],
+                                 ["invalid-root"])
 
     def test_light_and_publication_scope(self):
         self.write("maintenance/prs/1/README.md", "发布状态：已发布 / 未发布")

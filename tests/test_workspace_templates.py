@@ -19,8 +19,8 @@ class WorkspaceTemplatesTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
-        self.folder = self.root / "templates"
+        self.root = Path(tmp.name).resolve()
+        self.folder = self.root / "评审 templates"
         self.history = self.root / "decisions" / "README.md"
         self.history.parent.mkdir()
         self.history.write_bytes(b"approved decisions\r\n")

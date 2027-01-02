@@ -24,7 +24,7 @@ def fixture_git(repo, *args):
         raise ValueError("Expected a standalone fixture repository")
     env = fixture_env()
     actual = subprocess.check_output(
-        ["git", "rev-parse", "--show-toplevel"], cwd=root, env=env, text=True
+        ["git", "rev-parse", "--show-toplevel"], cwd=root, env=env, encoding="utf-8"
     )
     if Path(actual.strip()).resolve() != root:
         raise ValueError("Unexpected fixture worktree")
