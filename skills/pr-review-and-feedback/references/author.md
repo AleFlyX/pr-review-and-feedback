@@ -2,6 +2,8 @@
 
 ## Bound the change
 
+When using the [private workflow](workflow.md), look up verified examples by path and behavior before planning. Replay relevant ones against today's baseline. Save the chosen acceptance checks before implementation, then attach actual results to the tested revision.
+
 - Check the relevant project and directory guidance, contribution guide, PR template and target branch policy. Use current project evidence to resolve conventions. A default branch or an old PR is only a clue.
 - Check what the latest target and related contributions already cover. If work overlaps, identify the remaining behavior or test that justifies this change. Confirm the target repository before choosing a remote.
 - State the intended outcome or explicitly requested set of outcomes and name likely distractions to leave out. Map each acceptance condition to a check. For fixes, capture the failure on the relevant baseline when feasible.

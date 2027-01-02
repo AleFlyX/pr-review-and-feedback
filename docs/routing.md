@@ -28,6 +28,7 @@ Routine verdicts stay short. In a full review, recurring misses, underestimated 
 | Trace the architecture · 查清这条链路，为什么反复漏 | [Trace the behavior](../skills/pr-review-and-feedback/references/trace-behavior.md) — proactively split distinct paths when permitted and reconcile the evidence |
 | Have a fresh agent review it · 让子 Agent 独立看 | [Independent review](../skills/pr-review-and-feedback/references/independent-review.md) — identify the implementer, reviewer and limits on context isolation |
 | Does this belong here? · 要不要拆 PR | [Scope](../skills/pr-review-and-feedback/references/scope.md) — agreed delivery scope and the cost of reuse |
+| Who acts next? Carry this through acceptance · 打开维护者工作台，从上次接着做到合并验收 | [Private PR workflow](../skills/pr-review-and-feedback/references/workflow.md) — recover the last full review, pending replies and target checks. Bring verified lessons to the next PR |
 | What breaks? · 兼容性和边界呢 | [Code quality](../skills/pr-review-and-feedback/references/code-quality.md) — failure paths and supported configurations |
 | Can we prove that? · 有证据吗 | [Evidence](../skills/pr-review-and-feedback/references/evidence.md) — baseline, counterexample and confidence |
 | Can we merge? Who needs to decide? · 能合吗，哪里需要拍板 | [Reporting](../skills/pr-review-and-feedback/references/reporting.md) — separate risk, remaining value, owner decisions and merge conditions |

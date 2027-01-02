@@ -10,6 +10,8 @@ Recover the earlier IDs, filters and observation time from the caller's list, ea
 
 ## Optional local comparison
 
+For a requested handoff to a private review board, pass just the selected numbered PR with the export header, full source and target IDs, list coverage and actual CI revision. Keep the viewer distinct from the maintainer. The optional review skill can import this format. For a status question stop here without initializing a tracker or starting review.
+
 Two JSON files are enough for [compare_snapshots.py](../scripts/compare_snapshots.py). From this installed skill directory run the following with Python 3.10 or newer. The script only reads the supplied files and writes a report to standard output.
 
 ```sh

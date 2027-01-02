@@ -4,6 +4,8 @@ Use this guide when the requester asks for an independent check or a separate re
 
 ## Prepare the handoff
 
+For an agreed [private workflow](workflow.md), use a fresh dispatch ID and build the initial scope with `brief`. Supply the actual snapshot separately. Match the returned attempt, reviewer, scope and revisions before recording results. Keep the private journal out of the reviewer's context.
+
 1. If implementation was requested, finish the scoped work and author checks first. Record the exact version. Leave the review target unchanged while it is being checked.
 2. Use a separate reviewer with a fresh context when available and permitted. Give it access to the relevant files and skill instructions. Avoid inheriting the author's conversation. If the host always shares that history, disclose the limitation.
 3. For committed work, provide the target repository, branch, tip, merge base when available, head and checkout location. For uncommitted work, include the relevant staged, unstaged and new files in a stable snapshot or patch. Identify omissions. Avoid unrelated private data. Do not commit or publish just to create a handoff.

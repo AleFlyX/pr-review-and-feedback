@@ -25,6 +25,8 @@ Serializing two creations may still allow an append before publication. Check bo
 
 ## Full review
 
+When resuming a [private workflow](workflow.md), recover the last full review separately from any later focused checks. Use the recorded IDs and original inputs. Recheck the current sources before treating an earlier answer as complete.
+
 Check other callers or sequences that could break the promise. Reassess value if the target gained a related fix. Report serious misses even in unchanged code.
 
 Before the verdict, did different findings across rounds reveal underestimated scope? If so, or if fixes revisit a rule, failures shift downstream or tests repeatedly miss the outcome, [trace the paths](trace-behavior.md). In those cases, follow the verdict by proactively [answering](explain-review.md) “带着完整的业务场景，用大白话 ELI5 一下这个 PR 整体是怎么设计的。为什么修了这么多轮还会出问题，之前怎么没查到？设计有问题吗？局部修补够不够，有没有更好的方案？怎么验证？”

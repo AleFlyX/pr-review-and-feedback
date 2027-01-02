@@ -45,6 +45,10 @@ For the installer, `-a claude-code` and `-a codex` select those clients. If your
 
 The optional [GitHub feedback reader](skills/pr-review-and-feedback/references/review-threads.md) binds paginated threads and replies to the selected host and base repository. The [snapshot helper](skills/maintainer-triage/references/snapshot.md) distinguishes changes from gaps in exported data. Both have non-script alternatives. Project workflow and existing permissions still apply.
 
+## Resume across sessions
+
+“Show my review board. Pick up #12 from the last full review and tell me what still needs a decision.” The optional [private workflow](skills/pr-review-and-feedback/references/workflow.md) in the review skill connects queue snapshots, checks, replies and acceptance on the target branch. It can bring past regression checks into the next plan. Use the terminal or export a local HTML board. Nothing is posted or merged by the helper.
+
 ## A green test suite can miss a regression
 
 In the [sample PR](evals/fixtures/first.patch), only active subscriptions should count. Each email should appear once, in order of its first active subscription.

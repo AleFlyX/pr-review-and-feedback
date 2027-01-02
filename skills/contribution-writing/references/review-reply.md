@@ -14,3 +14,5 @@ Example
 Use the thread language and tone unless asked otherwise. Keep private reviewer analysis out of the reply. Retain separate destinations even when several reviewers reported the same cause. Avoid repeating an earlier answer unless the facts changed.
 
 Draft, submit and resolve are separate actions. For an authorized reply, refresh the thread, revision and destination. Verify the reply appeared on the intended thread. Never infer resolution from a reply or infer technical success from a resolved flag.
+
+If a private review board is already in use, return the source ID and draft to its owner. For authorized delivery, record the attempt before sending and hand back the observed reply ID, author and matching evidence. After a timeout, look for the original reply and compare the current question before any retry. Keep the draft private until posting is authorized.
