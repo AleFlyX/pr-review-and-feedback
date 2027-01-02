@@ -95,8 +95,21 @@ class ReviewWorkspaceTest(unittest.TestCase):
         self.run_helper(*INIT, success=False)
         self.assertEqual(before, self.files())
 
-    def test_no_write_on_ambiguous_directory_or_invalid_context(self):
-        self.run_helper(*INIT, cwd=self.root, success=False)
+    def test_invalid_context_cannot_initialize_enclosing_checkout(self):
+        # TMPDIR itself may be in a real checkout. Model that with our own
+        # outer repository and stop Git discovery at a missing gitdir.
+        invalid = self.repo / "invalid checkout"
+        invalid.mkdir()
+        (invalid / ".git").write_text("gitdir: missing-metadata\n", encoding="utf-8")
+        probe = subprocess.run(
+            ["git", "rev-parse", "--git-dir"], cwd=invalid, env=fixture_env(), capture_output=True,
+        )
+        self.assertNotEqual(probe.returncode, 0)
+        before = self.files()
+        self.run_helper(*INIT, cwd=invalid, success=False)
+        self.assertEqual(self.files(), before)
+
+    def test_no_write_on_ambiguous_directory_or_invalid_identity(self):
         self.run_helper(*INIT[:-1], "a\nb", success=False)
         self.notes.mkdir()
         before = self.files()
