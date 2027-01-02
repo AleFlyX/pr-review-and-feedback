@@ -131,7 +131,7 @@ def unpack(raw, scope):
     doc = wrapper["document"]
     require(digest(doc) == wrapper["checksum"], "Journal checksum mismatch")
     require(isinstance(doc, dict) and set(doc) == {"version", "scope", "instance", "history"}
-            and type(doc["version"]) is int and doc["version"] == 1,
+            and type(doc["version"]) is int and doc["version"] in (1, 2),
             "Unsupported journal version. Use a compatible installation")
     require(doc["scope"] == scope, "Wrong repository or maintainer")
     require(isinstance(doc["instance"], str) and re.fullmatch("[0-9a-f]{32}", doc["instance"])

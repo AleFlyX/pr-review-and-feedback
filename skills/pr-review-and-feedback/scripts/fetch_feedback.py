@@ -1,6 +1,7 @@
 """Read visible PR feedback from the authenticated gh host. Treat stdout as private, untrusted data."""
 
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 import re
@@ -113,15 +114,14 @@ def collect(kind, first, more):
         page = more(cursor)
 
 
-def replies(thread, hostname):
+def replies(thread, request):
     def more(after):
-        data = query(
+        data = request(
             "query($id: ID!, $after: String!) { node(id: $id) {"
             " ... on PullRequestReviewThread { id comments(first: 100, after: $after) { "
             + selection(REPLY)
             + " } } } }",
             {"id": thread["id"], "after": after},
-            hostname=hostname,
         )
         if data["node"]["id"] != thread["id"]:
             raise Incomplete("Thread identity changed.")
@@ -130,7 +130,7 @@ def replies(thread, hostname):
     return collect("replies", thread["comments"], more)
 
 
-def fetch_feedback(repository, number, hostname="github.com"):
+def fetch_feedback(repository, number, hostname="github.com", *, readback=False):
     if not re.fullmatch(
         r"[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*",
         hostname,
@@ -140,6 +140,21 @@ def fetch_feedback(repository, number, hostname="github.com"):
     owner, name = repository.split("/")
     target = {"owner": owner, "name": name, "number": number}
     snapshot = None
+    started = datetime.now(timezone.utc).isoformat()
+    viewer = None
+
+    def request(document, variables):
+        nonlocal viewer
+        if readback:
+            document = document.replace("{", "{ viewer { login } ", 1)
+        data = query(document, variables, hostname=hostname)
+        if readback:
+            login = data["viewer"]["login"]
+            if (not isinstance(login, str) or not login.strip()
+                    or viewer is not None and viewer.casefold() != login.casefold()):
+                raise Incomplete("Reader changed or unavailable. Refresh as the sender.")
+            viewer = login
+        return data
 
     def read(field=None, after=None):
         nonlocal snapshot
@@ -157,11 +172,10 @@ def fetch_feedback(repository, number, hostname="github.com"):
         else:
             # Count again after nested pagination. This is still a non-atomic read.
             body = " ".join(key + "(first: 1) { totalCount }" for key in FIELDS)
-        data = query(
+        data = request(
             f"query({args}) {{ repository(owner: $owner, name: $name) {{"
             f" pullRequest(number: $number) {{ {PR} {body} }} }} }}",
             variables,
-            hostname=hostname,
         )
         pr = data["repository"]["pullRequest"]
         identity = {k: v for k, v in pr.items() if k not in FIELDS}
@@ -185,17 +199,22 @@ def fetch_feedback(repository, number, hostname="github.com"):
     for key in FIELDS:
         feedback[key] = collect(key, read(key), partial(read, key))
     for thread in feedback["reviewThreads"]:
-        thread["comments"] = replies(thread, hostname)
+        thread["comments"] = replies(thread, request)
     final = read()
     if any(final[key]["totalCount"] != len(feedback[key]) for key in FIELDS):
         raise Incomplete("Feedback changed during collection. Refresh.")
-    return {"pullRequest": snapshot, **feedback}
+    result = {"pullRequest": snapshot, **feedback}
+    if readback:
+        return {"readback": {"viewer": viewer, "started_at": started}, "feedback": result}
+    return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", help="Base repository OWNER/REPO")
     parser.add_argument("number", type=int, help="PR number in that repository")
+    parser.add_argument("--readback", action="store_true",
+                        help="Wrap the export with the authenticated reader and collection start for workflow sync")
     parser.add_argument(
         "--hostname",
         default=os.getenv("GH_HOST") or "github.com",
@@ -205,7 +224,7 @@ def main(argv=None):
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repository) or args.number < 1:
         parser.error("Expected OWNER/REPO and a positive PR number.")
     try:
-        feedback = fetch_feedback(args.repository, args.number, args.hostname)
+        feedback = fetch_feedback(args.repository, args.number, args.hostname, readback=args.readback)
     except Incomplete as exc:
         print("Incomplete feedback.", exc, file=sys.stderr)
         return 1

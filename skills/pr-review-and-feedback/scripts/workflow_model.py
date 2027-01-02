@@ -82,11 +82,22 @@ def observe(p, event, frame):
             for source in p["sources"].values():
                 source["disposition"] = "unread"
     p.update(version(frame))
-    p.update(state=event["state"], observation=event, feedback_current=False, gates=None)
+    p.update(state=event["state"], observation=event, feedback_current=False, gates=None, readback=None)
 
 
-def import_sources(p, event):
-    keys(event, "op node author sources threads updated")
+def import_sources(p, event, recorded):
+    keys(event, "op node author sources threads updated", "readback")
+    if "readback" in event:
+        readback = event["readback"]
+        keys(readback, "viewer started_at")
+        started = timestamp(readback["started_at"])
+        require(string(readback["viewer"]) and actor(readback["viewer"])
+                and started <= timestamp(recorded)
+                and ("last_read" not in p or started >= timestamp(p["last_read"])),
+                "Check the feedback reader, capture order and clock")
+        p["last_read"] = readback["started_at"]
+    # Never carry a reader or a capture time across a plain import.
+    p["readback"] = event.get("readback")
     bind_author(p, event["author"])
     p["imports"] += 1
     stamp = timestamp(event["updated"])
@@ -163,6 +174,15 @@ def import_sources(p, event):
         if draft.get("remote") in lost and draft["status"] == "sent":
             draft["recheck"] = True
             previous[draft["source"]]["disposition"] = "unread"
+        if "last_read" in p and draft["status"] == "lost" and draft["remote"] in rows:
+            # A transient visibility gap can hide a delivery that later returns.
+            if rows[draft["remote"]]["body_digest"] == draft["intended"]:
+                draft.update(status="sent", recheck=True)
+                previous[draft["source"]]["disposition"] = "unread"
+        if draft["status"] in ("sent", "uncertain"):
+            for remote in draft["candidates"]:
+                if remote in rows and rows[remote]["body_digest"] == draft["intended"]:
+                    draft.setdefault("seen_at", {})[remote] = recorded
     altered = sorted(key for key in threads.keys() & p["threads"].keys()
                      if threads[key] != p["threads"][key])
     if p["state"] == "open" and (
@@ -217,6 +237,40 @@ def record_review(p, e):
     p["gates"] = None
 
 
+def check_new_delivery(state, frame):
+    """Guard new negative claims without invalidating pre-readback journal history."""
+    for event in frame["events"]:
+        if not (event.get("op") == "unsent" or
+                event.get("op") == "reconcile" and event.get("outcome") == "lost"):
+            continue
+        p = state["prs"].get(frame["pr"])
+        draft = p and p["drafts"].get(event.get("id"))
+        proof = p and p.get("readback")
+        require(draft and draft.get("sender") and p["feedback_current"] and proof
+                and actor(proof["viewer"]) == actor(draft["sender"])
+                and timestamp(proof["started_at"]) > timestamp(draft["attempted_at"]),
+                "Keep delivery uncertain. Sync a fresh --readback export as the sender")
+        source = p["sources"][draft["source"]]
+        root = source.get("reply_to") or draft["source"]
+        require(root == draft["root"] and source["visible"] and p["sources"].get(root, {}).get("visible")
+                and p["sources"][root]["thread"] == source["thread"],
+                "Original discussion is missing. Recheck visibility before retrying")
+        if event["op"] == "reconcile":
+            remote = draft.get("remote") or event.get("remote")
+            seen = draft.get("seen_at", {}).get(remote)
+            require(seen and timestamp(proof["started_at"]) > timestamp(seen),
+                    "Read back after the last observed matching reply")
+        used = {other["remote"] for other in p["drafts"].values()
+                if other is not draft and other["status"] == "sent"}
+        require(not any(k not in used and row["visible"]
+                        and row["first_seen"] > draft["attempted_after"]
+                        and (not row["author"] or actor(row["author"]) == actor(draft["sender"]))
+                        and row["body_digest"] == draft["intended"]
+                        and destination(source, draft["source"], row)
+                        for k, row in p["sources"].items()),
+                "A matching reply is still visible. Reconcile it before any retry")
+
+
 def delivery(p, e, recorded):
     op, key = e["op"], e.get("id")
     require(identifier(key))
@@ -254,7 +308,7 @@ def delivery(p, e, recorded):
         require(not any(x["source"] == d["source"] and x.get("recheck") for x in drafts.values()),
                 "Reconcile previous delivery first")
         d.update(status="uncertain", attempted_after=p["imports"], attempted_at=recorded,
-                 candidates=[], sender=e["by"],
+                 candidates=[], sender=e["by"], root=source.get("reply_to") or d["source"],
                  intended=e["body_digest"])
     elif op == "receipt":
         check(e, "id remote by evidence")
@@ -290,6 +344,7 @@ def delivery(p, e, recorded):
             require(reply["visible"] and actor(reply["author"]) == actor(d["sender"])
                     and destination(source, d["source"], reply),
                     "Check the actual reply before confirming")
+            d["seen_at"][d["remote"]] = recorded
         else:
             d.update(status="lost")
             d.pop("resolution", None)
@@ -327,7 +382,9 @@ def apply_event(state, p, e, recorded):
     op = e["op"]
     opened = p["state"] == "open"
     if op == "feedback":
-        import_sources(p, e)
+        import_sources(p, e, recorded)
+        if "readback" in e:
+            state["schema"] = 2
     elif op == "note":
         check(e, "text")
         p["notes"].append(e["text"])
@@ -476,8 +533,8 @@ def apply_frame(state, frame, recorded):
         apply_event(state, p, e, recorded)
 
 
-def replay(history):
-    state = {"prs": {}, "lessons": {}}
+def replay(history, *, appending=False):
+    state = {"prs": {}, "lessons": {}, "schema": 1}
     seen = set()
     points = {row["data"]["rollback"] for row in history
               if isinstance(row, dict) and isinstance(row.get("data"), dict)
@@ -502,5 +559,9 @@ def replay(history):
                     "Rollback crosses evidence or a prior undo. Reconcile in a new record")
             state = saved.pop(target)
         else:
+            # Legacy backups may contain negative claims without capture metadata.
+            # New actions and all history after the first stamped read require it.
+            if state["schema"] == 2 or appending and index == len(history) - 1:
+                check_new_delivery(state, data)
             apply_frame(state, data, row["at"])
     return state

@@ -79,6 +79,11 @@ def queue_frame(data, number, scope):
 
 
 def feedback_event(data, frame, scope):
+    metadata = {}
+    if isinstance(data, dict) and "readback" in data:
+        keys(data, "readback feedback")
+        metadata["readback"] = data["readback"]
+        data = data["feedback"]
     keys(data, "pullRequest comments reviews reviewThreads")
     pr = data["pullRequest"]
     require(isinstance(pr, dict) and isinstance(pr.get("baseRepository"), dict))
@@ -134,4 +139,4 @@ def feedback_event(data, frame, scope):
     author = pr.get("author")
     require(author is None or isinstance(author, dict) and string(author.get("login")))
     return dict(op="feedback", node=pr["id"], sources=sources, threads=threads,
-                author=author and author["login"], updated=pr.get("updatedAt"))
+                author=author and author["login"], updated=pr.get("updatedAt"), **metadata)

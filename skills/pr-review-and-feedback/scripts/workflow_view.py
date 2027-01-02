@@ -68,7 +68,7 @@ def handoff(state, p, intent="continue"):
     requested = [k for k, s in p["sources"].items() if s["disposition"] == "reply"
                  and k not in in_progress]
     if unresolved:
-        add("Read back uncertain delivery before any retry", "coordinator", unresolved, "delivery")
+        add("Read back uncertain delivery as the sender before any retry", "coordinator", unresolved, "delivery")
     recheck = [k for k, d in p["drafts"].items() if d.get("recheck")]
     if recheck:
         add("Reconcile the changed or missing reply without resending", "coordinator", recheck, "delivery")
@@ -92,7 +92,7 @@ def handoff(state, p, intent="continue"):
     if intent == "reply":
         if not todos:
             add("Check the latest discussion and answer only outstanding requests", "writer", stage="delivery")
-        return dict(result, next=todos, drafts=p["drafts"], sources=p["sources"],
+        return dict(result, next=todos, drafts=p["drafts"], sources=p["sources"], readback=p.get("readback"),
                     changes=p["changes"], feedback_current=p["feedback_current"], threads=p["threads"])
     if p["state"] != "open":
         for key in ["goal", *p["findings"]]:
@@ -147,7 +147,7 @@ def handoff(state, p, intent="continue"):
     result.update(next=todos, last_full=last,
                   last_full_current=current(p, last) and not p.get("full_required"),
                   last_review=p["rounds"][-1] if p["rounds"] else None,
-                  decisions=p["decisions"], changes=p["changes"], drafts=p["drafts"],
+                  decisions=p["decisions"], changes=p["changes"], drafts=p["drafts"], readback=p.get("readback"),
                   feedback_current=p["feedback_current"], sources=p["sources"], threads=p["threads"])
     result.update(plan=p["plan"], implementation=p["implementation"], findings=p["findings"],
                   pending=waiting if p["state"] == "open" else [],

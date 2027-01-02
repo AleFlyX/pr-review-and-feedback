@@ -76,6 +76,11 @@ def feedback():
     return dict(pullRequest=pr, comments=[], reviews=[], reviewThreads=[thread])
 
 
+def readback(data, viewer="sam", start=None):
+    return dict(readback=dict(viewer=viewer, started_at=start or datetime.now(timezone.utc).isoformat()),
+                feedback=data)
+
+
 class WorkflowTest(unittest.TestCase):
     def setUp(self):
         root = tempfile.TemporaryDirectory()
@@ -313,12 +318,16 @@ class WorkflowTest(unittest.TestCase):
         thread["comments"].pop()
         self.sync(q, f)
         self.save(unsent, fail=True)
-        self.save(dict(op="reconcile", id="D1", remote="C2", evidence="Confirmed deletion",
-                       outcome="lost"))
+        lost = dict(op="reconcile", id="D1", remote="C2", evidence="Confirmed deletion", outcome="lost")
+        self.save(lost, fail=True)
+        self.sync(q, readback(f, viewer="reader"))
+        self.save(lost, fail=True)
+        self.sync(q, readback(f))
+        self.save(lost)
         self.assertEqual(self.step()["drafts"]["D1"]["status"], "lost")
         self.save(dict(DRAFT, id="D2"), dict(ATTEMPT, id="D2"))
         q["captured_at"] = datetime.now(timezone.utc).isoformat()
-        self.sync(q, f)
+        self.sync(q, readback(f))
         self.save(dict(unsent, id="D2"))
         self.save(dict(DRAFT, id="D3"), dict(ATTEMPT, id="D3"))
         thread["comments"].append(dict(comment("C3", "sam", "C1"), body="PRIVATE-C2"))
@@ -329,6 +338,91 @@ class WorkflowTest(unittest.TestCase):
         q["items"][0]["head"] = f["pullRequest"]["headRefOid"] = NEXT
         self.sync(q, f)
         self.save(dict(DRAFT, id="D4"), head=NEXT, fail=True)
+
+    def test_new_queue_cannot_make_old_or_partial_feedback_prove_non_delivery(self):
+        f, q = feedback(), queue()
+        self.sync(q, f)
+        old = readback(f)
+        self.save(DRAFT, ATTEMPT)
+        unsent = dict(op="unsent", id="D1", evidence="Verified non-delivery")
+        q["captured_at"] = datetime.now(timezone.utc).isoformat()
+        for data in (f, old, readback(f, viewer="limited"), readback(dict(f, reviewThreads=[]))):
+            self.sync(q, data)
+            self.save(unsent, fail=True)
+            self.assertEqual(self.step("reply")["drafts"]["D1"]["status"], "uncertain")
+        self.sync(q, readback(f, start="9999-01-01T00:00:00Z"), fail=True)
+        self.sync(q, old, fail=True)
+        self.sync(q, readback(f))
+        self.sync(q, f)
+        self.save(unsent, fail=True)
+        self.sync(q, readback(f, viewer="SAM"))
+        self.assertEqual(self.step("reply")["readback"]["viewer"], "SAM")
+        self.assertNotIn("readback", self.step("status"))
+        self.save(unsent)
+        self.assertEqual(self.step("reply")["drafts"]["D1"]["status"], "discarded")
+        self.assertNotIn(b"PRIVATE", self.path.read_bytes())
+
+    def test_missing_thread_root_cannot_turn_a_reply_into_a_new_destination(self):
+        q, f = queue(), feedback()
+        rows = f["reviewThreads"][0]["comments"]
+        rows.append(comment("C4", "lee", "C1"))
+        self.sync(q, f)
+        self.save(dict(DRAFT, source="C4"), ATTEMPT)
+        q["captured_at"] = datetime.now(timezone.utc).isoformat()
+        rows.pop(0)
+        rows[0]["replyTo"] = None
+        rows.append(dict(comment("C2", "sam", "C1"), replyTo=None))
+        self.sync(q, readback(f))
+        self.save(dict(op="unsent", id="D1", evidence="No reply under C4"), fail=True)
+        self.assertEqual(self.step("reply")["drafts"]["D1"]["status"], "uncertain")
+
+    def test_loss_cannot_override_another_matching_reply_or_a_newer_confirmation(self):
+        q, f = queue(), feedback()
+        self.sync(q, f)
+        self.save(DRAFT, ATTEMPT)
+        rows = f["reviewThreads"][0]["comments"]
+        rows.extend([comment("C2", "sam", "C1"), dict(comment("C3", "sam", "C1"), body="PRIVATE-C2")])
+        self.sync(q, f)
+        rows.pop(1)
+        self.sync(q, readback(f))
+        lost = dict(op="reconcile", id="D1", outcome="lost", evidence="Missing reply")
+        self.save(dict(lost, remote="C2"), fail=True)
+        self.save(dict(RECEIPT, remote="C3"))
+        stale = readback(feedback())
+        rows[1]["body"] = "Edited answer"
+        self.sync(q, f)
+        self.save(dict(op="reconcile", id="D1", outcome="confirmed", evidence="Edited answer valid"))
+        self.sync(q, stale)
+        self.save(lost, fail=True)
+        self.sync(q, readback(feedback()))
+        self.save(lost)
+        rows[1]["body"] = "PRIVATE-C2"
+        self.sync(q, readback(f))
+        self.save(dict(DRAFT, id="D2"), fail=True)
+
+    def test_readback_upgrade_preview_restore_and_rollback(self):
+        q, f = queue(), feedback()
+        self.sync(q, f)
+        first = self.cli("backup").encode()
+        wrapped = readback(f)
+        preview = self.json("sync", "--pr", "12", "--queue", str(self.root / "queue"),
+                            "--feedback", "-", data=wrapped)
+        self.assertEqual((preview["schema"], preview["proposed_schema"]), (1, 2))
+        self.assertEqual(self.cli("backup").encode(), first)
+        self.sync(q, wrapped)
+        self.save(DRAFT)
+        self.json("rollback", "2", "--expect", self.version)
+        self.assertEqual(self.json("check")["schema"], 2)
+        self.assertFalse(self.step()["drafts"])
+        archive = self.cli("backup").encode()
+        other = self.clone("recover readback")
+        token = self.json("init", cwd=other)["version"]
+        old = self.json("restore", "-", "--expect", token, data=first, cwd=other)
+        self.assertEqual(old["schema"], 1)
+        recovered = self.json("restore", "-", "--expect", old["version"], data=archive, cwd=other)
+        self.assertEqual(recovered["schema"], 2)
+        self.assertEqual(self.json("show", "12", cwd=other), self.json("show", "12"))
+        self.cli("restore", "-", "--expect", recovered["version"], data=first, cwd=other, fail=True)
 
     def test_identity_and_decisions_in_independent_review(self):
         q = queue()
@@ -433,7 +527,7 @@ class WorkflowTest(unittest.TestCase):
         self.json("apply", "-", "--expect", saved["version"], data=frame(FINDING), cwd=other)
         self.cli("restore", "-", data=self.path.read_bytes(), cwd=other, fail=True)
         doc = json.loads(first)["document"]
-        doc["version"] = 2
+        doc["version"] = 99
         checksum = hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.cli("restore", "-", data=dict(document=doc, checksum=checksum), fail=True)
         self.path.write_bytes(archive.replace(b"fallback", b"PRIVATE"))

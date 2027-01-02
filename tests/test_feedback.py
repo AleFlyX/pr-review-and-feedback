@@ -68,7 +68,7 @@ def final(totals, **changes):
 
 
 class FeedbackTest(unittest.TestCase):
-    def invoke(self, responses, *, fail=False, host="example.org"):
+    def invoke(self, responses, *, fail=False, host="example.org", readback=False):
         calls = []
         queue = iter(responses)
 
@@ -82,6 +82,7 @@ class FeedbackTest(unittest.TestCase):
             doc, args = request["query"], request["variables"]
             self.assertTrue(doc.startswith("query("))
             self.assertEqual(doc.count("{"), doc.count("}"))
+            self.assertEqual(bool(re.search(r"\bviewer\s*\{\s*login\s*\}", doc)), readback)
             # The canned response cannot detect fields omitted from the query.
             # Separate PR metadata from the innermost comment or review nodes.
             sections = re.split(r"\bnodes\s*\{", doc)
@@ -122,6 +123,7 @@ class FeedbackTest(unittest.TestCase):
         ):
             status = adapter.main(
                 ["up/project", "7"] + (["--hostname", host] if host else [])
+                + (["--readback"] if readback else [])
             )
         self.assertEqual(status, int(fail), err.getvalue())
         if fail:
@@ -300,6 +302,27 @@ class FeedbackTest(unittest.TestCase):
                     [*(response(k, 1) for k in KEYS), final((1, 1, 1), **change)],
                     fail=True,
                 )
+
+    def test_opt_in_readback_checks_reader_even_on_nested_pages(self):
+        threads = response("reviewThreads", 1)
+        thread = threads["data"]["repository"]["pullRequest"]["reviewThreads"]["nodes"][0]
+        thread["comments"] = page("reply", 101)
+        nested = {"data": {"node": {"id": thread["id"], "comments": page("reply", 101, "100")}}}
+        pages = [response("comments", 0), response("reviews", 0), threads, nested, final((0, 0, 1))]
+        plain, _ = self.invoke(pages)
+        for item in pages:
+            item["data"]["viewer"] = {"login": "sam"}
+        exported, _ = self.invoke(pages, readback=True)
+        self.assertEqual(exported["feedback"], plain)
+        self.assertEqual(exported["readback"]["viewer"], "sam")
+        self.assertTrue(exported["readback"]["started_at"].endswith("+00:00"))
+        for item in pages:
+            with self.subTest(page=pages.index(item)):
+                item["data"]["viewer"] = {"login": "another"}
+                self.invoke(pages, readback=True, fail=True)
+                item["data"]["viewer"] = {"login": "sam"}
+        nested["data"].pop("viewer")
+        self.invoke(pages, readback=True, fail=True)
 
 
 if __name__ == "__main__":

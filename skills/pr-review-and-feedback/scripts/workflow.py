@@ -75,7 +75,8 @@ def emit(value):
 
 
 def details(doc):
-    return dict(scope=doc["scope"], position=len(doc["history"]), version=digest(doc))
+    return dict(scope=doc["scope"], position=len(doc["history"]), schema=doc["version"],
+                version=digest(doc))
 
 
 def selected(state, pr):
@@ -116,9 +117,13 @@ def change(args, journal, doc):
         record = dict(id=request, at=datetime.now(timezone.utc).isoformat(), data=data)
         new = dict(doc, history=history + [record])
     require(args.expect is None or args.expect == before, "Stale version. Read check and reconcile first")
-    state = replay(new["history"])
+    state = replay(new["history"], appending=args.command == "apply")
+    if args.command == "restore":
+        require(state["schema"] == archive["version"], "Backup schema and events disagree")
+    new["version"] = state["schema"]
     if args.expect is None:
-        preview = dict(details(doc), result="preview", proposed_position=len(new["history"]))
+        preview = dict(details(doc), result="preview", proposed_position=len(new["history"]),
+                       proposed_schema=new["version"])
         if args.command in ("apply", "sync"):
             preview["request"] = request
             preview["handoff"] = handoff(state, selected(state, data["pr"]))
@@ -144,6 +149,7 @@ def main(args):
         return
     doc = journal.read()
     state = replay(doc["history"])
+    require(state["schema"] == doc["version"], "Journal schema and events disagree")
     if cmd == "check":
         emit(dict(details(doc), prs=sorted(state["prs"]),
                   pending_files=sum(1 for _ in journal.root.glob(".pending-*"))))
